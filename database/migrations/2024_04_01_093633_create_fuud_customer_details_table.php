@@ -15,7 +15,7 @@ return new class extends Migration
             $table->bigIncrements('cust_id');
             $table->string('cust_first_name', 100) ; 
             $table->string('cust_last_name', 100) ; 
-            $table->string('cust_email_id', 100) ;
+            $table->string('cust_email_id')->unique()->nullable(false);
             $table->string('cust_phone_no', 100) ; 
             $table->string('cust_password', 100) ;
             $table->integer('deleted') ;
