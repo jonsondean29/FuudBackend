@@ -46,7 +46,11 @@
 
 </head>
 <body>
- @yield('auth_content')
 
+    <div class="container-fluid p-0">
+        @yield('auth_content')
+    </div>
+
+    @stack('auth_scripts')
 </body>
 </html>
