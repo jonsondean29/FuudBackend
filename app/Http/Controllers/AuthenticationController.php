@@ -117,8 +117,9 @@ class AuthenticationController extends Controller
                 session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
                  'customer_mail' => $sVerifyCustomer->cust_email_id ]) ;
 
-
-                return redirect()->back()->with('success', 'Verified' ) ;
+                //! redirection after auth
+                // return redirect()->back()->with('success', 'Verified' ) ;
+                return  response()->route('customer.admin_panel') ;
             }else   return redirect()->back()->with('error', 'Incorrect Password' ) ;
         }else{
             // return response()->json(['error' => 'Incorrect Email Id']) ;
