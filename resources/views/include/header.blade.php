@@ -44,6 +44,20 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     {{--! ------ Scripts and styling ends here -----  --}}
 
+    {{--! styling cdn added with the link   --}}
+        <link rel="stylesheet" 
+              href= 
+                "https://cdnjs.cloudflare.com/ajax/libs/chosen/1.4.2/chosen.min.css" /> 
+  
+        <!--These jQuery libraries for select2  
+            need to be included-->
+        <link rel="stylesheet" 
+              href= 
+                "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/css/select2.min.css" /> 
+
+        {{--! ======Include the custom Css  --}}
+        <link rel="stylesheet" href="{{asset('assets/css/fuud_common.css')}}" />
+
 </head>
 
 
@@ -540,6 +554,7 @@
                                                 href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
                                             </use>
                                         </svg><span>Dashboard</span></a></li>
+                    
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"> </i>
                                     <a class="sidebar-link sidebar-title"
@@ -555,12 +570,37 @@
                                             </use>
                                         </svg><span>Restaurants </span></a>
                                     <ul class="sidebar-submenu">
-                                        <li><a href="add-restaurants.php">Add
+                                        <li><a href="{{route('rest.add_restaurant')}}">Add
                                                 Restaurants </a></li>
-                                        <li><a href="restaurants-list.php">Restaurants
+                                        <li><a href="{{route('rest.view_restaurant_list')}}">Restaurants
                                                 List</a></li>
                                     </ul>
                                 </li>
+
+                                       <li class="sidebar-list"><i
+                                        class="fa fa-thumb-tack"></i><a
+                                        class="sidebar-link sidebar-title link-nav"
+                                        href="#">
+                                        <svg class="stroke-icon">
+                                            <use
+                                                href="{{asset('assets/svg/icon-sprite.svg#stroke-chair')}}">
+                                            </use>
+                                        </svg>
+                                        <svg class="fill-icon">
+                                            <use
+                                                href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
+                                            </use>
+                                        </svg><span>Tables Management</span></a>
+
+                                         <ul class="sidebar-submenu">
+                                        <li><a href="#add">Add
+                                                Tables </a></li>
+                                        <li><a href="#config">Table
+                                                Configuration</a></li>
+                                        </ul>
+
+                                        </li>
+
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"> </i>
                                     <a class="sidebar-link sidebar-title"
@@ -582,6 +622,8 @@
                                                 List</a></li>
                                     </ul>
                                 </li>
+
+
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"></i><a
                                         class="sidebar-link sidebar-title link-nav"
@@ -596,20 +638,9 @@
                                                 href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
                                             </use>
                                         </svg><span>Booking</span></a></li>
-                                <li class="sidebar-list"><i
-                                        class="fa fa-thumb-tack"></i><a
-                                        class="sidebar-link sidebar-title link-nav"
-                                        href="admin-user.php">
-                                        <svg class="stroke-icon">
-                                            <use
-                                                href="{{asset('assets/svg/icon-sprite.svg#stroke-home')}}">
-                                            </use>
-                                        </svg>
-                                        <svg class="fill-icon">
-                                            <use
-                                                href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
-                                            </use>
-                                        </svg><span>Admin User</span></a></li>
+                              
+                          
+
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"></i><a
                                         class="sidebar-link sidebar-title link-nav"

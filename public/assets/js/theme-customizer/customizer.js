@@ -65,25 +65,30 @@
             location.reload(true);
         });
 
-        var primary = document.getElementById("ColorPicker1").value;
-        document.getElementById("ColorPicker1").onchange = function () {
-            primary = this.value;
-            localStorage.setItem("primary", primary);
-            document.documentElement.style.setProperty(
-                "--theme-primary",
-                primary
-            );
-        };
-
-        var secondary = document.getElementById("ColorPicker2").value;
-        document.getElementById("ColorPicker2").onchange = function () {
-            secondary = this.value;
-            localStorage.setItem("secondary", secondary);
-            document.documentElement.style.setProperty(
-                "--theme-secondary",
-                secondary
-            );
-        };
+        var primary = document.getElementById("ColorPicker1");
+        if (primary && primary != null) {
+            primary = primary.value;
+            document.getElementById("ColorPicker1").onchange = function () {
+                primary = this.value;
+                localStorage.setItem("primary", primary);
+                document.documentElement.style.setProperty(
+                    "--theme-primary",
+                    primary
+                );
+            };
+        }
+        var secondary = document.getElementById("ColorPicker2");
+        if (primary && primary != null) {
+            primary = primary.value;
+            document.getElementById("ColorPicker2").onchange = function () {
+                secondary = this.value;
+                localStorage.setItem("secondary", secondary);
+                document.documentElement.style.setProperty(
+                    "--theme-secondary",
+                    secondary
+                );
+            };
+        }
 
         $(".customizer-color.dark li").on("click", function () {
             $(".customizer-color.dark li").removeClass("active");

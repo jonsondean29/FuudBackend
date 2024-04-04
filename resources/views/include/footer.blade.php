@@ -49,9 +49,28 @@
 <!-- Theme js-->
 <script src="{{ asset('assets/js/script.js') }}"></script>
 <script src="{{ asset('assets/js/theme-customizer/customizer.js') }}"></script>
+
+
+{{--!======================= select2 js here============================== --}}
+
+        <!--These jQuery libraries for  
+           chosen need to be included-->
+        <script src= 
+                "https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"> 
+        </script>  
+  
+        <!--These jQuery libraries for select2  
+            need to be included-->
+        <script src= 
+                "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/js/select2.min.js"> 
+       </script> 
+
+
 <script>
     new WOW().init();
 </script>
+
+@stack('main_panel_scripts')
 </body>
 
 </html>
