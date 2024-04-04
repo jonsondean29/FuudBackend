@@ -109,5 +109,17 @@
 
 @push('auth_scripts')
     <script src="{{ asset('assets/custom-js/auth_common.js') }}"></script>
+    <script>
+
+        //redirect on authenticated
+    // success
+    const getAuthMessage = @json(session('success'));
+    if(getAuthMessage && getAuthMessage !== ''){
+        setTimeout(()=>{
+            window.location.href = "{{route('customer.admin_panel')}}"
+        }, 1000)
+    }
+    
+    </script>
 
 @endpush

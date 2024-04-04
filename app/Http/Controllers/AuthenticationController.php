@@ -12,10 +12,10 @@ use App\Models\GetOtpModel;
 
 class AuthenticationController extends Controller
 {
-    public function auth_login_page(){
+    public function authLoginPage(){
         return view('Authentication.customer_login');
     }
-    public function auth_registration_page(){
+    public function authRegistrationPage(){
         return view('Authentication.customer_new_registration') ;
     }
 
@@ -110,6 +110,14 @@ class AuthenticationController extends Controller
 
         if($sVerifyCustomer){
             if($sVerifyCustomer->cust_password === trim($sPassword) ){
+
+                //! creating customer session here on auth
+                // customer id , customer name , customer email
+                $sCustFullName = $sVerifyCustomer->cust_first_name ." ".  $sVerifyCustomer->cust_last_name  ;
+                session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
+                 'customer_mail' => $sVerifyCustomer->cust_email_id ]) ;
+
+
                 return redirect()->back()->with('success', 'Verified' ) ;
             }else   return redirect()->back()->with('error', 'Incorrect Password' ) ;
         }else{
@@ -118,5 +126,19 @@ class AuthenticationController extends Controller
         }
     }
 
+    //! logout customer from the current session
+    public function logoutSession(){
+        
+        //! flush all the current session
+        if(session('customer_id')){
+            session()->forget('customer_id');
+            session()->forget('customer_name');
+            session()->forget('customer_mail');
+            session()->flush() ;
+            
+            return redirect()->route('customer.login_page') ;
+            
+        }
+    }
     
 }
