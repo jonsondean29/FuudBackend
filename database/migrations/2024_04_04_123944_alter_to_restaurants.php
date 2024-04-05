@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('restaurants', function (Blueprint $table) {
+            $table->enum('deleted',[0,1])->default(1) ;
             $table->timestamps();
         });
     }
@@ -22,7 +23,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('restaurants', function (Blueprint $table) {
-            //
         });
     }
 };

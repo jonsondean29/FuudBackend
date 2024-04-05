@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\RestaurantManagement;
+use App\Http\Controllers\TableManagement;
 use App\Http\Middleware\SanitizeInput;
 use Illuminate\Support\Facades\Route;
 
@@ -25,20 +26,51 @@ Route::get('fuud-admin-panel', [AdminPanelMainpage::class ,'admiPanelMainPage'])
 // *================Admin Panel Main Page End Here==================
 
 
+
+//!  remove the session
+Route::post('remove-session-messages', [ AuthenticationController::class ,'removeSessionMessages'])->name('sess.remove-session-messages')
+->middleware(SanitizeInput::class);
+
+//! end session
+
+
+
 // *================ restaurant configuration ========================
-Route::get('add-customer-restaurant', [ RestaurantManagement::class ,'addCustomerRestaurant'])->name('rest.add_restaurant')
+
+
+Route::group(['middleware' => 'web'], function () {
+    Route::get('add-customer-restaurant', [ RestaurantManagement::class ,'addCustomerRestaurant'])->name('rest.add_restaurant')
+    ->middleware(SanitizeInput::class);
+    
+    Route::get('fetch-restaurant-category', [ RestaurantManagement::class ,'fetchRestaurantCategory'])->name('rest.fetch_restaurant_category')
+    ->middleware(SanitizeInput::class);
+    
+    Route::post('register-restaurant-data', [ RestaurantManagement::class ,'registerRestaurantData'])->name('rest.register_restaurant_data')
+    ->middleware(SanitizeInput::class);
+    
+    Route::get('view-restaurant-list', [ RestaurantManagement::class ,'viewRestaurantList'])->name('rest.view_restaurant_list')
+    ->middleware(SanitizeInput::class);
+    
+    Route::get('fetch-restaurant-list', [ RestaurantManagement::class ,'fetchRestaurantList'])->name('rest.fetch_restaurant_list')
+    ->middleware(SanitizeInput::class);
+    
+    Route::post('remove-restaurant-data', [ RestaurantManagement::class ,'removeRestaurantData'])->name('rest.remove_restaurant_data')
+    ->middleware(SanitizeInput::class);
+    
+    Route::get('update-restaurant', [ RestaurantManagement::class ,'updateRestaurant'])->name('rest.update_restaurant')
+    ->middleware(SanitizeInput::class);
+    
+    Route::post('modify-restaurant-data', [ RestaurantManagement::class ,'modifyRestaurantData'])->name('rest.modify_restaurant_data')
+    ->middleware(SanitizeInput::class);
+});
+
+// *=============== restaurant configuration end here ==================
+
+
+// *=============== table configuration  ==========================
+
+Route::post('add-tables', [ TableManagement::class ,'addRestaurantTables'])->name('tab.add_tables')
 ->middleware(SanitizeInput::class);
 
-Route::get('fetch-restaurant-category', [ RestaurantManagement::class ,'fetchRestaurantCategory'])->name('rest.fetch_restaurant_category')
-->middleware(SanitizeInput::class);
 
-Route::post('register-restaurant-data', [ RestaurantManagement::class ,'registerRestaurantData'])->name('rest.register_restaurant_data')
-->middleware(SanitizeInput::class);
-
-Route::get('view-restaurant-list', [ RestaurantManagement::class ,'viewRestaurantList'])->name('rest.view_restaurant_list')
-->middleware(SanitizeInput::class);
-
-Route::get('fetch-restaurant-list', [ RestaurantManagement::class ,'fetchRestaurantList'])->name('rest.fetch_restaurant_list')
-->middleware(SanitizeInput::class);
-
-// *================Admin Panel Main Page End Here==================
+// *=============== table configuration end here ==================

@@ -118,8 +118,7 @@ class AuthenticationController extends Controller
                  'customer_mail' => $sVerifyCustomer->cust_email_id ]) ;
 
                 //! redirection after auth
-                // return redirect()->back()->with('success', 'Verified' ) ;
-                return  response()->route('customer.admin_panel') ;
+                return  redirect()->route('customer.admin_panel') ;
             }else   return redirect()->back()->with('error', 'Incorrect Password' ) ;
         }else{
             // return response()->json(['error' => 'Incorrect Email Id']) ;
@@ -140,6 +139,15 @@ class AuthenticationController extends Controller
             return redirect()->route('customer.login_page') ;
             
         }
+    }
+
+
+    //! remove session messages
+    public function removeSessionMessages(Request $request)
+    {
+        $key = $request->input('key');
+        $request->session()->forget($key);
+        return response()->json(['status' => 'success']);
     }
     
 }
