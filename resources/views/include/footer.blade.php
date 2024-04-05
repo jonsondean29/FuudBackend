@@ -70,6 +70,41 @@
     new WOW().init();
 </script>
 
+<script>
+
+   //! make the notification for the app
+   const NotifyMsg = (msg) => {
+
+    //! if session message not set dont call the notify
+        if(msg != 0){
+        (function ($) {
+            "use strict";
+            var notify = $.notify(
+                `<i class="fa fa-bell-o"></i><strong>${msg}</strong>`,
+                {
+                    type: "theme",
+                    allow_dismiss: true,
+                    delay: 1000,
+                    showProgressbar: true,
+                    timer: 300,
+                    animate: {
+                        enter: "animated fadeInDown",
+                        exit: "animated fadeOutUp",
+                    },
+                }
+            );
+        })(jQuery);
+
+        
+    // Remove session key after 2 seconds
+      setTimeout(function () {
+      $.post('remove-session-messages', { key: 'msg' , _token : "{{csrf_token()}}" }); // Assuming you have a route for removing session
+         }, 1200);
+    };
+    }
+
+    
+</script>
 @stack('main_panel_scripts')
 </body>
 

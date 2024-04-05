@@ -104,8 +104,7 @@
   $(document).ready(() => {
 
     const fetchAllRestuarantList = () => {
-       // const restaurantTable = $('#viewRestuarantListTable') ;
-        
+         
              $.ajax({
                     url: "{{ route('rest.fetch_restaurant_list')}}",
                     type: 'GET',
@@ -113,8 +112,8 @@
                     success: function(data) {
                        // console.log("Res " , data)
                         const restaurantTable = $('#viewRestuarantListTable') ;
-
-                         // Clear existing table rows
+                         console.log("Test " ,data)
+                       
                          restaurantTable.empty();
 
                              // Loop through each object in the data array
@@ -153,22 +152,53 @@
                               row.append($('<td>').html(restImageTemp));
 
                               let actionTemplate = `<ul class="action justify-content-center"> 
-                                      <li class="edit" data-id=${item.id}> <a href="#"><i class="icon-pencil-alt"></i>
-                                      </a></li>
-                                      <li class="delete" ata-id=${item.id}><a href="#"><i class="icon-trash"></i>
-                                      </a></li>
+                                      <li class="edit" ><i data-id=${item.id}  style="cursor:pointer;" class="icon-pencil-alt updateRestList"></i>
+                                      </li>
+                                      <li class="delete"  ><i class="icon-trash removeRestList" style="cursor:pointer;"  data-id=${item.id}></i>
+                                      </li>
                                     </ul>
                              ` ;
 
                             row.append($('<td>').html(actionTemplate));
-           
-      
                             //  row.append($('<td>').text(item.subregion));
-
-
                              // Append the new row to the table body
                              restaurantTable.append(row);
                          });
+                                
+                            //! delete or remove restuarnt from list
+                            $('.removeRestList').click((e)=>{
+                               const getId = e.target.dataset.id ;
+                               console.log("idssss " , getId) ;
+                               $.ajax({
+                                type:"POST" ,
+                                url:"{{route('rest.remove_restaurant_data')}}" ,
+                                data:{rest_id: getId ,_token : "{{ csrf_token()}}" } ,
+                                 success:(data)=>{
+                                   if(data.is_deleted){
+
+                                      //! call the notification method
+                                     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+                                     NotifyMsg(sessionMsg) ;
+
+                                    //! fetch the data 
+                                     setTimeout(()=>{
+                                        fetchAllRestuarantList() ;
+                                     }, 3500 )
+                                     
+                                   }
+                                 }
+                               })
+                            })
+
+                            //!  updateRestList  restuarnt from list
+                            $('.updateRestList').click((e)=>{
+                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                              var url = "{{ route('rest.update_restaurant', ['restId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
+
                     }
             })
     }
