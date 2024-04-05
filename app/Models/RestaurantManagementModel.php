@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class RestaurantManagementModel extends Model
+{
+    protected $table = "restaurants";
+    protected $primaryKey = "id" ;
+    protected $fillable = ['name','added_by','categoryid','categoryname ', 'tags' ,' shortdescription' ,'description' ,'location' ,'city'
+    ,'state','docuntry','totfav' ,'totbeen' ,'tottry' ,'pincode' ,'phone' ,'lat' ,'lng' ,'fblink' ,'instalink' ,'rating' ,'totreviews' ,
+    'barcode'  ,'slug' ,'isactive' ,'isexclusive' ,'isperks' ,'mainimg','createdon' 
+    ] ;
+
+    
+    use HasFactory;
+}

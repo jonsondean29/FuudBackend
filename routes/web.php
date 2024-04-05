@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
+use App\Http\Controllers\RestaurantManagement;
 use App\Http\Middleware\SanitizeInput;
 use Illuminate\Support\Facades\Route;
 
@@ -20,5 +21,24 @@ Route::get('logout-session', [AuthenticationController::class ,'logoutSession'])
 
 // *================Admin Panel Main Page ========================
 Route::get('fuud-admin-panel', [AdminPanelMainpage::class ,'admiPanelMainPage'])->name('customer.admin_panel')->middleware(SanitizeInput::class);
+
+// *================Admin Panel Main Page End Here==================
+
+
+// *================ restaurant configuration ========================
+Route::get('add-customer-restaurant', [ RestaurantManagement::class ,'addCustomerRestaurant'])->name('rest.add_restaurant')
+->middleware(SanitizeInput::class);
+
+Route::get('fetch-restaurant-category', [ RestaurantManagement::class ,'fetchRestaurantCategory'])->name('rest.fetch_restaurant_category')
+->middleware(SanitizeInput::class);
+
+Route::post('register-restaurant-data', [ RestaurantManagement::class ,'registerRestaurantData'])->name('rest.register_restaurant_data')
+->middleware(SanitizeInput::class);
+
+Route::get('view-restaurant-list', [ RestaurantManagement::class ,'viewRestaurantList'])->name('rest.view_restaurant_list')
+->middleware(SanitizeInput::class);
+
+Route::get('fetch-restaurant-list', [ RestaurantManagement::class ,'fetchRestaurantList'])->name('rest.fetch_restaurant_list')
+->middleware(SanitizeInput::class);
 
 // *================Admin Panel Main Page End Here==================

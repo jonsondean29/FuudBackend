@@ -1,0 +1,5 @@
+/* Required indicator styles */
+.required-indicator {
+    color: red;
+    margin-left: 5px;
+}
