@@ -142,8 +142,8 @@
                               row.append($('<td>').text(item.totreviews));
                               row.append($('<td>').text(item.barcode));
                               row.append($('<td>').text(item.slug));
-                              row.append($('<td>').text(item.isactive));
-                              row.append($('<td>').text(item.isexclusive));
+                              row.append($('<td>').text(item.isactive == 1 ? "Yes" : "No"));
+                              row.append($('<td>').text(item.isexclusive == 1 ? "Yes" : "No"));
 
                                //! append the image here
 
