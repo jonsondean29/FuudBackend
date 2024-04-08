@@ -34,17 +34,17 @@ class TableManagement extends Controller
         $sId = $sTab::create($req->all()) ;
 
         if($sId){
-            session(['msg' => 'Record Added !!']);
+            session(['msg' => config('workflow.S1')]) ;
             return redirect()->back() ;
         }
         
         else{
-            session(['msg' => 'Error on Adding  !!']);
+            session(['msg' => config('workflow.E1')]) ;
             return redirect()->back() ;
         }
         
     }catch(Exception $e){
-        session(['msg' => 'Some Error Occured !!']);
+        session(['msg' => config('workflow.E2')]) ;
         ErrorLogger::logError($e->getMessage());
         return redirect()->back() ;
 
@@ -88,7 +88,7 @@ class TableManagement extends Controller
 
       }catch(Exception $e){
        
-        session(['msg' => 'Some Error Occured !!']);
+        session(['msg' => config('workflow.E2')]) ;
         ErrorLogger::logError($e->getMessage());
         return redirect()->back() ;
 
@@ -105,15 +105,15 @@ class TableManagement extends Controller
               $sdeleted = $sTab->update() ;
 
               if($sdeleted){
-                session(['msg' => 'Record Deleted ']);
+                session(['msg' => config('workflow.S1')]) ;
                     return response()->json(['is_deleted' => $sdeleted  ]) ;
                 }else{
-                    session(['msg' => 'Error in Deleting !! ']);
+                    session(['msg' => config('workflow.E1')]) ;
                     return redirect()->back() ;
                 }
              
         } catch(Exception $e){
-            session(['msg' => 'Some Error Occured !!']);
+            session(['msg' => config('workflow.E2')]) ;
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
     
@@ -124,7 +124,7 @@ class TableManagement extends Controller
 
     public function updateTable(Request $req){
 
-                
+        try{
         $sTabId = $req->query('tabId');
         
         $sTab = TableManagementModel::where('restaurant_tables.id',$sTabId)
@@ -136,6 +136,12 @@ class TableManagement extends Controller
         
 
         return view('update_tables' ,['formData' => $sTab]) ;
+     } catch(Exception $e){
+        session(['msg' => config('workflow.E1')]) ;
+        ErrorLogger::logError($e->getMessage());
+        return redirect()->back() ;
+
+    }
     }
 
     //! modify the table data
@@ -156,14 +162,14 @@ class TableManagement extends Controller
              $sResult = $table->update($req->all());
 
              if( $sResult ){
-                session(['msg' => 'Record Updated ']);
+                session(['msg' => config('workflow.S2')]) ;
                 return redirect()->back() ;
              }else{
-                session(['msg' => 'Error in Updating !!']);
+                session(['msg' => config('workflow.E1')]) ;
                 return redirect()->back() ;
              }
             } catch(Exception $e){
-                session(['msg' => 'Some Error Occured !!']);
+                session(['msg' => config('workflow.E1')]) ;
                 ErrorLogger::logError($e->getMessage());
                 return redirect()->back() ;
         

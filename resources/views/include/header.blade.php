@@ -44,6 +44,9 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     {{--! ------ Scripts and styling ends here -----  --}}
 
+    {{--! jQuery Timepicker style  --}}
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
+
     {{--! styling cdn added with the link   --}}
         <link rel="stylesheet" 
               href= 
@@ -600,6 +603,31 @@
                                         </ul>
 
                                         </li>
+
+                                          <li class="sidebar-list"><i
+                                        class="fa fa-thumb-tack"></i><a
+                                        class="sidebar-link sidebar-title link-nav"
+                                        href="#">
+                                        <svg class="stroke-icon">
+                                            <use
+                                                href="{{asset('assets/svg/icon-sprite.svg#stroke-project') }}">
+                                            </use>
+                                        </svg>
+                                        <svg class="fill-icon">
+                                            <use
+                                                href="{{ asset('assets/svg/icon-sprite.svg#fill-project') }}">
+                                            </use>
+                                        </svg><span>Open Hours</span></a>
+
+                                         <ul class="sidebar-submenu">
+                                        <li><a href="{{route('time.add_open_hours')}}">Add
+                                                Restaurant Timing </a></li>
+                                        <li><a href="{{route('tab.view_table_list')}}">Restaurant Time
+                                                Configuration</a></li>
+                                        </ul>
+
+                                        </li>
+
 
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"> </i>
