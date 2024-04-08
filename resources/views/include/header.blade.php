@@ -593,9 +593,9 @@
                                         </svg><span>Tables Management</span></a>
 
                                          <ul class="sidebar-submenu">
-                                        <li><a href="#add">Add
+                                        <li><a href="{{route('tab.add_tables')}}">Add
                                                 Tables </a></li>
-                                        <li><a href="#config">Table
+                                        <li><a href="{{route('tab.view_table_list')}}">Table
                                                 Configuration</a></li>
                                         </ul>
 

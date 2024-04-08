@@ -69,8 +69,20 @@ Route::group(['middleware' => 'web'], function () {
 
 // *=============== table configuration  ==========================
 
-Route::post('add-tables', [ TableManagement::class ,'addRestaurantTables'])->name('tab.add_tables')
-->middleware(SanitizeInput::class);
+Route::controller( TableManagement::class)->group(function(){
+
+    
+Route::get('add-tables', 'addRestaurantTables')->name('tab.add_tables') ;
+Route::post('register-table-data', 'registerTableData')->name('tab.register_table_data');
+Route::get('genrate-table-uniqueId', 'autoGenerateTabUniqueId')->name('tab.genrate_table_uniqueId');
+Route::get('view-table-list', 'viewTableList')->name('tab.view_table_list');
+Route::get('fetch-table-list', 'fetchTableList')->name('tab.fetch_table_list');
+Route::post('remove-table-data', 'removeTableList')->name('tab.remove_table_data');
+Route::get('update-table', 'updateTable')->name('tab.update_tables');
+Route::post('modify-restaurant-data', 'modileTableData')->name('tab.modify_table_data');
+
+
+})->middleware(SanitizeInput::class);
 
 
 // *=============== table configuration end here ==================

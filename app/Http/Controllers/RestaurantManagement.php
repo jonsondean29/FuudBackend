@@ -124,14 +124,14 @@ class RestaurantManagement extends Controller
             $sdeleted = $sRest->update() ;
         
             if($sdeleted){
-                session(['msg' => 'Record Deleted .']);
+                session(['msg' => 'Record Deleted ']);
                 return response()->json(['is_deleted' => $sdeleted  ]) ;
             }else{
-                session(['msg' => 'Error in Deleting ']);
+                session(['msg' => 'Error in Deleting !! ']);
                 return redirect()->back() ;
             }
         }catch(Exception $e){
-            session(['msg' => 'Some Error Occured .']);
+            session(['msg' => 'Some Error Occured !!']);
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
       }

@@ -20,3 +20,7 @@
     width: 100%; /* Make image fill its container */
     height: auto; /* Maintain aspect ratio */
 }
+
+table {
+    font-size: 0.7rem; /* Adjust the font size as needed */
+}
