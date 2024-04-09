@@ -35,3 +35,9 @@ table {
 .time-input {
     margin-bottom: 10px;
 }
+
+.readonly-input {
+    background-color: #f2f2f2; /* Light grey background color */
+    pointer-events: none; /* Disable pointer events */
+    color: red; /* Black font color */
+}

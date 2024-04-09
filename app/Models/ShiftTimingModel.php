@@ -14,4 +14,10 @@ class ShiftTimingModel extends Model
     'saturday_end_time' ,'sunday_start_time' ,'sunday_end_time' ,'deleted'
     ] ;
     use HasFactory;
+
+
+    public function shifts()
+    {
+        return $this->hasMany(ShiftScheduleModel::class);
+    }
 }

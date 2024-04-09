@@ -3,9 +3,9 @@
 return [
     'S1' => 'Record Added',
     'S2' => 'Record Updated',
-    'S3' => 'Record Shown',
+    'S3' => 'Records Shown',
     'S4' => 'Record Deleted',
-    'S4' => 'Record Saved',
+    'S5' => 'Record Saved',
     // error 
     'E1' => 'Error Occured!!',
     'E2' => 'Something Went Wrong!!',

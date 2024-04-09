@@ -94,6 +94,12 @@ Route::controller(ShiftTimeManagement::class)->group(function(){
 
     Route::get('add-open-hours', 'addRestaurantOpenHours')->name('time.add_open_hours') ;
     Route::post('register-shiftTiming-data','registershiftTimingData')->name('time.register_shiftTiming_data') ;
+    Route::get('view-Available-time','viewAvailableTime')->name('time.view_aval_time') ;
+    Route::get('fetch-avail-time','fetchAvailableTime')->name('time.fetch_avail_time') ;
+    Route::get('fetch-restaurants-timeMapping','fetchRestaurantTimeMapping')->name('time.fetch_restaurants_timeMapping') ;
+    Route::post('remove-restaurants-timeMapping','removeRestaurantTimeMapping')->name('time.remove_restaurant_time_mapping') ;
+    Route::get('update-open-hours', 'updateOpenHours')->name('time.update_open_hours');
+    Route::post('modify-restaurant-timeMapping', 'modifyRestaurantTimeMapping')->name('time.modify_restaurant_timeMapping');
 
 
 })->middleware(SanitizeInput::class);

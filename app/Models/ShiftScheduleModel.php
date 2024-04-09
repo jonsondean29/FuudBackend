@@ -11,4 +11,9 @@ class ShiftScheduleModel extends Model
     protected $primaryKey = 'id' ;
     protected $fillable = ['restaurant_id','shift_name' ,'added_by','deleted'] ;
     use HasFactory;
+
+    public function timing()
+    {
+        return $this->belongsTo(ShiftTimingModel::class);
+    }
 }

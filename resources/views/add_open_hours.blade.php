@@ -3,9 +3,12 @@
 @section('main_panel_container')
 
 <style>
+
 input:disabled {
   background-color: lightgrey;
-}</style>
+}
+
+</style>
 
 <div class="page-body">
     <div class="container-fluid">
@@ -30,17 +33,25 @@ input:disabled {
                     </div>
                         {{-- Container Fuild Starts Here --}}
                                <div class="container-fluid">
+                                 <!-- Note Box -->
                                    <div class="row">
+                                    
                                        <div class="col-sm-6 mx-auto">
+                                         <div class="alert alert-info note-box" role="alert">
+                                           <strong>Note:</strong>
+                                           The Restaurant will be displayed only if no Time for  Days has been added yet.
+                                          
+                                            </div>
                                            <div class="card">
                                                <div class="card-body">
                                                    <div class="form theme-form">
 
                         {{--! =================== form starts here ============================
                         ======================================================================= --}}
-                    <form action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
-                        @csrf
 
+                        
+                        <form action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
+                        @csrf
                               <div class="form-group">
                                   <label for="restaurant_id">Restaurant <span class="required-indicator">*</span></label>
                                   <select class="form-control" id="restaurant_id" name="restaurant_id" required>
@@ -49,34 +60,27 @@ input:disabled {
                                   </select>
                               </div>
                                <div class="form-group">
-                                 <label for="shiftName">Shift Name:</label>
+                                 <label for="shiftName">Shift Name  <span class="required-indicator">*</span></label>
                                   <input type="text" class="form-control" id="shiftName" name="shiftName" placeholder="Enter shift name" required>
                                 </div>
-
-
-
-                                
                                   <div class="form-group">
-                                      <label for="days">Days:</label><br>
+                                      <label for="days">Days  <span class="required-indicator">*</span></label><br>
                                       <div class="row">
-                                          <div class="col-2 day-checkbox">
+                                          <div class="col-3 day-checkbox">
                                               <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox style=""" id="monday" name="days[]" value="Monday"> --}}
                                                  <label class="form-check-label" for="monday">Monday</label>
                                               </div>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="monday_startTime" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker"  name="monday_startTime" required>
                                           </div>
                                           <div class="col-4 time-input">
                                               <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" required>
                                           </div>
-                                          {{-- <div class="col-4">
-                                             <button type="button" class="btn btn-secondary btn-sm add-time-btn" data-day="monday">Add More</button>
-                                          </div> --}}
                                       </div>
                                      <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="tuesday" name="days[]" value="Tuesday"> --}}
                                                   <label class="form-check-label" for="tuesday">Tuesday</label>
@@ -88,13 +92,10 @@ input:disabled {
                                           <div class="col-4 time-input">
                                               <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" required>
                                           </div>
-                                          {{-- <div class="col-4">
-                                              <button type="button" class="btn btn-secondary btn-sm add-time-btn" data-day="tuesday">Add More</button>
-                                          </div> --}}
                                       </div>
 
                                         <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="wednesday" name="days[]" value="Wednesday"> --}}
                                                   <label class="form-check-label" for="wednesday">Wednesday</label>
@@ -106,13 +107,10 @@ input:disabled {
                                           <div class="col-4 time-input">
                                               <input type="text" class="form-control timePickerClass  timepicker" name ="wednesday_endTime" required>
                                           </div>
-                                          {{-- <div class="col-4">
-                                              <button type="button" class="btn btn-secondary btn-sm add-time-btn" data-day="tuesday">Add More</button>
-                                          </div> --}}
                                       </div>
 
                                        <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="thursday" name="days[]" value="Thursday"> --}}
                                                   <label class="form-check-label" for="thursday">Thursday</label>
@@ -131,7 +129,7 @@ input:disabled {
 
 
                                        <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="friday" name="days[]" value="Friday"> --}}
                                                   <label class="form-check-label" for="friday">Friday</label>
@@ -146,7 +144,7 @@ input:disabled {
                                       </div>
 
                                         <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="saturday" name="days[]" value="Saturday"> --}}
                                                   <label class="form-check-label" for="saturday">Saturday</label>
@@ -163,7 +161,7 @@ input:disabled {
 
 
                                        <div class="row">
-                                            <div class="col-2 day-checkbox">
+                                            <div class="col-3 day-checkbox">
                                              <div class="form-check">
                                                   {{-- <input class="form-check-input" type="checkbox" id="sunday" name="days[]" value="Sunday"> --}}
                                                   <label class="form-check-label" for="sunday">Sunday</label>
@@ -216,12 +214,14 @@ input:disabled {
     //! call the notification method
     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
     NotifyMsg(sessionMsg) ;
+    console.log("msg " ,sessionMsg ) ;
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{
         $.ajax({
             type : "GET" ,
-            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+            url  : "{{ route('time.fetch_restaurants_timeMapping')}}" ,
+            data: {key: 'AvalForTime'} ,
             success:(data)=>{
                   //! Iterate over the received data and append options to select box
                    $.each(data, function(index, item) {

@@ -105,7 +105,7 @@ class TableManagement extends Controller
               $sdeleted = $sTab->update() ;
 
               if($sdeleted){
-                session(['msg' => config('workflow.S1')]) ;
+               
                     return response()->json(['is_deleted' => $sdeleted  ]) ;
                 }else{
                     session(['msg' => config('workflow.E1')]) ;

@@ -621,9 +621,9 @@
 
                                          <ul class="sidebar-submenu">
                                         <li><a href="{{route('time.add_open_hours')}}">Add
-                                                Restaurant Timing </a></li>
-                                        <li><a href="{{route('tab.view_table_list')}}">Restaurant Time
-                                                Configuration</a></li>
+                                                 Available Time </a></li>
+                                        <li><a href="{{route('time.view_aval_time')}}">Available Time
+                                                List</a></li>
                                         </ul>
 
                                         </li>
