@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\TableManagement;
+use App\Http\Controllers\ShiftTimeManagement;
 use App\Http\Middleware\SanitizeInput;
 use Illuminate\Support\Facades\Route;
 
@@ -71,7 +72,6 @@ Route::group(['middleware' => 'web'], function () {
 
 Route::controller( TableManagement::class)->group(function(){
 
-    
 Route::get('add-tables', 'addRestaurantTables')->name('tab.add_tables') ;
 Route::post('register-table-data', 'registerTableData')->name('tab.register_table_data');
 Route::get('genrate-table-uniqueId', 'autoGenerateTabUniqueId')->name('tab.genrate_table_uniqueId');
@@ -81,8 +81,28 @@ Route::post('remove-table-data', 'removeTableList')->name('tab.remove_table_data
 Route::get('update-table', 'updateTable')->name('tab.update_tables');
 Route::post('modify-restaurant-data', 'modileTableData')->name('tab.modify_table_data');
 
-
 })->middleware(SanitizeInput::class);
 
 
 // *=============== table configuration end here ==================
+
+
+
+// *=============== time management configuration  ==========================
+
+Route::controller(ShiftTimeManagement::class)->group(function(){
+
+    Route::get('add-open-hours', 'addRestaurantOpenHours')->name('time.add_open_hours') ;
+    Route::post('register-shiftTiming-data','registershiftTimingData')->name('time.register_shiftTiming_data') ;
+    Route::get('view-Available-time','viewAvailableTime')->name('time.view_aval_time') ;
+    Route::get('fetch-avail-time','fetchAvailableTime')->name('time.fetch_avail_time') ;
+    Route::get('fetch-restaurants-timeMapping','fetchRestaurantTimeMapping')->name('time.fetch_restaurants_timeMapping') ;
+    Route::post('remove-restaurants-timeMapping','removeRestaurantTimeMapping')->name('time.remove_restaurant_time_mapping') ;
+    Route::get('update-open-hours', 'updateOpenHours')->name('time.update_open_hours');
+    Route::post('modify-restaurant-timeMapping', 'modifyRestaurantTimeMapping')->name('time.modify_restaurant_timeMapping');
+
+
+})->middleware(SanitizeInput::class);
+
+
+// *=============== time management configuration  ==========================

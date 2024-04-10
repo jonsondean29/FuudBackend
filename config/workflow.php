@@ -1,0 +1,15 @@
+<?php
+
+return [
+    'S1' => 'Record Added',
+    'S2' => 'Record Updated',
+    'S3' => 'Records Shown',
+    'S4' => 'Record Deleted',
+    'S5' => 'Record Saved',
+    // error 
+    'E1' => 'Error Occured!!',
+    'E2' => 'Something Went Wrong!!',
+    'E3' => 'Please Contact Support!!',
+    'E4' => 'Try After Some Time!!',
+    
+];

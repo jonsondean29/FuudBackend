@@ -40,7 +40,7 @@
 							<th>Actions</th>
 							
                               
-                            </td>
+                          
 
                           </tr>
                         </thead>
@@ -123,14 +123,13 @@
                                    if(data.is_deleted){
 
                                       //! call the notification method
-                                     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-                                     console.log(sessionMsg)
+                                     const sessionMsg = "{{config('workflow.S4')}}" ;
                                      NotifyMsg(sessionMsg) ;
 
                                     //! fetch the data 
                                      setTimeout(()=>{
                                         fetchAllTableList() ;
-                                     }, 3500 )
+                                     }, 3000 )
                                      
                                    }
                                  }

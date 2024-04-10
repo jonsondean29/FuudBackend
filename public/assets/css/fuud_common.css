@@ -24,3 +24,20 @@
 table {
     font-size: 0.7rem; /* Adjust the font size as needed */
 }
+
+.add-time-btn {
+    font-size: 0.5rem;
+}
+
+.day-checkbox {
+    padding-top: 10px;
+}
+.time-input {
+    margin-bottom: 10px;
+}
+
+.readonly-input {
+    background-color: #f2f2f2; /* Light grey background color */
+    pointer-events: none; /* Disable pointer events */
+    color: red; /* Black font color */
+}
