@@ -11,13 +11,24 @@ use Illuminate\Support\Facades\Route;
 
 // *================Login and Authentication ========================
 
-Route::get('/', [AuthenticationController::class ,'authLoginPage'])->name('customer.login_page')->middleware(SanitizeInput::class);
-Route::get('customer-new-register', [AuthenticationController::class ,'authRegistrationPage'])->name('customer.new_registration')->middleware(SanitizeInput::class);
-Route::post('register-customer-data', [AuthenticationController::class ,'registerCustomerData'])->name('customer.register_data')->middleware(SanitizeInput::class);
-Route::get('registration-otp', [AuthenticationController::class ,'customerOtpVerification'])->name('customer.registration_otp')->middleware(SanitizeInput::class);
-Route::post('verify-registration-otp', [AuthenticationController::class ,'verifyRegistrationOtp'])->name('customer.verify_registration_otp')->middleware(SanitizeInput::class);
-Route::post('login-with-credentails', [AuthenticationController::class ,'loginWithCredentails'])->name('customer.login_with_credentails')->middleware(SanitizeInput::class);
-Route::get('logout-session', [AuthenticationController::class ,'logoutSession'])->name('customer.login_out_session')->middleware(SanitizeInput::class);
+Route::controller(AuthenticationController::class)->group(function(){
+    Route::get('/', 'authLoginPage')->name('customer.login_page');
+    Route::get('customer-new-register', 'authRegistrationPage')->name('customer.new_registration');
+    Route::post('register-customer-data', 'registerCustomerData')->name('customer.register_data');
+    Route::get('registration-otp', 'customerOtpVerification')->name('customer.registration_otp');
+    Route::post('verify-registration-otp','verifyRegistrationOtp')->name('customer.verify_registration_otp');
+    Route::post('login-with-credentails', 'loginWithCredentails')->name('customer.login_with_credentails');
+    Route::get('logout-session', 'logoutSession')->name('customer.login_out_session');
+
+    Route::post('update-profile-details-fields', 'updateProfileDetailsFields')->name('customer.update_profile_details_fields');
+    Route::post('change-profile-image', 'changeCustomerProfileImage')->name('customer.change_profile_image');
+    Route::post('change-emial-id-customer', 'changeCustomerEmail')->name('customer.update_email_id_details');
+
+})->middleware(SanitizeInput::class);
+
+
+
+Route::get('open-customer-account', [AuthenticationController::class ,'openCustomerAccounts'])->name('customer.open_customer_account_details')->middleware(SanitizeInput::class);
 
 // *================ Login and Authentication End Here ==================
 

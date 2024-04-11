@@ -44,6 +44,9 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     {{--! ------ Scripts and styling ends here -----  --}}
 
+    {{--! custom css  --}}
+        <link rel="stylesheet" href="{{asset('assets/css/fuud_common.css')}}" />
+
 </head>
 <body>
 

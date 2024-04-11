@@ -72,7 +72,25 @@
     new WOW().init();
 </script>
 
+ {{-- <script src="{{asset('assets/custom-js/utils.js')}}"></script> --}}
+
 <script>
+
+
+    //! profile image validator
+    const verifyUploadedImage = (input) => {
+        const fileInput = document.getElementById(input);
+
+        if (fileInput != "") {
+            var filePath = fileInput.value;
+            var allowedExtensions = /(\.jpg|\.jpeg|\.png|\.gif)$/i;
+            if (!allowedExtensions.exec(filePath)) {
+              //  alert("Please select an image file (jpg, jpeg, png, or gif)");
+                return false;
+            }else
+            return true;
+        }
+    };
 
    //! make the notification for the app
    const NotifyMsg = (msg) => {
@@ -107,7 +125,10 @@
 
     
 </script>
+
+    {{-- include file scripts here --}}
 @stack('main_panel_scripts')
 </body>
 
 </html>
+`

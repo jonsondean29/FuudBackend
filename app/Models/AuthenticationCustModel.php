@@ -10,6 +10,7 @@ class AuthenticationCustModel extends Model
 
     protected $table = 'fuud_customer_details' ;
     protected $primaryKey = 'cust_id' ;
-    protected $fillable  = ['cust_first_name' ,'cust_last_name' ,'cust_email_id' ,'cust_phone_no' , 'cust_password' ,'deleted','added_on'] ;
+    protected $fillable  = ['cust_first_name' ,'cust_last_name' ,'cust_email_id' ,'cust_phone_no' , 'cust_password'  ,'cust_bio' ,
+    'cust_profile_pic' , 'cust_city' ,'cust_country' ,'cust_postal' ,'deleted','added_on'] ;
     use HasFactory;
 }

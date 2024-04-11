@@ -11,5 +11,7 @@ return [
     'E2' => 'Something Went Wrong!!',
     'E3' => 'Please Contact Support!!',
     'E4' => 'Try After Some Time!!',
+    'E5' => 'Something Wrong . Contact Support!!',
+    'E6' => 'Plese Upload Valid Image!!',
     
 ];
