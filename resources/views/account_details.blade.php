@@ -329,11 +329,12 @@
 
 
     //! email change alert box 
-    const changeEmailALertBox  =  (className , msg ,box = '' ) =>{
+    const changeEmailALertBox  =  (className , msg ,remove  ,box = ''  ) =>{
 
         const getAlertBox =  box == '' ? $('.emailUploadErrorBox') : $(box) ;
           getAlertBox.show() ;
-          getAlertBox.addClass('alert-danger')
+          getAlertBox.removeClass(remove)
+          getAlertBox.addClass(className)
           getAlertBox.text(msg) ;
 
           setTimeout(()=>{
@@ -368,6 +369,7 @@
                 
 
                  if(requestedEmail !== ''){
+                    changeEmailALertBox('alert-success' ,"Please Wait..." , 'alert-dange') ;
                      $.ajax({
                         type:"POST" ,
                         url:"{{route('customer.update_email_id_details')}}" ,
@@ -375,34 +377,43 @@
                         success:(data)=>{
 
                                 if(data.status == false && data.code){
-                                    changeEmailALertBox('alert-danger' , data.code) ;
+                                    changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
                                     return false ;
                                 }
 
                             if(data.status === true && data.code){
 
                                 //! hide and show all the required 
-                                changeEmailALertBox('alert-success' , data.code) ;
+                                changeEmailALertBox('alert-success' , data.code , 'alert-danger') ;
                                 $('#newEmailOtpContainer').show();
                                 $('#verifyChangeEmailOtp').show();
                                 $('.newEmailChangedIdContainer').hide();
                                 $('#requestChangeCustEmail').hide();
-                                return false ;
+                               
 
+                                
                                  $('#verifyChangeEmailOtp').click(()=>{
+                                    const getNewMailOTp =  $('#newEmailOtp').val() ;
+
+                                //console.log('otp ' , getNewMailOTp) ;
                                       $.ajax({
                                         type:"POST" ,
-                                        url:"{{route('customer.update_email_id_details')}}" ,
-                                        data:{email:requestedEmail ,_token:"{{csrf_token()}}"} ,
+                                        url:"{{route('customer.change_email_otp_verification')}}" ,
+                                        data:{otp:getNewMailOTp , email:requestedEmail ,_token:"{{csrf_token()}}"} ,
                                         success:(data)=>{
-
+                                                    
+                                                    if(data.status && data.code){
+                                                        changeEmailALertBox('alert-success' , data.code , 'alert-dange') ;
+                                                        setTimeout(()=>{
+                                                            window.location.href = "{{route('customer.login_out_session')}}" ;
+                                                        }, 2200)
+                                                    }else{
+                                                        changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
+                                                    }
                                          }
                                         })
                                  })
                             }
-
-                
-                            
                         }
                      })
                     

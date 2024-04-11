@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\ErrorLogger ;
 use App\Models\GetOtpModel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthenticationController extends Controller
@@ -150,7 +151,7 @@ class AuthenticationController extends Controller
                 // customer id , customer name , customer email
                 $sCustFullName = $sVerifyCustomer->cust_first_name ." ".  $sVerifyCustomer->cust_last_name  ;
                 session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
-                 'customer_mail' => $sVerifyCustomer->cust_email_id ]) ;
+                 'customer_mail' => $sVerifyCustomer->cust_email_id , 'customer_profile_pic' =>  $sVerifyCustomer->cust_profile_pic  ]) ;
 
                 //! redirection after auth
                 return  redirect()->route('customer.admin_panel') ;
@@ -281,10 +282,21 @@ class AuthenticationController extends Controller
                 return response()->json(['status' => false , 'code' => 'Email Already Existed!!' ]) ;
             }else{
 
+                $sResult =  DB::table('customer_email_change_OTP')->insert([
+                    'cust_id' => session('customer_id') ,
+                    'cust_change_email_id' => $sEmail ,
+                    'otp_temp' => $sOtp ,
+                    'otp_expired_time' => $sOtpExpiryTime,
+                    'cust_is_otp_verified_change' => '0',
+                    'deleted' => '0',
+                ]);
 
-                Mail::to($sEmail)->send(new customerOtpRegisterMail($sOtp)) ;
+                if($sResult){
+                
+                    Mail::to($sEmail)->send(new customerOtpRegisterMail($sOtp)) ;
 
-                return response()->json(['status' => true  , 'code' => 'OTP Send ']) ;
+                    return response()->json(['status' => true  , 'code' => 'OTP Send ']) ;
+                }
             }
             
         }catch(Exception $e){
@@ -294,5 +306,61 @@ class AuthenticationController extends Controller
            return redirect()->back() ;
        }
     }
+    
+
+    //! verify change email
+    public function changeEmailCustOTP (Request $req){
+        try{
+            $sOtp = $req->otp ;
+            $sOtpRecord = DB::table('customer_email_change_otp')
+                ->where('cust_id', session('customer_id'))
+                ->where('cust_is_otp_verified_change', '0')
+                ->where('deleted', '0')
+                ->first();
+                
+
+            if($sOtp == $sOtpRecord-> otp_temp  ){
+                if($sOtpRecord->otp_expired_time  >= time()){
+
+                   $sUpdated = DB::table('customer_email_change_otp')
+                     ->where('cust_id', session('customer_id'))
+                     ->where('cust_is_otp_verified_change', '0')
+                     ->where('deleted', '0')
+                     ->update(['deleted' => '1' , 'cust_is_otp_verified_change' => '1' ]);
+
+                     //! now update main table email
+
+                     $sUpdateMainEmail =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first() ;
+
+                     $sUpdateMainEmail->cust_email_id = $sOtpRecord->cust_change_email_id  ;
+
+                     $sUpdatedMain  = $sUpdateMainEmail->update() ;
+                     
+                     if($sUpdatedMain){
+                        return response()->json(['status' => true , 'code' => 'OTP Changed Successfully']) ; 
+                     }
+
+                       //! flush all sessions data
+                      // session()->forget('user_id');
+                     // session()->flush() ;
+                    // return redirect()->back()->with("error",'OTP Expired');
+                   // return response()->json(['success' => 'OTP Verified Successfully']) ; 
+                    
+                }else{
+                    return response()->json(['error' => 'OTP Expired']) ; 
+                }
+            }else{
+                return response()->json(['error' => 'Invalid OTP']) ; 
+            }
+            
+        }catch(Exception $e){
+            echo $e->getMessage();die;
+            session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return redirect()->back() ;
+       }
+        
+    }
+
     
 } 

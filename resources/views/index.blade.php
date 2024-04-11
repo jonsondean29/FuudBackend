@@ -357,7 +357,7 @@
             </div>
         </div>
         
-        <div class="col-xxl-4 col-xl-5 col-md-6 col-sm-7 notification box-col-6">
+        {{-- <div class="col-xxl-4 col-xl-5 col-md-6 col-sm-7 notification box-col-6">
             <div class="card height-equal">
                 <div class="card-header card-no-border">
                     <div class="header-top">
@@ -412,12 +412,12 @@
                     </ul>
                 </div>
             </div>
-        </div>
+        </div> --}}
         
 
 
-        <div class="col-xxl-4 col-md-6 appointment-sec box-col-6">
-    <div class="appointment">
+        {{-- <div class="col-xxl-4 col-md-6 appointment-sec box-col-6">
+            <div class="appointment">
         <div class="card">
             <div class="card-header card-no-border">
                 <div class="header-top">
@@ -451,10 +451,10 @@
                 </div>
             </div>
         </div>
-    </div>
-        </div>
+            </div>
+        </div> --}}
 
-        <div class="col-xxl-4 col-md-6 box-col-6">
+        {{-- <div class="col-xxl-4 col-md-6 box-col-6">
     <div class="card">
         <div class="card-header card-no-border">
             <div class="header-top">
@@ -520,10 +520,10 @@
             </div>
         </div>
             </div>
-        </div>
+        </div> --}}
 
-      <div class="col-xxl-5 col-lg-8 col-md-11 box-col-8 col-ed-6">
-    <div class="card papernote-wrap">
+      {{-- <div class="col-xxl-5 col-lg-8 col-md-11 box-col-8 col-ed-6">
+        <div class="card papernote-wrap">
         <div class="card-header card-no-border">
             <div class="header-top">
                 <h5>PaperNote</h5>
@@ -566,7 +566,7 @@
             </div>
         </div>
     </div>
-    </div>
+    </div> --}}
 
  </div>
     </div>

@@ -73,3 +73,10 @@ table {
     pointer-events: none; /* Disable pointer events */
     color: red; /* Black font color */
 }
+
+/* HERE */
+
+.profile-image-rounded-image {
+    width: 2rem;
+    height: 2rem;
+}

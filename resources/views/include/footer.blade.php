@@ -88,7 +88,7 @@
               //  alert("Please select an image file (jpg, jpeg, png, or gif)");
                 return false;
             }else
-            return true;
+                return true;
         }
     };
 
