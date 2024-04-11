@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\ErrorLogger ;
 use App\Models\GetOtpModel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AuthenticationController extends Controller
 {
@@ -35,9 +37,28 @@ class AuthenticationController extends Controller
               $sCust->cust_last_name  = $req->cust_last_name ;
               $sCust->cust_email_id  = $req->cust_email_id ;
               $sCust->cust_phone_no  = $req->cust_phone_no ;
-              $sCust->cust_password  = $req->cust_password ;
+              $sCust->cust_password  =  Hash::make($req->cust_password) ;
+
+              $sCust->cust_bio  = $req->cust_bio ;
+              $sCust->cust_city  = $req->cust_city ;
+              $sCust->cust_postal  = $req->cust_postal ;
+              $sCust->cust_country  = $req->cust_country ;
               $sCust->deleted =    $sDeleted ;
               $sCust->added_on = $sAddedon ;
+
+            //   $req->cust_profile_pic
+              if ($req->file('cust_profile_pic')) {
+                $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
+                
+                $sUploaded = $req->cust_profile_pic->move(public_path('profileImages'), $imageName);
+                
+                if( $sUploaded){
+                    $sCust->cust_profile_pic = $imageName;
+                }
+                
+            }
+
+            
               $sCust->save();
             
                //! store the session id
@@ -58,10 +79,24 @@ class AuthenticationController extends Controller
               return redirect()->route('customer.registration_otp')->with('success ','OTP Has been sent') ;
 
             }catch(Exception $e){
+
+                
+                //$errorCode = $e->getCode();
+                $errorMessage =  $e->getMessage();
+                if (strpos($errorMessage, 'Duplicate entry') !== false) {
+                    // MySQL error code for duplicate entry
+                    $errorMessage = "Email already exists. Please use a different email address.";
+                    session(['errorRegistraion' => $errorMessage ]) ;
+                    
+                } else {
+                    // For other errors, display the general error message
+                    $errorMessage = config('workflow.E5') ;
+                    session(['errorRegistraion' => $errorMessage ]) ;
+                }
                 ErrorLogger::logError($e->getMessage());
-                exit ;
+                return redirect()->back() ;
+                
          }
-        
     }
 
     public function customerOtpVerification(){
@@ -104,18 +139,19 @@ class AuthenticationController extends Controller
 
         $sEmailId = $req->cust_email_id ;
         $sPassword = $req->cust_password ;
-
+        try{
         // fetch the user details according to the email id 
         $sVerifyCustomer = AuthenticationCustModel::where('cust_email_id',  "{$sEmailId}")->first();
 
         if($sVerifyCustomer){
-            if($sVerifyCustomer->cust_password === trim($sPassword) ){
+            
+            if( Hash::check(trim($sPassword) , $sVerifyCustomer->cust_password) ){
 
                 //! creating customer session here on auth
                 // customer id , customer name , customer email
                 $sCustFullName = $sVerifyCustomer->cust_first_name ." ".  $sVerifyCustomer->cust_last_name  ;
                 session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
-                 'customer_mail' => $sVerifyCustomer->cust_email_id ]) ;
+                 'customer_mail' => $sVerifyCustomer->cust_email_id , 'customer_profile_pic' =>  $sVerifyCustomer->cust_profile_pic  ]) ;
 
                 //! redirection after auth
                 return  redirect()->route('customer.admin_panel') ;
@@ -123,6 +159,11 @@ class AuthenticationController extends Controller
         }else{
             // return response()->json(['error' => 'Incorrect Email Id']) ;
             return redirect()->back()->with('error', 'Incorrect Email Id' ) ;
+        }
+        }catch(Exception $e){
+            session(['errorRegistraion' => config('workflow.E2') ]) ;
+            ErrorLogger::logError($e->getMessage());
+            return redirect()->back() ;
         }
     }
 
@@ -149,5 +190,177 @@ class AuthenticationController extends Controller
         $request->session()->forget($key);
         return response()->json(['status' => 'success']);
     }
+
+    //! open user accounts setting page 
+    public function openCustomerAccounts(){
+
+        try{
+            $sCust = AuthenticationCustModel::where('cust_id' ,session('customer_id'))->get();
+
+            
+            return view('account_details' , ['data' =>  $sCust]) ;
+          }catch(Exception $e){
+              session(['errorRegistraion' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return redirect()->back() ;
+         }
+    }
+
+    public function updateProfileDetailsFields(Request $req){
+        try{
+
+            $sCust =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first();
+
+            $sCust->cust_first_name = $req->cust_first_name ;
+            $sCust->cust_last_name = $req->cust_last_name ;
+            $sCust->cust_city = $req->cust_city ;
+            $sCust->cust_postal = $req->cust_postal ;
+            $sCust->cust_country = $req->cust_country ;
+            $sCust->cust_phone_no = $req->cust_phone_no ;
+            $sResult = $sCust->update() ;
+
+            if( $sResult ){
+                session(['msg' => config('workflow.S2')]) ;
+                return redirect()->back() ;
+             }else{
+                session(['msg' => config('workflow.E1')]) ;
+                return redirect()->back() ;
+             }
+
+
+
+        }catch(Exception $e){
+            session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return redirect()->back() ;
+       }
+    }
+
+    //! change profile image
+    public function changeCustomerProfileImage(Request $req){
+        
+        try{
+                        $sCust =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first();
+                        //   $req->cust_profile_pic
+                        if ($req->file('profileImage')) {
+                            $imageName = time()."_". $req->file('profileImage')->getClientOriginalName() ;
+                            
+                            $sUploaded = $req->profileImage->move(public_path('profileImages'), $imageName);
+                            
+                            if( $sUploaded){
+                                $sCust->cust_profile_pic = $imageName;
+                            }
+                            
+                        }
+
+                        $sResult  = $sCust->update() ;
+
+                        if($sResult ){
+                            return response()->json(['status'=> true]) ;
+                        }else{
+                            return response()->json(['status'=> true]) ;
+                        }
+
+                    }catch(Exception $e){
+                        session(['errorRegistraion' => config('workflow.E2')]) ;
+                       ErrorLogger::logError($e->getMessage());
+                       return redirect()->back() ;
+                   }
+    }
+
+    //! change customer email
+    public function changeCustomerEmail(Request $req){
+        try{
+
+            $sOtp  = random_int(100000,999999) ;
+            $sOtpExpiryTime = time()+ 4*60  ;
+            $sEmail  = $req->email ;
+            
+            $sCustMainEmail  = AuthenticationCustModel::where('cust_email_id' , $sEmail)->first() ;
+          
+            if( $sCustMainEmail !== null &&  $sCustMainEmail->cust_id){
+                return response()->json(['status' => false , 'code' => 'Email Already Existed!!' ]) ;
+            }else{
+
+                $sResult =  DB::table('customer_email_change_OTP')->insert([
+                    'cust_id' => session('customer_id') ,
+                    'cust_change_email_id' => $sEmail ,
+                    'otp_temp' => $sOtp ,
+                    'otp_expired_time' => $sOtpExpiryTime,
+                    'cust_is_otp_verified_change' => '0',
+                    'deleted' => '0',
+                ]);
+
+                if($sResult){
+                
+                    Mail::to($sEmail)->send(new customerOtpRegisterMail($sOtp)) ;
+
+                    return response()->json(['status' => true  , 'code' => 'OTP Send ']) ;
+                }
+            }
+            
+        }catch(Exception $e){
+            echo $e->getMessage();die;
+            session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return redirect()->back() ;
+       }
+    }
     
-}
+
+    //! verify change email
+    public function changeEmailCustOTP (Request $req){
+        try{
+            $sOtp = $req->otp ;
+            $sOtpRecord = DB::table('customer_email_change_otp')
+                ->where('cust_id', session('customer_id'))
+                ->where('cust_is_otp_verified_change', '0')
+                ->where('deleted', '0')
+                ->first();
+                
+
+            if($sOtp == $sOtpRecord-> otp_temp  ){
+                if($sOtpRecord->otp_expired_time  >= time()){
+
+                   $sUpdated = DB::table('customer_email_change_otp')
+                     ->where('cust_id', session('customer_id'))
+                     ->where('cust_is_otp_verified_change', '0')
+                     ->where('deleted', '0')
+                     ->update(['deleted' => '1' , 'cust_is_otp_verified_change' => '1' ]);
+
+                     //! now update main table email
+
+                     $sUpdateMainEmail =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first() ;
+
+                     $sUpdateMainEmail->cust_email_id = $sOtpRecord->cust_change_email_id  ;
+
+                     $sUpdatedMain  = $sUpdateMainEmail->update() ;
+                     
+                     if($sUpdatedMain){
+                        return response()->json(['status' => true , 'code' => 'OTP Changed Successfully']) ; 
+                     }
+
+                       //! flush all sessions data
+                      // session()->forget('user_id');
+                     // session()->flush() ;
+                    // return redirect()->back()->with("error",'OTP Expired');
+                   // return response()->json(['success' => 'OTP Verified Successfully']) ; 
+                    
+                }else{
+                    return response()->json(['error' => 'OTP Expired']) ; 
+                }
+            }else{
+                return response()->json(['error' => 'Invalid OTP']) ; 
+            }
+            
+        }catch(Exception $e){
+            echo $e->getMessage();die;
+            session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return redirect()->back() ;
+       }
+        
+    }
+
+    
+} 

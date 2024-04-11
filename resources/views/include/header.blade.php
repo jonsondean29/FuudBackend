@@ -156,11 +156,9 @@
                                             class="lang-txt">Ind </span></div>
                                 </div>
                                 <div class="more_lang">
-                                    <div class="lang selected" data-value="en">
-                                        <i
-                                            class="flag-icon flag-icon-us"></i><span
-                                            class="lang-txt">English<span>
-                                                (US)</span></span></div>
+                                    <div class="lang " data-value="en">
+                                       <i class="flag-icon flag-icon-gb"></i><span class="lang-txt">English (UK)</span><span>
+                                                </span></span></div>
 
                                     <div class="lang selected" data-value="Ind">
                                         <i
@@ -168,31 +166,12 @@
                                             class="lang-txt">India<span>
                                                 </span></span>
                                     </div>
+                                    <div class="lang selected" data-value="Ind">
+                                      <i class="flag-icon flag-icon-au"></i><span class="lang-txt">English (Australia)</span>
+                                                </span></span>
+                                    </div>
 
-                                    <div class="lang" data-value="de"><i
-                                            class="flag-icon flag-icon-de"></i><span
-                                            class="lang-txt">Deutsch</span>
-                                    </div>
-                                    <div class="lang" data-value="es"><i
-                                            class="flag-icon flag-icon-es"></i><span
-                                            class="lang-txt">Español</span>
-                                    </div>
-                                    <div class="lang" data-value="fr"><i
-                                            class="flag-icon flag-icon-fr"></i><span
-                                            class="lang-txt">Français</span>
-                                    </div>
-                                    <div class="lang" data-value="pt"><i
-                                            class="flag-icon flag-icon-pt"></i><span
-                                            class="lang-txt">Português<span>
-                                                (BR)</span></span></div>
-                                    <div class="lang" data-value="cn"><i
-                                            class="flag-icon flag-icon-cn"></i><span
-                                            class="lang-txt">简体中文</span></div>
-                                    <div class="lang" data-value="ae"><i
-                                            class="flag-icon flag-icon-ae"></i><span
-                                            class="lang-txt">لعربية <span>
-                                                (ae)</span></span></div>
-                                </div>
+
                             </div>
                         </li>
                         <li> <span class="header-search">
@@ -443,11 +422,23 @@
                         ============================================================================--}}
                         <li class="profile-nav onhover-dropdown pe-0 py-0">
                             <div class="media profile-media">
-                            {{-- <img class="b-r-10"
-                                    src="assets/images/dashboard/profile.png"
-                                    alt=""> --}}
-                                    <i class="fa-regular fa-user b-r-10"></i>
-                                    
+
+                            @if(session('customer_profile_pic'))
+                               <div class="profile-image-rounded-image rounded-circle overflow-hidden">
+                                        <img class="img-thumbnail rounded-circle"
+                                        src="{{asset('profileImages/' . session('customer_profile_pic')) }}"
+                                        alt="">
+                                </div>
+
+                            @else
+                            <div class="profile-image-rounded-image rounded-circle overflow-hidden">
+                                        <img class="img-thumbnail rounded-circle"
+                                        src="{{asset('default-profile.png') }} "
+                                        alt="">
+                                </div>
+
+                            @endif
+
                                 <div class="media-body"><span>{{ session('customer_name') }}</span>
                                     <p class="mb-0">Admin <i
                                             class="middle fa fa-angle-down"></i>
@@ -455,7 +446,7 @@
                                 </div>
                             </div>
                             <ul class="profile-dropdown onhover-show-div">
-                                <li><a href="#"><i
+                                <li><a href="{{route('customer.open_customer_account_details')}}"><i
                                             data-feather="user"></i><span>Account
                                         </span></a></li>
                                 {{-- <li><a href="letter-box.php"><i
@@ -487,7 +478,7 @@
                     <div class="ProfileCard u-cf">                        
                         <div class="ProfileCard-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-airplay m-0"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"></path><polygon points="12 15 17 21 7 21 12 15"></polygon></svg></div>
                         <div class="ProfileCard-details">
-                        <div class="ProfileCard-realName">Kislay Raj</div>
+                        <div class="ProfileCard-realName"></div>
                         </div>
                         </div>
             </script>
@@ -629,7 +620,7 @@
                                         </li>
 
 
-                                <li class="sidebar-list"><i
+                                {{-- <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"> </i>
                                     <a class="sidebar-link sidebar-title"
                                         href="#">
@@ -649,25 +640,34 @@
                                         <li><a href="customer-list.php">Customer
                                                 List</a></li>
                                     </ul>
-                                </li>
+                                </li> --}}
 
 
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"></i><a
                                         class="sidebar-link sidebar-title link-nav"
-                                        href="booking.php">
+                                        href="#">
                                         <svg class="stroke-icon">
                                             <use
-                                                href="{{ asset('assets/svg/icon-sprite.svg#stroke-home') }}">
+                                                href="{{  asset('assets/svg/icon-sprite.svg#stroke-project') }}">
                                             </use>
                                         </svg>
                                         <svg class="fill-icon">
                                             <use
-                                                href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
+                                                href=" {{ asset('assets/svg/icon-sprite.svg#fill-project') }}">
                                             </use>
-                                        </svg><span>Booking</span></a></li>
-                              
-                          
+                                        </svg>
+                                        <span>Booking</span></a>
+
+                                        <ul class="sidebar-submenu">
+                                        <li><a href="{{route('book.open_customer_booking_form')}}">Add
+                                                 Customer Bookings </a></li>
+                                        <li><a href="{{route('time.view_aval_time')}}">Available Time
+                                                List</a></li>
+                                        </ul>
+
+                                </li>
+
 
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"></i><a

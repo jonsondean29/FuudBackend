@@ -225,7 +225,7 @@
 
    
 
-    function isValidPhoneNumber(phoneNumber) {
+      function isValidPhoneNumber(phoneNumber) {
       if (/\D/.test(phoneNumber)) {
           return false; // Non-digit characters are present, so it's not a valid phone number
       }
@@ -237,12 +237,10 @@
      } else {
         return false;
       }
-  }
+     }
 
        phoneNo.keyup(function() {
         var phoneInput = $(this).val();
-        
-
         
         if (isValidPhoneNumber(phoneInput)) {
            validationMessage.show();

@@ -23,6 +23,7 @@ class CheckSessionManager
                 'customer.register_data' ,
                 'customer.registration_otp' ,
                 'customer.verify_registration_otp' ,
+                'sess.remove-session-messages' ,
             ];
             
             $sCurrentRouteName = $this->getCurrentRouteName($request);
