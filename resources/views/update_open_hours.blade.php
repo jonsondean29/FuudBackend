@@ -2,7 +2,16 @@
 
 @section('main_panel_container')
 
+<style>
 
+input:disabled {
+  background-color: lightgrey;
+}
+
+  .form-check-input:checked {
+      background-color: #0d6efd !important; /* Set background color when checked */
+    }
+</style>
 
 <div class="page-body">
     <div class="container-fluid">
@@ -60,68 +69,90 @@
                                       <!-- Add more options as needed -->
                                   </select> --}}
                               </div>
-                               <div class="form-group">
-                                 <label for="shiftName">Shift Name  <span class="required-indicator">*</span></label>
-                                  <input type="text" class="form-control" id="shiftName" name="shift_name" value="{{$formData['shift_name'] }}" placeholder="Enter shift name" required>
-                                </div>
+                              
+
                                   <div class="form-group">
                                       <label for="days">Days  <span class="required-indicator">*</span></label><br>
                                       <div class="row">
-                                          <div class="col-3 day-checkbox">
-                                              <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox style=""" id="monday" name="days[]" value="Monday"> --}}
-                                                 <label class="form-check-label" for="monday">Monday</label>
-                                              </div>
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultMonday" onclick="toggleTimes('monday')" 
+                                                <?php if(!isset($formData['monday_start_time']) || $formData['monday_end_time']  === null) echo 'checked'; ?>>
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultMonday">OFF</label>
+                                                    <label class="form-check-label" for="monday_startTime">Monday</label>
+                                                </div>
+                                            </div>
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker"  name="monday_startTime"  value="{{$formData['monday_start_time'] }}"
+                                               <?php if(!isset($formData['monday_start_time']) || $formData['monday_end_time']  === null) echo 'disabled'; ?> required>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker"  name="monday_startTime"  value="{{$formData['monday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" value="{{$formData['monday_end_time'] }}" required>
-                                          </div>
-                                      </div>
-                                     <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="tuesday" name="days[]" value="Tuesday"> --}}
-                                                  <label class="form-check-label" for="tuesday">Tuesday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime"  value="{{$formData['tuesday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime"    value="{{$formData['tuesday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" value="{{$formData['monday_end_time'] }}"
+                                               <?php if(!isset($formData['monday_start_time']) || $formData['monday_end_time']  === null) echo 'disabled'; ?> required>
                                           </div>
                                       </div>
 
-                                        <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="wednesday" name="days[]" value="Wednesday"> --}}
-                                                  <label class="form-check-label" for="wednesday">Wednesday</label>
-                                              </div>
+
+                                     <div class="row">
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultTuesday" onclick="toggleTimes('tuesday')" 
+                                                <?php if(!isset($formData['tuesday_start_time']) || $formData['tuesday_end_time']  === null) echo 'checked'; ?>>
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultTuesday">OFF</label>
+                                                    <label class="form-check-label" for="tuesday_startTime">Tuesday</label>
+                                                </div>
+                                            </div>
+
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime" id="tuesday_startTime"  value="{{$formData['tuesday_start_time'] }}" 
+                                             <?php if(!isset($formData['tuesday_start_time']) || $formData['tuesday_end_time']  === null) echo 'disabled'; ?> required>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime"  value="{{$formData['wednesday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name ="wednesday_endTime" value="{{$formData['wednesday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" id="tuesday_endTime"    value="{{$formData['tuesday_end_time'] }}" 
+                                            <?php if(!isset($formData['tuesday_start_time']) || $formData['tuesday_end_time']  === null) echo 'disabled'; ?>  required>
                                           </div>
                                       </div>
+
+
+                                  <div class="row">
+                                        <div class="col-4 day-checkbox">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultWednesday" onclick="toggleTimes('wednesday')"  
+                                                <?php if(!isset($formData['wednesday_start_time']) || $formData['wednesday_end_time']  === null) echo 'checked'; ?> >
+                                                <label class="form-check-label" for="flexSwitchCheckDefaultWednesday">OFF</label>
+                                                <label class="form-check-label" for="wednesday_startTime">Wednesday</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" id="wednesday_startTime" required   
+                                            <?php if(!isset($formData['wednesday_start_time']) || $formData['wednesday_start_time']  === null) echo 'disabled'; ?> >
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" id="wednesday_endTime" required
+                                            <?php if(!isset($formData['wednesday_end_time']) || $formData['wednesday_end_time']  === null) echo 'disabled'; ?>>
+                                        </div>
+                                    </div>
+                                
+
+                                
+
 
                                        <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="thursday" name="days[]" value="Thursday"> --}}
-                                                  <label class="form-check-label" for="thursday">Thursday</label>
-                                              </div>
+                                          <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultThursday" onclick="toggleTimes('thursday')"
+                                                    <?php if(!isset($formData['thursday_start_time']) || $formData['thursday_end_time']  === null) echo 'checked'; ?>>
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultThursday">OFF</label>
+                                                    <label class="form-check-label" for="thursday_startTime">Thursday</label>
+                                                </div>
+                                            </div>
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime" id="thursday_startTime" value="{{$formData['thursday_start_time'] }}" required
+                                              <?php if(!isset($formData['thursday_start_time']) || $formData['thursday_start_time']  === null) echo 'disabled'; ?> >
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime"  value="{{$formData['thursday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime"    value="{{$formData['thursday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime" id="thursday_endTime"   value="{{$formData['thursday_end_time'] }}" required
+                                              <?php if(!isset($formData['thursday_start_time']) || $formData['thursday_start_time']  === null) echo 'disabled'; ?> >
                                           </div>
                                           {{-- <div class="col-4">
                                               <button type="button" class="btn btn-secondary btn-sm add-time-btn" data-day="tuesday">Add More</button>
@@ -130,49 +161,60 @@
 
 
                                        <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="friday" name="days[]" value="Friday"> --}}
-                                                  <label class="form-check-label" for="friday">Friday</label>
-                                              </div>
+                                            <div class="col-4 day-checkbox">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultFriday" onclick="toggleTimes('friday')"
+                                                <?php if(!isset($formData['friday_start_time']) || $formData['friday_end_time']  === null) echo 'checked'; ?>>
+                                                <label class="form-check-label" for="flexSwitchCheckDefaultFriday">OFF</label>
+                                                <label class="form-check-label" for="friday_startTime">Friday</label>
+                                            </div>
+                                        </div>
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime" id="friday_startTime"  <?php if(!isset($formData['friday_start_time']) || $formData['friday_end_time']  === null) echo 'disabled'; ?>  value="{{$formData['friday_start_time'] }}" required>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime"  value="{{$formData['friday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime"  value="{{$formData['friday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime" id="friday_endTime" <?php if(!isset($formData['friday_start_time']) || $formData['friday_end_time']  === null) echo 'disabled'; ?>  value="{{$formData['friday_end_time'] }}" required>
                                           </div>
                                       </div>
 
+
                                         <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="saturday" name="days[]" value="Saturday"> --}}
-                                                  <label class="form-check-label" for="saturday">Saturday</label>
-                                              </div>
+                                             <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSaturday" onclick="toggleTimes('saturday')"
+                                                    <?php if(!isset($formData['saturday_start_time']) || $formData['saturday_end_time']  === null) echo 'checked'; ?>>
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultSaturday">OFF</label>
+                                                    <label class="form-check-label" for="saturday_startTime">Saturday</label>
+                                                </div>
+                                            </div>
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime"  id="saturday_startTime" value="{{$formData['saturday_start_time'] }}" required
+                                              <?php if(!isset($formData['saturday_start_time']) || $formData['saturday_end_time']  === null) echo 'disabled'; ?>>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime" value="{{$formData['saturday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime"   value="{{$formData['saturday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime" id="saturday_endTime"    value="{{$formData['saturday_end_time'] }}" required
+                                              <?php if(!isset($formData['saturday_start_time']) || $formData['saturday_end_time']  === null) echo 'disabled'; ?>>
                                           </div>
                                       </div>
                                   
 
 
                                        <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="sunday" name="days[]" value="Sunday"> --}}
-                                                  <label class="form-check-label" for="sunday">Sunday</label>
-                                              </div>
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSunday" onclick="toggleTimes('sunday')"
+                                                    <?php if(!isset($formData['sunday_start_time']) || $formData['sunday_end_time']  === null) echo 'checked'; ?>>
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultSunday">OFF</label>
+                                                    <label class="form-check-label" for="sunday_startTime">Sunday</label>
+                                                </div>
+                                            </div>
+                                          <div class="col-4 time-input">
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime"  id="sunday_startTime"    value="{{$formData['sunday_start_time'] }}" required
+                                              <?php if(!isset($formData['sunday_start_time']) || $formData['sunday_end_time']  === null) echo 'disabled'; ?>>
                                           </div>
                                           <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime"   value="{{$formData['sunday_start_time'] }}" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" value="{{$formData['sunday_end_time'] }}" required>
+                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" id="sunday_endTime"   value="{{$formData['sunday_end_time'] }}" required
+                                              <?php if(!isset($formData['sunday_start_time']) || $formData['sunday_end_time']  === null) echo 'disabled'; ?>>
                                           </div>
                                       </div>
                             
@@ -202,6 +244,55 @@
 @endsection
 
 @push('main_panel_scripts')
+
+{{--! add  the toggle functionality  --}}
+
+
+ {{--!! script added for toggle --}}
+  <script>
+    function toggleTimes(day) {
+        console.log("TEst " ,day) ;
+      var toggleButton = document.getElementById("flexSwitchCheckDefault" + day.charAt(0).toUpperCase() + day.slice(1));
+      var startTimeInput = document.getElementById(day + "_startTime");
+      var endTimeInput = document.getElementById(day + "_endTime");
+
+      if (toggleButton.checked) {
+        startTimeInput.setAttribute("disabled", true); // Disable start time input
+        endTimeInput.setAttribute("disabled", true);   // Disable end time input
+        startTimeInput.value = ""; // Clear start time input
+        endTimeInput.value = "";   // Clear end time input
+      } else {
+        startTimeInput.removeAttribute("disabled"); // Enable start time input
+        endTimeInput.removeAttribute("disabled");   // Enable end time input
+      }
+      
+    }
+
+$(document).ready(function() {
+    var daysData = {
+        "monday": {!! isset($monday_data) ? json_encode($monday_data) : 'null' !!},
+        "tuesday": {!! isset($tuesday_data) ? json_encode($tuesday_data) : 'null' !!},
+        "wednesday": {!! isset($wednesday_data) ? json_encode($wednesday_data) : 'null' !!},
+        "thursday": {!! isset($thursday_data) ? json_encode($thursday_data) : 'null' !!},
+        "friday": {!! isset($friday_data) ? json_encode($friday_data) : 'null' !!},
+        "saturday": {!! isset($saturday_data) ? json_encode($saturday_data) : 'null' !!},
+        "sunday": {!! isset($sunday_data) ? json_encode($sunday_data) : 'null' !!}
+    };
+
+    var days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+    days.forEach(function(day) {
+        if (daysData[day] !== null) {
+            toggleTimes(day);
+        }
+    });
+});
+
+
+
+  </script>
+
+
+
 <script>
   $(document).ready(()=>{
 

@@ -22,33 +22,48 @@ class TableManagement extends Controller
         //* append required data in request
 
         try{
-        $sDeleted =  1 ;
+                $sDeleted =  '1' ;
+              
+                
+                $req->merge(['added_by' => session('customer_id')]);
+                $req->merge(['deleted' => $sDeleted ]);
+              //  dd($req->all()) ;
+
+                //! store table data here 
+                $sTab = new TableManagementModel() ;
+                $sId = $sTab::create($req->all()) ;
+                
+
+                if($sId){
+
+                    //! if table create then add the occupied status
+                    $sAddTableOccupy = DB::table('restaurant_tables_occupied_status')
+                        ->insert(
+                            [
+                                'rest_id' => $req->rest_id ,
+                                'table_id' => $sId->id ,
+                                'is_occupied' => '0' ,
+                                'added_by'  => session('customer_id') ,
+                                'deleted' => '0'
+                            ]
+                            ) ;
+                    if($sAddTableOccupy ){
+                         session(['msg' => config('workflow.S1')]) ;
+                         return redirect()->back() ;
+                     }
+                }
+                
+                else{
+                    session(['msg' => config('workflow.E1')]) ;
+                    return redirect()->back() ;
+                }
         
-        $req->merge(['added_by' => session('customer_id')]);
-        $req->merge(['deleted' => $sDeleted ]);
-  
-
-  
-        //! store table data here 
-        $sTab = new TableManagementModel() ;
-        $sId = $sTab::create($req->all()) ;
-
-        if($sId){
-            session(['msg' => config('workflow.S1')]) ;
+        }catch(Exception $e){
+            session(['msg' => config('workflow.E2')]) ;
+            ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
-        }
-        
-        else{
-            session(['msg' => config('workflow.E1')]) ;
-            return redirect()->back() ;
-        }
-        
-    }catch(Exception $e){
-        session(['msg' => config('workflow.E2')]) ;
-        ErrorLogger::logError($e->getMessage());
-        return redirect()->back() ;
 
-    }
+        }
         
     }
 
@@ -78,10 +93,12 @@ class TableManagement extends Controller
     public function fetchTableList(){
         
         try{
-         $sTab = DB::table('restaurant_tables as tab')->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
+         $sTab = DB::table('restaurant_tables as tab')
+            ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
+            ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id') 
              ->where('tab.added_by', '=', session('customer_id'))
              ->where('tab.deleted', '=', '1')
-             ->select('tab.*', 'res.name as restauratn_name')
+             ->select('tab.*', 'res.name as restauratn_name' , 'otb.is_occupied as occupied')
              ->get();
 
         return $sTab ; 
@@ -177,5 +194,33 @@ class TableManagement extends Controller
     }
 
 
+    //! fetch fetchAvailableTableForBooking
+
+    public function fetchAvailableTableForBooking(Request $req){
+        $sRestId =  $req->rest_id ;
+        $sDay    =     $req->day ;
+        $sStart  =  $req->start ;
+        $sEnd    =  $req->end ;
+        
+        try{
+            $sGetTimeSlot = DB::table('restaurant_tables as resTab')
+                            ->where('rest_id' ,  $sRestId )->get() ; 
+            
+                    
+                    
+                    // if($sGetTimeSlot->count() !== 0)
+                    if($sGetTimeSlot)
+                        return response()->json(['status' => true , 'table' => $sGetTimeSlot]) ;
+                    
+                    else return response()->json(['status' => false , 'table' => []]) ;
+                    
+        }catch(Exception $e){
+               // session(['msg' => config('workflow.E2')]) ;
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false ,  'table' => $e->getMessage()]) ;
+                    
+        }
+        
+    }
 
 }

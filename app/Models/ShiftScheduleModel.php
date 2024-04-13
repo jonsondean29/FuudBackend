@@ -9,7 +9,7 @@ class ShiftScheduleModel extends Model
 {
     protected $table = 'restaurant_shift_schedule' ;
     protected $primaryKey = 'id' ;
-    protected $fillable = ['restaurant_id','shift_name' ,'added_by','deleted'] ;
+    protected $fillable = ['restaurant_id' ,'added_by','deleted'] ;
     use HasFactory;
 
     public function timing()

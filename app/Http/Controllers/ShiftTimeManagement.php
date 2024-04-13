@@ -29,13 +29,13 @@ class ShiftTimeManagement extends Controller
      try{
         //! add data into the shift schedule 
         $sRestId = $req->restaurant_id ;
-        $sShift = $req->shiftName ;
+      //  dd($req->all()) ;
+
         $sAddedBy = session('customer_id') ;
         $sDeleted = '1' ;
         
         $sShiftScheduleModel = new ShiftScheduleModel() ;
         $sShiftScheduleModel->restaurant_id =  $sRestId  ;
-        $sShiftScheduleModel->shift_name  =  $sShift  ;
         $sShiftScheduleModel->added_by  =  $sAddedBy  ;
         $sShiftScheduleModel->deleted  =  $sDeleted  ;
 
@@ -59,21 +59,21 @@ class ShiftTimeManagement extends Controller
             
             $sShiftTiming = new ShiftTimingModel() ;
             $sShiftTiming->schedule_id   =  $lastInsertedSchedule  ;
-            $sShiftTiming->monday_start_time   = $sDays['monday_startTime']  ;
-            $sShiftTiming->monday_end_Time  =  $sDays['monday_endTime']  ;
-            $sShiftTiming->tuesday_start_Time   = $sDays['tuesday_startTime']  ;
-            $sShiftTiming->tuesday_end_Time  =  $sDays['tuesday_endTime']  ;
-            $sShiftTiming->wednesday_start_Time   = $sDays['wednesday_startTime']  ;
-            $sShiftTiming->wednesday_end_Time  =  $sDays['wednesday_endTime']  ;
-            $sShiftTiming->thursday_start_Time   = $sDays['thursday_startTime']  ;
-            $sShiftTiming->thursday_end_Time  =  $sDays['thursday_endTime']  ;
+            $sShiftTiming->monday_start_time   = isset($sDays['monday_startTime'])  ?  $sDays['monday_startTime']  : NULL ;
+            $sShiftTiming->monday_end_Time  =  isset($sDays['monday_endTime'])   ?  $sDays['monday_endTime']  : NULL ;
+            $sShiftTiming->tuesday_start_Time   = isset($sDays['tuesday_startTime']) ?  $sDays['tuesday_startTime']  : NULL ;
+            $sShiftTiming->tuesday_end_Time  = isset( $sDays['tuesday_endTime'] ) ?  $sDays['tuesday_endTime']  : NULL ;
+            $sShiftTiming->wednesday_start_Time   = isset(  $sDays['wednesday_startTime'] ) ?  $sDays['wednesday_startTime']  : NULL ;
+            $sShiftTiming->wednesday_end_Time  =  isset( $sDays['wednesday_endTime'])  ?  $sDays['wednesday_endTime']  : NULL ;
+            $sShiftTiming->thursday_start_Time   = isset( $sDays['thursday_startTime'])  ?  $sDays['thursday_startTime']  : NULL ;
+            $sShiftTiming->thursday_end_Time  = isset(  $sDays['thursday_endTime'])  ?  $sDays['thursday_endTime']  : NULL ;
 
-            $sShiftTiming->friday_start_Time   = $sDays['friday_startTime']  ;
-            $sShiftTiming->friday_end_Time  =  $sDays['friday_endTime']  ;
-            $sShiftTiming->saturday_start_Time   = $sDays['saturday_startTime']  ;
-            $sShiftTiming->saturday_end_Time  =  $sDays['saturday_endTime']  ;
-            $sShiftTiming->sunday_start_Time  =  $sDays['sunday_startTime']  ;
-            $sShiftTiming->sunday_end_Time  =  $sDays['sunday_endTime']  ;
+            $sShiftTiming->friday_start_Time   =  isset($sDays['friday_startTime'] )  ?  $sDays['friday_startTime']  : NULL ;
+            $sShiftTiming->friday_end_Time  =  isset( $sDays['friday_endTime'])   ?  $sDays['friday_endTime']  : NULL ;
+            $sShiftTiming->saturday_start_Time   =  isset($sDays['saturday_startTime'])   ?  $sDays['saturday_startTime']  : NULL ;
+            $sShiftTiming->saturday_end_Time  =  isset( $sDays['saturday_endTime'])   ?  $sDays['saturday_endTime']  : NULL ;
+            $sShiftTiming->sunday_start_Time  =  isset( $sDays['sunday_startTime'])   ?  $sDays['sunday_startTime']  : NULL ;
+            $sShiftTiming->sunday_end_Time  =  isset( $sDays['sunday_endTime'] )  ?  $sDays['sunday_endTime']  : NULL ;
             $sShiftTiming->deleted  =  '1' ;
             $sLastInsertedTime = $sShiftTiming->save() ;
 
@@ -102,14 +102,13 @@ class ShiftTimeManagement extends Controller
         try{
 
 
-
             $sSql = DB::table("{$this->sScheduleTable} as shift")
             ->leftJoin("{$this->sTimeTable} as time", 'shift.id', '=', 'time.schedule_id')
             ->leftJoin("{$this->sRest } as res", 'res.id', '=', 'shift.restaurant_id')
             ->where('shift.added_by', '=', session('customer_id'))
             ->where('shift.deleted', '=',  '1' )
             ->where('time.deleted', '=',  '1' )
-            ->select('shift.shift_name','shift.restaurant_id' ,'res.name as restaurantName' ,'time.*')->get() ;
+            ->select('shift.restaurant_id' ,'res.name as restaurantName' ,'time.*')->get() ;
             
             if($sSql){
                 // session(['msg' => config('workflow.S3')]) ;
@@ -136,24 +135,39 @@ class ShiftTimeManagement extends Controller
         
         try{
             if($req->key && $req->key === 'AvalForTime'){
-                $sSql = DB::table("{$this->sRest } as res")
+                // $sSql = DB::table("{$this->sRest } as res")
+                // ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
+                // ->where('res.added_by', session('customer_id'))
+                // ->where('res.deleted', '1')
+                // ->where(function ($query) {
+                //     $query->whereNull('shift.id')
+                //           ->orWhere(function ($subquery) {
+                //               $subquery->where('shift.deleted', '<>', '1')
+                //                        ->orWhereNull('shift.deleted');
+                //           });
+                // })
+                // ->select('res.*', 'shift.added_by')
+                // ->get();
+
+                $sSql =  DB::table("{$this->sRest} as res")
                 ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
                 ->where('res.added_by', session('customer_id'))
                 ->where('res.deleted', '1')
-                ->where(function ($query) {
-                    $query->whereNull('shift.id')
-                          ->orWhere(function ($subquery) {
-                              $subquery->where('shift.deleted', '<>', '1')
-                                       ->orWhereNull('shift.deleted');
-                          });
-                })
+                // ->where(function ($query) {
+                //     $query->whereNull('shift.id')
+                //         ->orWhere(function ($subquery) {
+                //             $subquery->where('shift.deleted', '<>', '1')
+                //                 ->whereNotNull('shift.deleted')
+                //                 ->where('shift.deleted', '0');
+                //         });
+                // })
+                ->whereNull('shift.restaurant_id') 
+                ->orWhere('shift.deleted' ,'=' ,'0')
                 ->select('res.*', 'shift.added_by')
                 ->get();
-    
-
-                
 
                 return $sSql  ;
+                
             }
 
         }catch(Exception $e){
@@ -171,26 +185,21 @@ class ShiftTimeManagement extends Controller
 
         try{
                 $sId = $req->scheduleId  ;
-                $sFlag = true ;
-                
+
             if($sId){
 
-                $sFindShiftSchedule = ShiftScheduleModel::findOrFail($sId)  ;
-                $sFindShiftSchedule->deleted = '0' ;
-                $sDeleted = $sFindShiftSchedule->save() ;
+                $sFindShiftSchedule = ShiftScheduleModel::find($sId)  ;
+                // $sFindShiftSchedule->deleted = '0' ;
+                $sDeleted = false ;
+                if ($sFindShiftSchedule !== null) {
+                    $sDeleted =   $sFindShiftSchedule->delete();
+                }
+                
 
                 if($sDeleted){
-                    $sFindTimeSchedule = ShiftTimingModel::where('schedule_id' , $sId)->where('deleted' ,'1')->get()  ;
+                    $sFlagDeleted = ShiftTimingModel::where('schedule_id', $sId)->delete() ;
 
-                    foreach ($sFindTimeSchedule as $data) {
-                        $data->deleted = '0';
-                        $sDeletedId = $data->save();
-
-                        if($sDeletedId) $sFlag = true ;
-                        else  $sFlag = false ;
-                    }
-
-                    if($sFlag){
+                    if($sFlagDeleted){
                         return response()->json(['is_deleted' => true]) ;
                     }else{
                         session(['msg' => config('workflow.E1')]) ;
@@ -245,10 +254,8 @@ class ShiftTimeManagement extends Controller
 
              // Fetch the record you want to update
              $sShift = ShiftScheduleModel::findOrFail($sShiftId);
-             $sShift->shift_name = $req->shift_name ;
              $sShift->restaurant_id = $req->restaurant_id ;
              $sShift->added_by = session('customer_id') ;
-             $sShift->shift_name = $req->shift_name ;
              $sUpdatedId = $sShift->update() ;
              
 
@@ -268,25 +275,24 @@ class ShiftTimeManagement extends Controller
                  foreach ($dayKeys as $key) {    
                       $sDays[$key] = $sDaysData[$key];
                  } 
-    
-                //  $sDays['schedule_id'] = $sShiftId ;
-                //  $sDays['deleted'] = '1' ;
-    
-                 $sTimingTable->schedule_id   =  $sShiftId  ;
-                 $sTimingTable->monday_start_time   = $sDays['monday_startTime']  ;
-                 $sTimingTable->monday_end_Time  =  $sDays['monday_endTime']  ;
-                 $sTimingTable->tuesday_start_Time   = $sDays['tuesday_startTime']  ;
-                 $sTimingTable->tuesday_end_Time  =  $sDays['tuesday_endTime']  ;
-                 $sTimingTable->wednesday_start_Time   = $sDays['wednesday_startTime']  ;
-                 $sTimingTable->wednesday_end_Time  =  $sDays['wednesday_endTime']  ;
-                 $sTimingTable->thursday_start_Time   = $sDays['thursday_startTime']  ;
-                 $sTimingTable->thursday_end_Time  =  $sDays['thursday_endTime']  ;
-                 $sTimingTable->friday_start_Time   = $sDays['friday_startTime']  ;
-                 $sTimingTable->friday_end_Time  =  $sDays['friday_endTime']  ;
-                 $sTimingTable->saturday_start_Time   = $sDays['saturday_startTime']  ;
-                 $sTimingTable->saturday_end_Time  =  $sDays['saturday_endTime']  ;
-                 $sTimingTable->sunday_start_Time  =  $sDays['sunday_startTime']  ;
-                 $sTimingTable->sunday_end_Time  =  $sDays['sunday_endTime']  ;
+
+
+                 $sTimingTable->monday_start_time   = isset($sDays['monday_startTime'])  ?  $sDays['monday_startTime']  : NULL ;
+                 $sTimingTable->monday_end_Time  =  isset($sDays['monday_endTime'])   ?  $sDays['monday_endTime']  : NULL ;
+                 $sTimingTable->tuesday_start_Time   = isset($sDays['tuesday_startTime']) ?  $sDays['tuesday_startTime']  : NULL ;
+                 $sTimingTable->tuesday_end_Time  = isset( $sDays['tuesday_endTime'] ) ?  $sDays['tuesday_endTime']  : NULL ;
+                 $sTimingTable->wednesday_start_Time   = isset(  $sDays['wednesday_startTime'] ) ?  $sDays['wednesday_startTime']  : NULL ;
+                 $sTimingTable->wednesday_end_Time  =  isset( $sDays['wednesday_endTime'])  ?  $sDays['wednesday_endTime']  : NULL ;
+                 $sTimingTable->thursday_start_Time   = isset( $sDays['thursday_startTime'])  ?  $sDays['thursday_startTime']  : NULL ;
+                 $sTimingTable->thursday_end_Time  = isset(  $sDays['thursday_endTime'])  ?  $sDays['thursday_endTime']  : NULL ;
+     
+                 $sTimingTable->friday_start_Time   =  isset($sDays['friday_startTime'] )  ?  $sDays['friday_startTime']  : NULL ;
+                 $sTimingTable->friday_end_Time  =  isset( $sDays['friday_endTime'])   ?  $sDays['friday_endTime']  : NULL ;
+                 $sTimingTable->saturday_start_Time   =  isset($sDays['saturday_startTime'])   ?  $sDays['saturday_startTime']  : NULL ;
+                 $sTimingTable->saturday_end_Time  =  isset( $sDays['saturday_endTime'])   ?  $sDays['saturday_endTime']  : NULL ;
+                 $sTimingTable->sunday_start_Time  =  isset( $sDays['sunday_startTime'])   ?  $sDays['sunday_startTime']  : NULL ;
+                 $sTimingTable->sunday_end_Time  =  isset( $sDays['sunday_endTime'] )  ?  $sDays['sunday_endTime']  : NULL ;
+
                  $sTimingTable->deleted  =  '1' ;
                  $sResult = $sTimingTable->update() ;
                 //   $sResult = $sTimeingTable->update($sDays);
@@ -310,6 +316,34 @@ class ShiftTimeManagement extends Controller
             return false  ;
         
      }
+    }
+    
+    //! get time management
+    public function fetchTimeSlotForRestaurant(Request $req) {
+        
+        $sRestId =  $req->rest_id ;
+        
+        try{
+            $sGetTimeSlot = DB::table("{$this->sScheduleTable} as shift")
+                        ->leftJoin("{$this->sTimeTable} as slot" , 'shift.id' , '=' , 'slot.schedule_id' )
+                        ->where("shift.restaurant_id" , $sRestId)
+                        ->where("shift.deleted" , '1')
+                        ->where('shift.added_by' ,session('customer_id'))->get() ; 
+                    
+                    dd($sGetTimeSlot) ;
+                    if($sGetTimeSlot->count() !== 0)
+                        return response()->json(['status' => true , 'timeSlots' => $sGetTimeSlot]) ;
+                    
+                    else return response()->json(['status' => false , 'timeSlots' => []]) ;
+                    
+        }catch(Exception $e){
+               // session(['msg' => config('workflow.E2')]) ;
+               echo $e->getMessage();die; 
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false ,  'timeSlots' => $e->getMessage()]) ;
+                    
+        }
+        
     }
 
 }

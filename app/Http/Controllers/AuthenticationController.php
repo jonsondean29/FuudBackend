@@ -241,6 +241,7 @@ class AuthenticationController extends Controller
         
         try{
                         $sCust =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first();
+                        $imageName = '' ;
                         //   $req->cust_profile_pic
                         if ($req->file('profileImage')) {
                             $imageName = time()."_". $req->file('profileImage')->getClientOriginalName() ;
@@ -256,6 +257,7 @@ class AuthenticationController extends Controller
                         $sResult  = $sCust->update() ;
 
                         if($sResult ){
+                            session(['customer_profile_pic' =>  $imageName ]) ;
                             return response()->json(['status'=> true]) ;
                         }else{
                             return response()->json(['status'=> true]) ;

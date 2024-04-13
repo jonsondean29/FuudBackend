@@ -55,7 +55,13 @@
                                         <div class="media">
                                        
                                           <button style="border:none; outline:none; background:transparent;" id="openProfilePicModel" >
-                                          <img class="img-70 rounded-circle" id="ProfileImageModel" alt="Profile Img" src="{{asset('profileImages/'.$sData['cust_profile_pic'])}}">
+
+                                          @if($sData['cust_profile_pic'])
+                                            <img class="img-70 rounded-circle" id="ProfileImageModel" alt="Profile Img" src="{{asset('profileImages/'.$sData['cust_profile_pic'])}}">
+                                          @else
+                                             <img class="img-70 rounded-circle"src="{{asset('default-profile.png') }} " alt="">
+                                           @endif
+
                                             </button>  
                                             
                                             <div class="media-body">
@@ -305,10 +311,10 @@
 
                         if(data.status){
 
-                            $('.imageuplodErrorBox').show() ;
-                             $('.imageuplodErrorBox').addClass('alert-success');
+                              $('.imageuplodErrorBox').show() ;
+                              $('.imageuplodErrorBox').addClass('alert-success');
                               $('.imageuplodErrorBox').text('Uploaded...') ;
-                             $('#changedProfileImage').val('') ;
+                              $('#changedProfileImage').val('') ;
 
                              setTimeout(()=>{
                                     $("#changeImageModal").modal('hide');
