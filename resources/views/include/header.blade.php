@@ -615,6 +615,8 @@
                                          <ul class="sidebar-submenu">
                                         <li><a href="{{route('time.add_open_hours')}}">Add
                                                  Available Time </a></li>
+                                              <li><a href="{{route('time.add_slots_time')}}">Add
+                                                 Time Slots </a></li>
                                         <li><a href="{{route('time.view_aval_time')}}">Available Time
                                                 List</a></li>
                                         </ul>

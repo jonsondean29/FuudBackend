@@ -232,13 +232,13 @@ input:disabled {
       var endTimeInput = document.getElementById(day + "_endTime");
 
       if (toggleButton.checked) {
-        startTimeInput.setAttribute("disabled", true); // Disable start time input
-        endTimeInput.setAttribute("disabled", true);   // Disable end time input
-        startTimeInput.value = ""; // Clear start time input
-        endTimeInput.value = "";   // Clear end time input
+        startTimeInput.setAttribute("disabled", true); //
+        endTimeInput.setAttribute("disabled", true);   
+        startTimeInput.value = ""; 
+        endTimeInput.value = ""; 
       } else {
-        startTimeInput.removeAttribute("disabled"); // Enable start time input
-        endTimeInput.removeAttribute("disabled");   // Enable end time input
+        startTimeInput.removeAttribute("disabled"); /
+        endTimeInput.removeAttribute("disabled");  
       }
     }
   </script>

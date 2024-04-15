@@ -339,7 +339,7 @@ class AuthenticationController extends Controller
                      $sUpdatedMain  = $sUpdateMainEmail->update() ;
                      
                      if($sUpdatedMain){
-                        return response()->json(['status' => true , 'code' => 'OTP Changed Successfully']) ; 
+                        return response()->json(['status' => true , 'code' => 'Email Changed Successfully .']) ; 
                      }
 
                        //! flush all sessions data

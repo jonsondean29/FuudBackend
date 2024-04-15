@@ -16,6 +16,7 @@ class ShiftTimeManagement extends Controller
     private $sScheduleTable = 'restaurant_shift_schedule' ;
     private $sTimeTable = 'restaurant_shift_timing' ;
     private $sRest  = 'restaurants' ;
+    private $sBusinnessHours   = 'restaurant_business_hours' ;
 
 
     public function addRestaurantOpenHours(){
@@ -100,8 +101,7 @@ class ShiftTimeManagement extends Controller
     public function fetchAvailableTime(){
 
         try{
-
-
+            
             $sSql = DB::table("{$this->sScheduleTable} as shift")
             ->leftJoin("{$this->sTimeTable} as time", 'shift.id', '=', 'time.schedule_id')
             ->leftJoin("{$this->sRest } as res", 'res.id', '=', 'shift.restaurant_id')
@@ -131,23 +131,8 @@ class ShiftTimeManagement extends Controller
     public function fetchRestaurantTimeMapping(Request $req){
 
         
-       
-        
         try{
             if($req->key && $req->key === 'AvalForTime'){
-                // $sSql = DB::table("{$this->sRest } as res")
-                // ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
-                // ->where('res.added_by', session('customer_id'))
-                // ->where('res.deleted', '1')
-                // ->where(function ($query) {
-                //     $query->whereNull('shift.id')
-                //           ->orWhere(function ($subquery) {
-                //               $subquery->where('shift.deleted', '<>', '1')
-                //                        ->orWhereNull('shift.deleted');
-                //           });
-                // })
-                // ->select('res.*', 'shift.added_by')
-                // ->get();
 
                 $sSql =  DB::table("{$this->sRest} as res")
                 ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
@@ -310,7 +295,7 @@ class ShiftTimeManagement extends Controller
            //  dd( $req) ;
 
         }catch(Exception $e){
-            echo $e->getMessage();die;
+
             session(['msg' => config('workflow.E2')]) ;
             ErrorLogger::logError($e->getMessage());
             return false  ;
@@ -322,23 +307,23 @@ class ShiftTimeManagement extends Controller
     public function fetchTimeSlotForRestaurant(Request $req) {
         
         $sRestId =  $req->rest_id ;
+       // $sDay = isset($req->day) ? $req->day : NULL  ;
         
         try{
             $sGetTimeSlot = DB::table("{$this->sScheduleTable} as shift")
                         ->leftJoin("{$this->sTimeTable} as slot" , 'shift.id' , '=' , 'slot.schedule_id' )
                         ->where("shift.restaurant_id" , $sRestId)
                         ->where("shift.deleted" , '1')
-                        ->where('shift.added_by' ,session('customer_id'))->get() ; 
+                        ->where('shift.added_by' ,session('customer_id'))->get() ;
+                        
                     
-                    dd($sGetTimeSlot) ;
+                        
                     if($sGetTimeSlot->count() !== 0)
                         return response()->json(['status' => true , 'timeSlots' => $sGetTimeSlot]) ;
                     
                     else return response()->json(['status' => false , 'timeSlots' => []]) ;
                     
         }catch(Exception $e){
-               // session(['msg' => config('workflow.E2')]) ;
-               echo $e->getMessage();die; 
                 ErrorLogger::logError($e->getMessage());
                 return response()->json(['status' => false ,  'timeSlots' => $e->getMessage()]) ;
                     
@@ -346,4 +331,108 @@ class ShiftTimeManagement extends Controller
         
     }
 
+
+    //!==================time slots start here ====================
+
+    public function addSlotsForTimePage(){
+        return view('add_time_slots') ;
+    }
+
+    public function addBussinessHoursSlot(Request $req){
+   
+
+        try{
+            //! check if  [rest , day , time] same exit then restrict
+            $sGet = DB::table("{$this->sBusinnessHours}")
+                    ->where('restaurant_id',$req->restId )
+                    ->where('day_of_week' , strtolower($req->day))
+                    ->where('slot_time' , $req->slot)
+                    ->where('added_by' , session('customer_id') )
+                    ->get() ;
+
+            if( $sGet->count() > 0){
+                return response()->json(['status' => false , 'error' => 'Duplicate Entry . Please Add Unique Slot ']) ;
+            }
+
+            $sAddBussinessData = DB::table("{$this->sBusinnessHours}") 
+                                ->insert([
+                                    "restaurant_id" => $req->restId ,
+                                    "day_of_week" => strtolower($req->day) ,
+                                    "slot_time" => $req->slot ,
+                                    'added_by'  => session('customer_id') ,
+                                    'created_at' => now(),
+                                    'updated_at' => now()
+                                ]);
+
+                            if($sAddBussinessData){
+                                return response()->json(['status' => true]) ;
+                            }else{
+                                return response()->json(['status' => false ,'error' => config('workflow.E1') ]) ;
+                            }
+                                
+        }catch(Exception $e){
+            // session(['msg' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return response()->json(['status' => false ,  'error' => config('workflow.E2') ]) ;
+                 
+     }
+    }
+
+    //! fethc the bussiness hours 
+    public function fetchBussinessHorus(Request $req){
+        
+        try{
+            $sRestId  =  $req->rest_id ;
+            $sDay  =  $req->day ;
+
+            $sGetBussinessHours = DB::table("{$this->sBusinnessHours}")
+                                 ->where('restaurant_id', $sRestId)
+                                 ->where('day_of_week', strtolower($sDay))
+                                 ->select('*')
+                                 ->get() ;
+
+                              //   dd($sGetBussinessHours) ;
+                                
+                            if( $sGetBussinessHours->count() > 0){
+                                return response()->json(['status' => true , 'data' => $sGetBussinessHours]) ;
+                            }else{
+                                return response()->json(['status' => false , 'error' => config('workflow.E1')  ]) ;
+                            }
+            
+        }catch(Exception $e){
+            // session(['msg' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return response()->json(['status' => false ,  'error' => config('workflow.E2') ]) ;
+                 
+     }
+    }
+
+    //! remove bussiness hours for days 
+    public function removeBussinessHoursForDay(Request $req){
+
+        try{
+            $sRestId = $req->rest_id ;
+            $sDay = strtolower($req->day) ;
+            $sTimeSlot = $req->timeSlot ;
+            
+            $sRemove = DB::table('restaurant_business_hours')
+                       ->where('restaurant_id' , $sRestId)
+                       ->where('day_of_week' , $sDay)
+                       ->where('slot_time' , $sTimeSlot)
+                       ->where('added_by' , session('customer_id'))
+                       ->delete() ;
+
+                       if($sRemove){
+                         return response()->json(['status' => true]) ;
+                       }else{
+                         return response()->json(['status' => false , 'error' => config('workflow.E1') ]) ;
+                       }
+            
+        }catch(Exception $e){
+            
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false , 'error' => config('workflow.E2') ]) ;
+    
+     }
+    }
 }

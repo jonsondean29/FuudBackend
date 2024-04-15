@@ -228,10 +228,12 @@
                     <div class="modal-body">
                     
                          <p class="alert  emailUploadErrorBox"></p>
+                         <p class="alert  alert-warning">Note :- After Email is Changed . Accouont will be loggedout  , You need to login again </p>
                         <!-- Image preview -->
-                          <div class="row justify-content-center">
+                          <div class="row justify-content-center ">
+                          <div class="col">
+                           <label for="newEmailChangedId">Enter New Email</label>
                         <div class="col-md-8 newEmailChangedIdContainer">
-                            <label for="newEmailChangedId">Enter New Email</label>
                             <input type="email" class="form-control mt-3" name="newEmailChangedId" id="newEmailChangedId">
                         </div>
 
@@ -241,7 +243,7 @@
                         </div>
 
 
-                    </div>
+                    </div> </div>
 
                         <!-- File input -->
                   
@@ -409,10 +411,12 @@
                                         success:(data)=>{
                                                     
                                                     if(data.status && data.code){
-                                                        changeEmailALertBox('alert-success' , data.code , 'alert-dange') ;
+                                                        changeEmailALertBox('alert-success' , data.code , 'alert-danger') ;
+
+
                                                         setTimeout(()=>{
                                                             window.location.href = "{{route('customer.login_out_session')}}" ;
-                                                        }, 2200)
+                                                        }, 4000)
                                                     }else{
                                                         changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
                                                     }

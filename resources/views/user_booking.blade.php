@@ -64,9 +64,10 @@
                                     <div class="card-body">
                                     <div class="row">
                                         <div class="col-lg">
-                                        <div class="custom-slider">
-                                            <input type="range" name="no_of_guests" class="form-range" id="guests" min="1" max="20" value="1">
-                                            <div class="slider-value">1</div>
+                                        <div class="d-flex w-25 justify-content-between">
+                                            <span class="counter-minus-guests btn btn-outline-secondary" id="counter_minus_guests">-</span>
+                                                <input type="text" class="counter-input form-control" value="1" name="no_of_guests" id="no_of_guests" readonly>
+                                                <span class="counter-plus-guests btn btn-outline-secondary" id="counter_plus_guests">+</span>
                                         </div>
                                         </div>
                                     </div>
@@ -173,6 +174,26 @@
 {{--! JS manual script starts here  --}}
 <script>
     $(document).ready(function(){
+
+        //! add the counter no of guests here
+     
+			$('#counter_minus_guests').click(function () {
+				var $input = $(this).parent().find('input');
+				var count = parseInt($input.val()) - 1;
+				count = count < 1 ? 1 : count;
+				$input.val(count);
+				$input.change();
+				return false;
+			});
+			$('#counter_plus_guests').click(function () {
+				var $input = $(this).parent().find('input');
+                console.log($input) ;
+				$input.val(parseInt($input.val()) + 1);
+				$input.change();
+				return false;
+			}) ;
+
+        //! end of the counter no of guests here
 
         function submitBookingFormData (data) {
 

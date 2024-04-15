@@ -119,7 +119,12 @@ Route::controller(ShiftTimeManagement::class)->group(function(){
     Route::post('modify-restaurant-timeMapping', 'modifyRestaurantTimeMapping')->name('time.modify_restaurant_timeMapping');
     
     Route::get('fetch-timeslot-restaurant', 'fetchTimeSlotForRestaurant')->name('time.fetch_timeslot_restaurant');
+    Route::get('add-slots-time', 'addSlotsForTimePage')->name('time.add_slots_time');
+    Route::post('add-bussiness-hours-slot', 'addBussinessHoursSlot')->name('time.add_bussiness_hours_slot');
+    Route::get('fetch-bussiness-horus', 'fetchBussinessHorus')->name('time.fetch_added_bussiness_horus');
+    Route::post('remove-bussiness-hours-day', 'removeBussinessHoursForDay')->name('time.remove_bussiness_hour_for_day');
 
+    // time.remove_slot_time_for_day
 
 })->middleware(SanitizeInput::class);
 
