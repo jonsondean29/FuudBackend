@@ -95,6 +95,60 @@
         }
     };
 
+
+    //! validate phone numbers 
+       const ValidateThePhone = (input, msgBox)=>{
+
+            const phoneNo =  $(input) ;
+            let validationMessage = $(msgBox);
+            validationMessage.hide() ;
+
+            function isValidPhoneNumber(phoneNumber) {
+            if (/\D/.test(phoneNumber)) {
+                return false; // Non-digit characters are present, so it's not a valid phone number
+            }
+            
+            var cleanedNumber = phoneNumber.replace(/\D/g, '');
+            
+            if (cleanedNumber.length === 10) {
+                return true;
+            } else {
+                return false;
+            }
+            }
+
+            phoneNo.keyup(function() {
+                var phoneInput = $(this).val();
+                
+                if (isValidPhoneNumber(phoneInput)) {
+                validationMessage.show();
+                    validationMessage.text("Valid phone number!").css("color", "green");
+                } else {
+                    validationMessage.show();
+                    validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
+                }
+            });
+   }
+
+
+    //! validate password 
+        function validatePassword(password) {
+
+            
+        $('#passwordValidation').show();
+          if(password.length < 6 ){
+                $('#passwordValidation').text("Password Should be Atleast 6 letter...").css('color', 'red');
+          }else{
+             $('#passwordValidation').text("");
+            // var hasNumber = /\d/.test(password);
+              $('#passwordValidation').text("").css('color', 'green');
+
+          }
+        
+
+        }
+
+
    //! make the notification for the app
    const NotifyMsg = (msg , time = false) => {
 

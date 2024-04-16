@@ -83,7 +83,8 @@ table {
 
 /* ================================Booking Management ============================================ */
 .time-slot,
-.table-slot {
+.table-slot,
+.availBussinessHoursSlots-hour-slot-time {
     border: 2px solid #ced4da;
     border-radius: 0.3rem;
     margin: 0.5rem;
@@ -94,16 +95,20 @@ table {
 }
 
 .time-slot:hover,
-.table-slot:hover {
+.table-slot:hover,
+.availBussinessHoursSlots-hour-slot-time:hover {
     border-color: #6c757d;
 }
 
 .time-slot.selected,
-.table-slot.selected {
+.table-slot.selected,
+.availBussinessHoursSlots-hour-slot-time.selected {
     border-color: green;
     box-shadow: 0 0 0.6rem rgba(0, 128, 0, 0.5);
     transition: border-color 0.3s;
 }
+
+/* ==============TImer Start Here================= */
 
 #timer {
     background-color: darkred;
@@ -136,37 +141,6 @@ table {
     max-width: 20%; /* Ensure image fits within the container */
     max-height: 15%; /* Ensure image fits within the container */
 }
-
-/* add no of guests carosuel */
-/* #counter_plus_guests,
-#counter_minus_guests {
-    cursor: pointer;
-}
-.number {
-    margin: 100px;
-}
-.counter_plus_guests,
-.counter_minus_guests {
-    width: 20px;
-    height: 20px;
-    background: #f2f2f2;
-    border-radius: 4px;
-    padding: 8px 5px 8px 5px;
-    border: 1px solid #ddd;
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-}
-.no_of_guests {
-    height: 34px;
-    width: 100px;
-    text-align: center;
-    font-size: 26px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    display: inline-block;
-    vertical-align: middle;
-} */
 
 .counter-controls {
     display: flex;
@@ -203,4 +177,16 @@ table {
 .timeSlot.hide {
     opacity: 0;
     transform: translateY(-20px);
+}
+
+.availBussinessHoursSlots-day-container {
+    margin-bottom: 20px;
+}
+
+.availBussinessHoursSlots-hour-slot-time {
+    display: inline-block;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-right: 10px;
+    width: 100px; /* Adjust as needed */
 }

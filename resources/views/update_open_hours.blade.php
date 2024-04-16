@@ -52,7 +52,6 @@ input:disabled {
                         {{--! =================== form starts here ============================
                         ======================================================================= --}}
 
-                        
                     @foreach($formData as $key => $formData)
                         <form action="{{route('time.modify_restaurant_timeMapping')}}" method="post" id="updateShiftTiming">
                         @csrf
@@ -124,11 +123,11 @@ input:disabled {
                                             </div>
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" id="wednesday_startTime" required   
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" value="{{$formData['wednesday_start_time'] }}" id="wednesday_startTime" required   
                                             <?php if(!isset($formData['wednesday_start_time']) || $formData['wednesday_start_time']  === null) echo 'disabled'; ?> >
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" id="wednesday_endTime" required
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" value="{{$formData['wednesday_end_time'] }}" id="wednesday_endTime" required
                                             <?php if(!isset($formData['wednesday_end_time']) || $formData['wednesday_end_time']  === null) echo 'disabled'; ?>>
                                         </div>
                                     </div>

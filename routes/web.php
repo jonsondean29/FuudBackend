@@ -26,6 +26,9 @@ Route::controller(AuthenticationController::class)->group(function(){
     Route::post('change-emial-id-customer', 'changeCustomerEmail')->name('customer.update_email_id_details');
     Route::post('change-emial-orp-verification', 'changeEmailCustOTP')->name('customer.change_email_otp_verification');
 
+    Route::get('validate-old-password', 'validateCustomerOldPassword')->name('customer.validate_old_password');
+    Route::post('change-cust-password-request', 'changeCustomerpasswordRequest')->name('customer.change_cust_password_request');
+
 })->middleware(SanitizeInput::class);
 
 
@@ -142,6 +145,8 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::post('book-table-user-guest', 'bookTableUserGuests')->name('book.book_table_user_guest') ;
     Route::get('view-booking-list', 'viewBookingList')->name('book.view_bookings_list') ;
     Route::get('fetch-booking-list-details', 'fetchBookingListDetails')->name('book.fetch_booking_list_details') ;
+    Route::post('remove-booked-table-data', 'removeBookedTableData')->name('book.remove_booked_table_data') ;
+    Route::get('check-registered-user-email', 'checkRegisteredUserEmail')->name('book.check_registered_user_email') ;
 
 })->middleware(SanitizeInput::class);
 

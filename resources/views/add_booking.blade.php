@@ -58,6 +58,40 @@
         </div>
     </div>
     <!-- Container-fluid Ends-->
+
+
+        {{--! model for check registered customer  --}}
+
+         <div class="modal fade" id="changeCustEmailModel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                   <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Registered User</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                    
+
+                         <p class="alert  alert-warning">Note :- Please entere user email to check previous registrations</p>
+                         <p class="alert" id='emailCheckErrorBox' style="display:none ;"></p>
+                        <!-- Image preview -->
+                          <div class="row justify-content-center ">
+                          <div class="col">
+                           <label for="reg_user_email">Enter Email</label>
+                        <div class="col-md-8 registeredEmailCheck">
+                            <input type="email" class="form-control mt-3" name="reg_user_email" id="regEmailId">
+                        </div>
+
+                    </div> </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <input type="button" class="btn btn-dark" id="checkUserRegistrationEmail" value="check" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 </div>
 
 
@@ -71,7 +105,57 @@
 
         $('.continueUserBookings').click(function(){
             let getType = $(this).data('type') ;
-            window.location.href = "{{route('book.add_user_bookings' ,['type' => ''])}}" + getType ;
+            console.log(getType)
+            if(getType === 'registered'){
+                //! check if the user registered before
+                $('#changeCustEmailModel').modal('show') ;
+
+                $('#checkUserRegistrationEmail').click(()=>{
+
+              
+                    let EmailUser  = $('#regEmailId').val() ;
+                    $.ajax({
+                        type:"GET" ,
+                        url : "{{route('book.check_registered_user_email')}}" ,
+                        data:{email:EmailUser} ,
+                        success:(data)=>{
+                            if(data.status ){
+                                $('#emailCheckErrorBox').show() ;
+                                $('#emailCheckErrorBox').html('') ;
+
+                                if(data.verified){
+                                    
+                                    $('#emailCheckErrorBox').text('User Found ...') ;
+                                    $('#emailCheckErrorBox').removeClass('alert-danger');
+                                    $('#emailCheckErrorBox').addClass('alert-success');
+
+                                    setTimeout(() =>{
+                                             $('#changeCustEmailModel').modal('hide') ;
+
+                                            // Construct the URL
+                                            var url = "{{ route('book.add_user_bookings') }}?type=" + encodeURIComponent(getType) + "&email=" + encodeURIComponent(EmailUser);
+
+                                            // Navigate to the URL
+                                            window.location.href = url;
+
+
+                                    }, 2000) ;
+
+                                }else{
+                                     $('#emailCheckErrorBox').removeClass('alert-success');
+                                    $('#emailCheckErrorBox').addClass('alert-danger');
+                                    $('#emailCheckErrorBox').text('No Previous Registration Found. Please Add Through Guest First...') ;
+                                    return  ;
+                                }
+                            }
+                        }
+                    })
+                  })
+
+            }else{
+
+                     window.location.href = "{{route('book.add_user_bookings' ,['type' => ''])}}" + getType ;
+            }
 
             
         });

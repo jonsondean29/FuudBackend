@@ -357,6 +357,7 @@ class ShiftTimeManagement extends Controller
             $sAddBussinessData = DB::table("{$this->sBusinnessHours}") 
                                 ->insert([
                                     "restaurant_id" => $req->restId ,
+                                    "shift_name"  => $req->shift_name ,
                                     "day_of_week" => strtolower($req->day) ,
                                     "slot_time" => $req->slot ,
                                     'added_by'  => session('customer_id') ,
@@ -385,14 +386,33 @@ class ShiftTimeManagement extends Controller
             $sRestId  =  $req->rest_id ;
             $sDay  =  $req->day ;
 
-            $sGetBussinessHours = DB::table("{$this->sBusinnessHours}")
-                                 ->where('restaurant_id', $sRestId)
-                                 ->where('day_of_week', strtolower($sDay))
-                                 ->select('*')
-                                 ->get() ;
+            $sGetAllSevenDays = isset($req->getAllSevenDays) ? $req->getAllSevenDays : false  ; 
+            $sNextSevenDays = array();
+              
+            for ($i = 0; $i < 7; $i++) {
+                $sNextSevenDays[] = strtolower( date('l', strtotime("$sDay +$i day")));
+            }
 
-                              //   dd($sGetBussinessHours) ;
-                                
+
+            //! get single Day only 
+            $sGetBussinessHours = '' ;
+
+            if($sGetAllSevenDays){
+                $sGetBussinessHours = DB::table("{$this->sBusinnessHours}")
+                                    ->where('restaurant_id', $sRestId)
+                                    ->whereIn('day_of_week',$sNextSevenDays )
+                                    ->select('*')
+                                    ->orderByRaw("FIELD(day_of_week, '" . implode("','", $sNextSevenDays) . "')")
+                                    ->orderBy('slot_time', 'asc')
+                                    ->get() ;
+            }else{
+                $sGetBussinessHours = DB::table("{$this->sBusinnessHours}")
+                                    ->where('restaurant_id', $sRestId)
+                                    ->where('day_of_week', strtolower($sDay))
+                                    ->select('*')
+                                    ->orderBy('slot_time', 'asc')
+                                    ->get() ;
+            }
                             if( $sGetBussinessHours->count() > 0){
                                 return response()->json(['status' => true , 'data' => $sGetBussinessHours]) ;
                             }else{
