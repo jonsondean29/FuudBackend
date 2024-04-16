@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
+use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\TableManagement;
 use App\Http\Controllers\ShiftTimeManagement;
@@ -23,6 +24,7 @@ Route::controller(AuthenticationController::class)->group(function(){
     Route::post('update-profile-details-fields', 'updateProfileDetailsFields')->name('customer.update_profile_details_fields');
     Route::post('change-profile-image', 'changeCustomerProfileImage')->name('customer.change_profile_image');
     Route::post('change-emial-id-customer', 'changeCustomerEmail')->name('customer.update_email_id_details');
+    Route::post('change-emial-orp-verification', 'changeEmailCustOTP')->name('customer.change_email_otp_verification');
 
 })->middleware(SanitizeInput::class);
 
@@ -50,7 +52,7 @@ Route::post('remove-session-messages', [ AuthenticationController::class ,'remov
 // *================ restaurant configuration ========================
 
 
-Route::group(['middleware' => 'web'], function () {
+
     Route::get('add-customer-restaurant', [ RestaurantManagement::class ,'addCustomerRestaurant'])->name('rest.add_restaurant')
     ->middleware(SanitizeInput::class);
     
@@ -71,10 +73,13 @@ Route::group(['middleware' => 'web'], function () {
     
     Route::get('update-restaurant', [ RestaurantManagement::class ,'updateRestaurant'])->name('rest.update_restaurant')
     ->middleware(SanitizeInput::class);
-    
-    Route::post('modify-restaurant-data', [ RestaurantManagement::class ,'modifyRestaurantData'])->name('rest.modify_restaurant_data')
+
+    Route::get('modify-restaurant-data', [ RestaurantManagement::class ,'modifyRestaurantData'])->name('rest.modify_restaurant')
     ->middleware(SanitizeInput::class);
-});
+    
+    
+
+
 
 // *=============== restaurant configuration end here ==================
 
@@ -91,6 +96,7 @@ Route::get('fetch-table-list', 'fetchTableList')->name('tab.fetch_table_list');
 Route::post('remove-table-data', 'removeTableList')->name('tab.remove_table_data');
 Route::get('update-table', 'updateTable')->name('tab.update_tables');
 Route::post('modify-restaurant-data', 'modileTableData')->name('tab.modify_table_data');
+Route::get('fetch-available-tables', 'fetchAvailableTableForBooking')->name('tab.fetch_available_tables_rest');
 
 })->middleware(SanitizeInput::class);
 
@@ -111,9 +117,33 @@ Route::controller(ShiftTimeManagement::class)->group(function(){
     Route::post('remove-restaurants-timeMapping','removeRestaurantTimeMapping')->name('time.remove_restaurant_time_mapping') ;
     Route::get('update-open-hours', 'updateOpenHours')->name('time.update_open_hours');
     Route::post('modify-restaurant-timeMapping', 'modifyRestaurantTimeMapping')->name('time.modify_restaurant_timeMapping');
+    
+    Route::get('fetch-timeslot-restaurant', 'fetchTimeSlotForRestaurant')->name('time.fetch_timeslot_restaurant');
+    Route::get('add-slots-time', 'addSlotsForTimePage')->name('time.add_slots_time');
+    Route::post('add-bussiness-hours-slot', 'addBussinessHoursSlot')->name('time.add_bussiness_hours_slot');
+    Route::get('fetch-bussiness-horus', 'fetchBussinessHorus')->name('time.fetch_added_bussiness_horus');
+    Route::post('remove-bussiness-hours-day', 'removeBussinessHoursForDay')->name('time.remove_bussiness_hour_for_day');
 
+    // time.remove_slot_time_for_day
 
 })->middleware(SanitizeInput::class);
 
 
 // *=============== time management configuration  ==========================
+
+
+
+// *=============== booking management configuration  =================================
+
+Route::controller(BookingManagemnet::class)->group(function(){
+
+    Route::get('open-bookings', 'openCustomerBookingForm')->name('book.open_customer_booking_form') ;
+    Route::get('add-user-booking', 'addUserBookingForm')->name('book.add_user_bookings') ;
+    Route::post('book-table-user-guest', 'bookTableUserGuests')->name('book.book_table_user_guest') ;
+    Route::get('view-booking-list', 'viewBookingList')->name('book.view_bookings_list') ;
+    Route::get('fetch-booking-list-details', 'fetchBookingListDetails')->name('book.fetch_booking_list_details') ;
+
+})->middleware(SanitizeInput::class);
+
+
+// *=============== booking management configuration  end here==========================

@@ -241,6 +241,7 @@ class AuthenticationController extends Controller
         
         try{
                         $sCust =  AuthenticationCustModel::where('cust_id' ,session('customer_id'))->first();
+                        $imageName = '' ;
                         //   $req->cust_profile_pic
                         if ($req->file('profileImage')) {
                             $imageName = time()."_". $req->file('profileImage')->getClientOriginalName() ;
@@ -256,6 +257,7 @@ class AuthenticationController extends Controller
                         $sResult  = $sCust->update() ;
 
                         if($sResult ){
+                            session(['customer_profile_pic' =>  $imageName ]) ;
                             return response()->json(['status'=> true]) ;
                         }else{
                             return response()->json(['status'=> true]) ;
@@ -337,7 +339,7 @@ class AuthenticationController extends Controller
                      $sUpdatedMain  = $sUpdateMainEmail->update() ;
                      
                      if($sUpdatedMain){
-                        return response()->json(['status' => true , 'code' => 'OTP Changed Successfully']) ; 
+                        return response()->json(['status' => true , 'code' => 'Email Changed Successfully .']) ; 
                      }
 
                        //! flush all sessions data

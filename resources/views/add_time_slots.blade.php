@@ -1,0 +1,380 @@
+@extends('include.main_container')
+
+@section('main_panel_container')
+
+<div class="page-body">
+    <div class="container-fluid">
+        <div class="page-title">
+            <div class="row">
+                <div class="col-6">
+                    <h3>Add Time SLots</h3>
+                </div>
+                        <div class="col-6">
+                                <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="#">
+                                       <svg class="stroke-icon">
+                                      <use
+                                               href="assets/svg/icon-sprite.svg#stroke-home">
+                                      </use>
+                                       </svg></a></li>
+                                     <li class="breadcrumb-item active">Add Time SLots</li>
+                                </ol>
+                             </div>
+                            </div>
+                        </div>
+                    </div>
+                        {{-- Container Fuild Starts Here --}}
+                               <div class="container-fluid">
+                                   <div class="row">
+                                       <div class="col-sm-6 mx-auto">
+                                           <div class="card">
+                                               <div class="card-body">
+                                                   <p class="form theme-form">
+
+                                        {{--! =================== form starts here ============================
+                                        ======================================================================= --}}
+
+                                         <div class="form-group">
+                                                <label for="startTime">Restaurant </label>
+                                                <select id="rest_id" class="rest_id">
+                                                </select>
+                                          </div>
+                                              <p id="restauranTimeAdded" style="display:none ;" class=" mt-2 mb-2 alert alert-warning"></p>
+                                            </p>
+
+                                           <div id="schedule" class="mt-3">
+                                              <!-- Day Selector -->
+                                              <div class="form-group">
+                                                <label for="day">Select Day:</label>
+                                                <select id="day" class="form-control">
+                                                  <option value="Monday">Monday</option>
+                                                  <option value="Tuesday">Tuesday</option>
+                                                  <option value="Wednesday">Wednesday</option>
+                                                  <option value="Thursday">Thursday</option>
+                                                  <option value="Friday">Friday</option>
+                                                  <option value="Saturday">Saturday</option>
+                                                </select>
+                                              </div>
+
+                                              <div id="openingClosingHours" style="display:none ;" class="openingClosingHours mt-2 mb-2 alert alert-warning"></div>
+                                            
+
+                                              <!-- Start Time Input -->
+                                              <div class="form-group mt-2">
+                                                <label for="startTime">Start Time:</label>
+                                                <input type="text" id="startTime" class="form-control">
+                                              </div>
+
+                                                    <div class="row mt-3">
+                                                      <div class="col">
+                                                          <div class="text-end">
+                                                                 <!-- Add Time Slot Button -->
+                                                                <button id="addSlot" class="btn btn-primary">Add Time Slot</button>
+                                                                <!-- Clear Button -->
+                                                                <button id="clearInput" class="btn btn-secondary">Clear</button>
+                                                                  <a
+                                                                  class="btn btn-danger"g
+                                                                  href="{{route('customer.admin_panel')}}">Discard</a></div>
+                                                      </div>
+                                                  </div>
+                              </div>
+                          </div>
+                      </div>
+
+                        <!-- Time Slot List -->
+                      <div id="timeSlots" style="display:none ;" class="addeDaysTimeSlotsList mt-2"></div>
+              </div>
+            </div>
+                    
+        </div>
+    </div>
+    <!-- Container-fluid Ends-->
+</div>
+
+
+@endsection
+
+@push('main_panel_scripts')
+ <script>
+        $(document).ready(function() {
+
+          $('#rest_id').select2() ;
+
+          const fetchRestaurant = () =>{
+                    $.ajax({
+                        type : "GET" ,
+                        url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+                        success:(data)=>{
+                              //! Iterate over the received data and append options to select box
+                              $.each(data, function(index, item) {
+                                $('#rest_id').append($('<option>', {
+                                  value: item.id,
+                                  text: item.name
+                                }));
+                              });
+                                //! check the select refresh now 
+                                $('#rest_id').select2();
+
+                                  //! fetch the restaurant selected day's time slot
+                                  const fetchTimeAddedforStartEnd = () =>{
+
+                                    let day = $('#day').val();
+                                    let restid = $('#rest_id').val();
+
+                                        $.ajax({
+                                        url: "{{route('time.fetch_timeslot_restaurant')}}",
+                                        type: 'GET',
+                                        data: { rest_id:restid , day: day },
+                                        success: function(response) {
+                                      
+                                          if(response.timeSlots.length  === 0){
+                                            
+                                            $('#restauranTimeAdded').show() ;
+                                            $('#restauranTimeAdded').text('No Time Added Yet !!') ;
+                                            $('#openingClosingHours').hide() ;
+                                            $('#openingClosingHours').html("Not Hours Found !!") ;
+                                    
+                                          }else{
+
+                                            $('#restauranTimeAdded').hide() ;
+                                            $('#restauranTimeAdded').text('') ;
+
+                                          // openingClosingHours
+                                            var hours = response.timeSlots[0];
+
+                                            // Find the object corresponding to the selected day
+                                              var openingHourObj = null;
+                                              if (hours && hours.hasOwnProperty(day.toLowerCase() + '_start_time')) {
+                                                  openingHourObj = {
+                                                      start_time: hours[day.toLowerCase() + '_start_time'],
+                                                      end_time: hours[day.toLowerCase() + '_end_time']
+                                                  };
+                                              }
+
+                                            console.log("get " ,  openingHourObj)
+                                            if(openingHourObj.start_time === null){
+                                                
+                                                $('#timeSlots').html('');
+                                                $('#timeSlots').hide() ;
+                                            }
+                                                //openingClosingHours
+                                              let template   = `<div class="row">
+                                                                <div class="col">
+                                                                  Opening Hour : ${openingHourObj.start_time ? openingHourObj.start_time : "N/A"}
+                                                                </div>
+                                                                  <div class="col">
+                                                                  Opening Hour : ${openingHourObj.end_time ? openingHourObj.end_time : "N/A"}
+                                                                </div>
+                                                                </div>` ;
+
+                                                  
+                                                  $('#openingClosingHours').show() ;
+                                                  $('#openingClosingHours').html(template) ;
+                                                  showBussinessHourList(restid, day) ;
+                                          }
+                                        },
+                                        error: function(xhr, status, error) {
+                                            console.error(xhr.responseText);
+                                        }
+                                    });
+                                  }
+
+                                  fetchTimeAddedforStartEnd() ;
+
+                                $('#day').on('change',()=>{
+                                  fetchTimeAddedforStartEnd() ;
+                                })
+
+                                $('#rest_id').on('change',()=>{
+                                  fetchTimeAddedforStartEnd() ;
+                                })
+
+                              },
+                              error: function(xhr, status, error) {
+                                console.error('Error fetching data:', error);
+                              }
+                    })
+            }
+            fetchRestaurant() ;
+
+
+
+            // Initialize Bootstrap Timepicker for Start Time
+            $('#startTime').timepicker({
+                timeFormat: 'HH:mm:ss',
+                interval: 15,
+                minuteStep: 1,
+                minTime: '00:00',
+                maxTime: '23:55',
+                dynamic: true,
+                dropdown: true,
+                scrollbar: true,
+                zindex: 9999,
+                cursor: 'pointer',
+                showMeridian: false,
+            });
+
+            //!================================================================================
+            //!================================================================================
+            //!================================================================================
+            //!================================================================================
+
+           //!  Add Time Slot Button Click Event
+            $('#addSlot').click(function() {
+                // Get selected day
+                let day = $('#day').val();
+                let restid = $('#rest_id').val();
+
+                // Fetch opening and closing hours via AJAX
+                $.ajax({
+                    url: "{{route('time.fetch_timeslot_restaurant')}}",
+                    type: 'GET',
+                    data: { rest_id:restid , day: day },
+                    success: function(response) {
+                      
+                      if(response.timeSlots.length  === 0){
+                        
+                        $('#restauranTimeAdded').show() ;
+                        $('#restauranTimeAdded').text('No Time Added Yet !!') ;
+                        $('#timeSlots').html('');
+                        $('#openingClosingHours').hide() ;
+                        $('#openingClosingHours').html("Not Hours Found !!") ;
+                        
+                      }else{
+
+                        $('#restauranTimeAdded').hide() ;
+                        $('#restauranTimeAdded').text('') ;
+
+                       // openingClosingHours
+                        var hours = response.timeSlots[0];
+
+                        // Find the object corresponding to the selected day
+                          var openingHourObj = null;
+                          if (hours && hours.hasOwnProperty(day.toLowerCase() + '_start_time')) {
+                              openingHourObj = {
+                                  start_time: hours[day.toLowerCase() + '_start_time'],
+                                  end_time: hours[day.toLowerCase() + '_end_time']
+                              };
+                          }
+
+
+                      if (openingHourObj) {
+                          var openHour = openingHourObj.start_time;
+                          var closingHour = openingHourObj.end_time;
+                          var startTime = $('#startTime').val();
+
+                            // Validate selected time within open hours
+                            if (compareTimes(startTime, openHour) < 0 || compareTimes(startTime, closingHour) >= 0) {
+
+                                NotifyMsg(` Choose Slot within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
+
+                                return;
+                            } else {
+                                var endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+
+                                //! add the valid time into the slot
+                                $.ajax({
+                                  type:"POST" ,
+                                  url :"{{route('time.add_bussiness_hours_slot')}}" ,
+                                  data : {restId  : restid , day : day , slot : startTime , _token:"{{csrf_token()}}"} ,
+                                  success:(data) =>{
+                                    if(data.status){
+                                       $('#startTime').val('');
+                                       NotifyMsg(`Bussiness Hours Added for${ day}`) ;
+                                       showBussinessHourList(restid , day) ;
+                                       //! fetch the bussiness hours added and fetch 
+                                    }else{
+                                      NotifyMsg(`${data.error}`) ;
+                                      return  ;
+                                    }
+                                  }
+                                })
+
+
+                                // Clear Start Time input
+                               
+                          }
+                        }
+                      }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            });
+
+
+          //! show the added bussiness hours list here
+            function showBussinessHourList( restId , dayOfWeek){
+
+              $('#timeSlots').html('');
+              
+              $.ajax({
+                type :"GET" ,
+                url:"{{route('time.fetch_added_bussiness_horus')}}" ,
+                data:{rest_id: restId, day:dayOfWeek , _token:"{{csrf_token()}}"} ,
+                success:(data)=>{
+                      if(data.status){
+                        let bussHrForDay = data.data  ; 
+
+                      //! Create a new time slot and show
+                      bussHrForDay.forEach((slot)=>{
+                          let  timeSlot =  `<div class="timeSlot  card p-3">
+                                              <p class="mb-0"><strong>Slot :</strong>   ${slot.slot_time} </p> 
+                                              <button class="removeButton btn btn-danger" data-rest-id = "${restId}" data-day="${dayOfWeek}" 
+                                              data-slot-time = "${slot.slot_time}"
+                                               >Remove</button>
+                                          </div>`;
+
+                        // Append the new time slot to the schedule
+                        $('#timeSlots').append(timeSlot);
+
+                        })
+
+                       $('#timeSlots').show() ;
+                        //! remove the added time slots here
+                           $('.timeSlot').on('click', '.removeButton', function(e) {
+                              e.preventDefault() ;
+
+                                  const restId = $(this).data('rest-id');
+                                  const removeDay = $(this).data('day');
+                                  const timeSlot = $(this).data('slot-time');
+                                  console.log("Data Test ID:", restId);
+                                  console.log("Data Day:", removeDay);
+                                  console.log("Data Loot T:", timeSlot );
+                                      
+                                  $.ajax({
+                                    type :"POST" ,
+                                    url:"{{route('time.remove_bussiness_hour_for_day')}}" ,
+                                    data:{rest_id: restId, day:removeDay ,timeSlot:timeSlot , _token:"{{csrf_token()}}"} ,
+                                    success:(data)=>{
+                                        if(data.status){
+                                          showBussinessHourList(restId , removeDay) ;
+                                          
+                                        }else{
+                                            NotifyMsg(`Error On Removing !! `) ;
+                                            return;
+                                        }
+                                    }
+                                  });
+
+
+                              
+                              //  $(this).closest('.timeSlot').remove();
+                            }) 
+
+                      }
+                  }
+              })
+            }
+
+            // Function to compare two times
+            function compareTimes(time, openHour) {
+                var timeFormat = 'HH:mm:ss';
+                return moment(time, timeFormat).diff(moment(openHour, timeFormat));
+            }
+
+        });
+    </script>
+
+@endpush

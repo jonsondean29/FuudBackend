@@ -30,24 +30,23 @@
                       <table class="display" id="basic-1">
                         <thead>
                         <tr>
-							<th>Sr No</th>
-							<th>Shift Name</th>
-							<th>Restaurant</th>
-							<th>Monday StartTime</th>
-							<th>Monday EndTime</th>
-							<th>Tuesday StartTime</th>
-							<th>Tuesday EndTime</th>
-							<th>Wednesday StartTime</th>
-							<th>Wednesday EndTime</th>
-							<th>Thursday StartTime</th>
-							<th>Thursday EndTime</th>
-							<th>Friday StartTime</th>
-							<th>Friday EndTime</th>
-							<th>Saturday StartTime</th>
-							<th>Saturday EndTime</th>
-							<th>Sunday StartTime</th>
-							<th>Sunday EndTime</th>
-							<th>Actions</th>
+                            <th>Sr No</th>
+                            <th>Restaurant</th>
+                            <th>Monday StartTime</th>
+                            <th>Monday EndTime</th>
+                            <th>Tuesday StartTime</th>
+                            <th>Tuesday EndTime</th>
+                            <th>Wednesday StartTime</th>
+                            <th>Wednesday EndTime</th>
+                            <th>Thursday StartTime</th>
+                            <th>Thursday EndTime</th>
+                            <th>Friday StartTime</th>
+                            <th>Friday EndTime</th>
+                            <th>Saturday StartTime</th>
+                            <th>Saturday EndTime</th>
+                            <th>Sunday StartTime</th>
+                            <th>Sunday EndTime</th>
+                            <th>Actions</th>
                           </tr>
                         </thead>
                         <tbody   id='viewTimeListTable'>
@@ -99,22 +98,21 @@
 
                             // Append table cells for each property of the object
                               row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.shift_name));
                               row.append($('<td>').text(item.restaurantName));
-                              row.append($('<td>').text(item.monday_start_time));
-                              row.append($('<td>').text(item.monday_end_time));
-                              row.append($('<td>').text(item.tuesday_start_time));
-                              row.append($('<td>').text(item.tuesday_end_time));
-                              row.append($('<td>').text(item.wednesday_start_time));
-                              row.append($('<td>').text(item.wednesday_end_time));
-                              row.append($('<td>').text(item.thursday_start_time));
-                              row.append($('<td>').text(item.thursday_end_time));
-                              row.append($('<td>').text(item.friday_start_time));
-                              row.append($('<td>').text(item.friday_end_time));
-                              row.append($('<td>').text(item.saturday_start_time));
-                              row.append($('<td>').text(item.saturday_end_time));
-                              row.append($('<td>').text(item.sunday_start_time));
-                              row.append($('<td>').text(item.sunday_end_time));
+                              row.append($('<td>').text(item.monday_start_time ? item.monday_start_time : "N/A"));
+                              row.append($('<td>').text(item.monday_end_time  ? item.monday_end_time : "N/A"));
+                              row.append($('<td>').text(item.tuesday_start_time  ? item.tuesday_start_time : "N/A"));
+                              row.append($('<td>').text(item.tuesday_end_time  ? item.tuesday_end_time : "N/A"));
+                              row.append($('<td>').text(item.wednesday_start_time  ? item.wednesday_start_time : "N/A"));
+                              row.append($('<td>').text(item.wednesday_end_time  ? item.wednesday_end_time : "N/A"));
+                              row.append($('<td>').text(item.thursday_start_time  ? item.thursday_start_time : "N/A"));
+                              row.append($('<td>').text(item.thursday_end_time  ? item.thursday_end_time : "N/A"));
+                              row.append($('<td>').text(item.friday_start_time  ? item.friday_start_time : "N/A"));
+                              row.append($('<td>').text(item.friday_end_time  ? item.friday_end_time : "N/A"));
+                              row.append($('<td>').text(item.saturday_start_time  ? item.saturday_start_time : "N/A"));
+                              row.append($('<td>').text(item.saturday_end_time  ? item.saturday_end_time : "N/A"));
+                              row.append($('<td>').text(item.sunday_start_time  ? item.sunday_start_time : "N/A"));
+                              row.append($('<td>').text(item.sunday_end_time  ? item.sunday_end_time : "N/A"));
                             
 
                               let actionTemplate = `<ul class="action justify-content-center"> 

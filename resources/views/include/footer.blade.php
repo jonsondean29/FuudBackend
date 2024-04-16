@@ -50,6 +50,9 @@
 <script src="{{ asset('assets/js/script.js') }}"></script>
 <script src="{{ asset('assets/js/theme-customizer/customizer.js') }}"></script>
 
+{{--custom scripts here  --}}
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
 {{--!======================= select2 js here============================== --}}
 
@@ -93,18 +96,23 @@
     };
 
    //! make the notification for the app
-   const NotifyMsg = (msg) => {
+   const NotifyMsg = (msg , time = false) => {
 
     //! if session message not set dont call the notify
+      let delay = 1000 ;
+
+      if(time != false){
+        delay = time ;
+      }
         if(msg != 0){
         (function ($) {
             "use strict";
             var notify = $.notify(
-                `<i class="fa fa-bell-o"></i><strong>${msg}</strong>`,
+                `<i class="fa fa-bell-o"></i><strong>${ msg}</strong>`,
                 {
                     type: "theme",
                     allow_dismiss: true,
-                    delay: 1000,
+                    delay: delay,
                     showProgressbar: true,
                     timer: 300,
                     animate: {

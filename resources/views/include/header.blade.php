@@ -61,6 +61,8 @@
         {{--! ======Include the custom Css  --}}
         <link rel="stylesheet" href="{{asset('assets/css/fuud_common.css')}}" />
 
+         {{-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"> --}}
+
 </head>
 
 
@@ -613,6 +615,8 @@
                                          <ul class="sidebar-submenu">
                                         <li><a href="{{route('time.add_open_hours')}}">Add
                                                  Available Time </a></li>
+                                              <li><a href="{{route('time.add_slots_time')}}">Add
+                                                 Time Slots </a></li>
                                         <li><a href="{{route('time.view_aval_time')}}">Available Time
                                                 List</a></li>
                                         </ul>
@@ -662,7 +666,7 @@
                                         <ul class="sidebar-submenu">
                                         <li><a href="{{route('book.open_customer_booking_form')}}">Add
                                                  Customer Bookings </a></li>
-                                        <li><a href="{{route('time.view_aval_time')}}">Available Time
+                                        <li><a href="{{route('book.view_bookings_list')}}">Check  Booking
                                                 List</a></li>
                                         </ul>
 
@@ -672,7 +676,7 @@
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"></i><a
                                         class="sidebar-link sidebar-title link-nav"
-                                        href="settings.php">
+                                        href="{{route('customer.open_customer_account_details')}}">
                                         <svg class="stroke-icon">
                                             <use
                                                 href="{{asset('assets/svg/icon-sprite.svg#stroke-home')}}">

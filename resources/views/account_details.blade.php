@@ -55,7 +55,13 @@
                                         <div class="media">
                                        
                                           <button style="border:none; outline:none; background:transparent;" id="openProfilePicModel" >
-                                          <img class="img-70 rounded-circle" id="ProfileImageModel" alt="Profile Img" src="{{asset('profileImages/'.$sData['cust_profile_pic'])}}">
+
+                                          @if($sData['cust_profile_pic'])
+                                            <img class="img-70 rounded-circle" id="ProfileImageModel" alt="Profile Img" src="{{asset('profileImages/'.$sData['cust_profile_pic'])}}">
+                                          @else
+                                             <img class="img-70 rounded-circle"src="{{asset('default-profile.png') }} " alt="">
+                                           @endif
+
                                             </button>  
                                             
                                             <div class="media-body">
@@ -222,10 +228,12 @@
                     <div class="modal-body">
                     
                          <p class="alert  emailUploadErrorBox"></p>
+                         <p class="alert  alert-warning">Note :- After Email is Changed . Accouont will be loggedout  , You need to login again </p>
                         <!-- Image preview -->
-                          <div class="row justify-content-center">
+                          <div class="row justify-content-center ">
+                          <div class="col">
+                           <label for="newEmailChangedId">Enter New Email</label>
                         <div class="col-md-8 newEmailChangedIdContainer">
-                            <label for="newEmailChangedId">Enter New Email</label>
                             <input type="email" class="form-control mt-3" name="newEmailChangedId" id="newEmailChangedId">
                         </div>
 
@@ -235,7 +243,7 @@
                         </div>
 
 
-                    </div>
+                    </div> </div>
 
                         <!-- File input -->
                   
@@ -305,10 +313,10 @@
 
                         if(data.status){
 
-                            $('.imageuplodErrorBox').show() ;
-                             $('.imageuplodErrorBox').addClass('alert-success');
+                              $('.imageuplodErrorBox').show() ;
+                              $('.imageuplodErrorBox').addClass('alert-success');
                               $('.imageuplodErrorBox').text('Uploaded...') ;
-                             $('#changedProfileImage').val('') ;
+                              $('#changedProfileImage').val('') ;
 
                              setTimeout(()=>{
                                     $("#changeImageModal").modal('hide');
@@ -403,10 +411,12 @@
                                         success:(data)=>{
                                                     
                                                     if(data.status && data.code){
-                                                        changeEmailALertBox('alert-success' , data.code , 'alert-dange') ;
+                                                        changeEmailALertBox('alert-success' , data.code , 'alert-danger') ;
+
+
                                                         setTimeout(()=>{
                                                             window.location.href = "{{route('customer.login_out_session')}}" ;
-                                                        }, 2200)
+                                                        }, 4000)
                                                     }else{
                                                         changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
                                                     }

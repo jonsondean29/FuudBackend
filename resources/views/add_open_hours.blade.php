@@ -8,6 +8,9 @@ input:disabled {
   background-color: lightgrey;
 }
 
+  .form-check-input:checked {
+      background-color: #0d6efd !important; /* Set background color when checked */
+    }
 </style>
 
 <div class="page-body">
@@ -50,132 +53,145 @@ input:disabled {
                         ======================================================================= --}}
 
                         
-                        <form action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
-                        @csrf
-                              <div class="form-group">
-                                  <label for="restaurant_id">Restaurant <span class="required-indicator">*</span></label>
-                                  <select class="form-control" id="restaurant_id" name="restaurant_id" required>
-                                      <option value="">Choose Any</option>
-                                      <!-- Add more options as needed -->
-                                  </select>
-                              </div>
-                               <div class="form-group">
+                                <form action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
+                                    @csrf
+                                    <div class="form-group">
+                                        <label for="restaurant_id">Restaurant <span class="required-indicator">*</span></label>
+                                        <select class="form-control" id="restaurant_id" name="restaurant_id" required>
+                                            <option value="">Choose Any</option>
+                                            <!-- Add more options as needed -->
+                                        </select>
+                                    </div>
+
+                               {{-- <div class="form-group">
                                  <label for="shiftName">Shift Name  <span class="required-indicator">*</span></label>
                                   <input type="text" class="form-control" id="shiftName" name="shiftName" placeholder="Enter shift name" required>
-                                </div>
+                                </div> --}}
+
                                   <div class="form-group">
                                       <label for="days">Days  <span class="required-indicator">*</span></label><br>
                                       <div class="row">
-                                          <div class="col-3 day-checkbox">
-                                              <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox style=""" id="monday" name="days[]" value="Monday"> --}}
-                                                 <label class="form-check-label" for="monday">Monday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker"  name="monday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" required>
-                                          </div>
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultMonday" onclick="toggleTimes('monday')">
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultMonday">OFF</label>
+                                                    <label class="form-check-label" for="monday_startTime">Monday</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_startTime" id="monday_startTime" required>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" id="monday_endTime" required>
+                                            </div>
                                       </div>
-                                     <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="tuesday" name="days[]" value="Tuesday"> --}}
-                                                  <label class="form-check-label" for="tuesday">Tuesday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" required>
-                                          </div>
+
+
+                                <div class="row">
+                                        <div class="col-4 day-checkbox">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultTuesday" onclick="toggleTimes('tuesday')">
+                                                <label class="form-check-label" for="flexSwitchCheckDefaultTuesday">OFF</label>
+                                                <label class="form-check-label" for="tuesday_startTime">Tuesday</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime" id="tuesday_startTime" required>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" id="tuesday_endTime" required>
+                                        </div>
+                                    </div>
+                                
+                                
+                                    <div class="row">
+                                        <div class="col-4 day-checkbox">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultWednesday" onclick="toggleTimes('wednesday')">
+                                                <label class="form-check-label" for="flexSwitchCheckDefaultWednesday">OFF</label>
+                                                <label class="form-check-label" for="wednesday_startTime">Wednesday</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" id="wednesday_startTime" required>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" id="wednesday_endTime" required>
+                                        </div>
+                                    </div>
+                                
+
+                                
+
+
+                                        <div class="row">
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultThursday" onclick="toggleTimes('thursday')">
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultThursday">OFF</label>
+                                                    <label class="form-check-label" for="thursday_startTime">Thursday</label>
+                                
+                                                </div>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime" id="thursday_startTime" required>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime" id="thursday_endTime" required>
+                                            </div>
+                                      </div>
+
+
+                                       <div class="row">
+                                        <div class="col-4 day-checkbox">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultFriday" onclick="toggleTimes('friday')">
+                                                <label class="form-check-label" for="flexSwitchCheckDefaultFriday">OFF</label>
+                                                <label class="form-check-label" for="friday_startTime">Friday</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime" id="friday_startTime" required>
+                                        </div>
+                                        <div class="col-4 time-input">
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime" id="friday_endTime" required>
+                                        </div>
                                       </div>
 
                                         <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="wednesday" name="days[]" value="Wednesday"> --}}
-                                                  <label class="form-check-label" for="wednesday">Wednesday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name ="wednesday_endTime" required>
-                                          </div>
-                                      </div>
-
-                                       <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="thursday" name="days[]" value="Thursday"> --}}
-                                                  <label class="form-check-label" for="thursday">Thursday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime" required>
-                                          </div>
-                                          {{-- <div class="col-4">
-                                              <button type="button" class="btn btn-secondary btn-sm add-time-btn" data-day="tuesday">Add More</button>
-                                          </div> --}}
-                                      </div>
-
-
-                                       <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="friday" name="days[]" value="Friday"> --}}
-                                                  <label class="form-check-label" for="friday">Friday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime" required>
-                                          </div>
-                                      </div>
-
-                                        <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="saturday" name="days[]" value="Saturday"> --}}
-                                                  <label class="form-check-label" for="saturday">Saturday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime" required>
-                                          </div>
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSaturday" onclick="toggleTimes('saturday')">
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultSaturday">OFF</label>
+                                                    <label class="form-check-label" for="saturday_startTime">Saturday</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime" id="saturday_startTime" required>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime" id="saturday_endTime" required>
+                                            </div>
                                       </div>
                                   
-
-
-                                       <div class="row">
-                                            <div class="col-3 day-checkbox">
-                                             <div class="form-check">
-                                                  {{-- <input class="form-check-input" type="checkbox" id="sunday" name="days[]" value="Sunday"> --}}
-                                                  <label class="form-check-label" for="sunday">Sunday</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime" required>
-                                          </div>
-                                          <div class="col-4 time-input">
-                                              <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" required>
-                                          </div>
+                                        <div class="row">
+                                            <div class="col-4 day-checkbox">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSunday" onclick="toggleTimes('sunday')">
+                                                    <label class="form-check-label" for="flexSwitchCheckDefaultSunday">OFF</label>
+                                                    <label class="form-check-label" for="sunday_startTime">Sunday</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime" id="sunday_startTime" required>
+                                            </div>
+                                            <div class="col-4 time-input">
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" id="sunday_endTime" required>
+                                            </div>
                                       </div>
-                            
-                                    </div>
+
+
+                                      </div>
 
 
                              <div id="shiftTimings">
@@ -205,6 +221,29 @@ input:disabled {
 @endsection
 
 @push('main_panel_scripts')
+
+
+
+ {{--!! script added for toggle --}}
+  <script>
+    function toggleTimes(day) {
+      var toggleButton = document.getElementById("flexSwitchCheckDefault" + day.charAt(0).toUpperCase() + day.slice(1));
+      var startTimeInput = document.getElementById(day + "_startTime");
+      var endTimeInput = document.getElementById(day + "_endTime");
+
+      if (toggleButton.checked) {
+        startTimeInput.setAttribute("disabled", true); //
+        endTimeInput.setAttribute("disabled", true);   
+        startTimeInput.value = ""; 
+        endTimeInput.value = ""; 
+      } else {
+        startTimeInput.removeAttribute("disabled"); /
+        endTimeInput.removeAttribute("disabled");  
+      }
+    }
+  </script>
+
+
 <script>
   $(document).ready(()=>{
 

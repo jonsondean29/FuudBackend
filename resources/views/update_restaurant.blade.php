@@ -40,7 +40,7 @@
 
               @foreach($formData as $key => $formData)
 
-                        <form method="post" action="{{route('rest.modify_restaurant_data')}}" enctype="multipart/form-data">
+                        <form method="post" action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
                           @csrf
 
 

@@ -30,17 +30,16 @@
                       <table class="display" id="basic-1">
                         <thead>
                           <tr>
-							<th>Sr No</th>
-							<th>Table Unique Id</th>
-							<th>Table No</th>
-							<th>Min Cover</th>
-							<th>Max Cover</th>
-							<th>Online Status</th>
+                            <th>Sr No</th>
+                            <th>Table Unique Id</th>
+                            <th>Table No</th>
+                            <th>Min Cover</th>
+                            <th>Max Cover</th>
                             <th>Restaurant</th>
-							<th>Actions</th>
-							
-                              
-                          
+                            <th>Online Status</th>
+                            <th>Occupied</th>
+                          {{-- occupied --}}
+							              <th>Actions</th>
 
                           </tr>
                         </thead>
@@ -95,8 +94,9 @@
                               row.append($('<td>').text(item.table_no));
                               row.append($('<td>').text(item.min_cover));
                               row.append($('<td>').text(item.max_cover));
-                              row.append($('<td>').text(item.online_status == 1 ? "Yes" : "No" ));
                               row.append($('<td>').text(item.restauratn_name));
+                              row.append($('<td>').text(item.online_status == 1 ? "Yes" : "No" ));
+                              row.append($('<td>').text(item.occupied == 1 ? "Yes" : "No" ));
 
 
                               let actionTemplate = `<ul class="action justify-content-center"> 
