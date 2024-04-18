@@ -39,13 +39,23 @@
                                                 <select id="rest_id" class="rest_id">
                                                 </select>
                                           </div>
-                                              <p id="restauranTimeAdded" style="display:none ;" class=" mt-2 mb-2 alert alert-warning"></p>
+
+                                            <p id="restauranTimeAdded" style="display:none ;" class=" mt-2 mb-2 alert alert-warning"></p>
                                             </p>
+
+                                                                         
+                                          <div class="form-group">
+                                              <div class="mb-3">
+                                                  <label class="form-label">Shift Name</label>
+                                                  <input class="form-control" type="text" placeholder="Enter shift name" name="shift_name"  id='shift_name'
+                                                   >
+                                              </div>
+                                          </div>
 
                                            <div id="schedule" class="mt-3">
                                               <!-- Day Selector -->
                                               <div class="form-group">
-                                                <label for="day">Select Day:</label>
+                                                <label for="day">Select Day </label>
                                                 <select id="day" class="form-control">
                                                   <option value="Monday">Monday</option>
                                                   <option value="Tuesday">Tuesday</option>
@@ -53,6 +63,7 @@
                                                   <option value="Thursday">Thursday</option>
                                                   <option value="Friday">Friday</option>
                                                   <option value="Saturday">Saturday</option>
+                                                  <option value="Sunday">Sunday</option>
                                                 </select>
                                               </div>
 
@@ -61,7 +72,7 @@
 
                                               <!-- Start Time Input -->
                                               <div class="form-group mt-2">
-                                                <label for="startTime">Start Time:</label>
+                                                <label for="startTime">Start Time </label>
                                                 <input type="text" id="startTime" class="form-control">
                                               </div>
 
@@ -133,6 +144,8 @@
                                             $('#restauranTimeAdded').text('No Time Added Yet !!') ;
                                             $('#openingClosingHours').hide() ;
                                             $('#openingClosingHours').html("Not Hours Found !!") ;
+                                            $('#timeSlots').html('');
+                                            $('#timeSlots').hide() ;
                                     
                                           }else{
 
@@ -156,6 +169,13 @@
                                                 
                                                 $('#timeSlots').html('');
                                                 $('#timeSlots').hide() ;
+                                                $('#startTime').attr('disabled',true) ;
+                                                $('#addSlot').attr('disabled',true) ;
+                                                $('#clearInput').attr('disabled',true) ;
+                                            }else{
+                                               $('#startTime').attr('disabled',false) ;
+                                                $('#addSlot').attr('disabled',false) ;
+                                                $('#clearInput').attr('disabled',false) ;
                                             }
                                                 //openingClosingHours
                                               let template   = `<div class="row">
@@ -271,16 +291,18 @@
                                 return;
                             } else {
                                 var endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+                               let shift_name  = $('#shift_name') ;
 
                                 //! add the valid time into the slot
                                 $.ajax({
                                   type:"POST" ,
                                   url :"{{route('time.add_bussiness_hours_slot')}}" ,
-                                  data : {restId  : restid , day : day , slot : startTime , _token:"{{csrf_token()}}"} ,
+                                  data : {restId  : restid , day : day , slot : startTime ,shift_name:shift_name.val() , _token:"{{csrf_token()}}"} ,
                                   success:(data) =>{
                                     if(data.status){
                                        $('#startTime').val('');
                                        NotifyMsg(`Bussiness Hours Added for${ day}`) ;
+                                       shift_name.val('') ;
                                        showBussinessHourList(restid , day) ;
                                        //! fetch the bussiness hours added and fetch 
                                     }else{

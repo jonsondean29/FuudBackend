@@ -82,27 +82,41 @@
                                <label for="description">Description  <span class="required-indicator">*</span></label>
                                <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
                              </div>
-                             <div class="form-group">
-                               <label for="location">Location  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="location" name="location" required>
-                             </div>
-                             <div class="form-group">
-                               <label for="city">City  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="city" name="city" required>
-                             </div>
-                             <div class="form-group">
-                               <label for="state">State  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="state" name="state" required>
-                             </div>
+
                              <div class="form-group">
                                <label for="docuntry">Country  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="docuntry" name="docuntry" required>
+                               <select id='docuntry'  name='docuntry' required>
+                                <option value='0'>Choose Country</option>
+                               </select>
                              </div>
+
+                              <div class="form-group">
+                               <label for="state">State  <span class="required-indicator">*</span></label>
+                                   <select id='state'  name='state' required>
+                                <option value='0'>Choose State</option>
+                               </select>
+                             </div>
+
+                            
+                             <div class="form-group">
+                               <label for="city">City  <span class="required-indicator">*</span></label>
+                                 <select id='city'  name='city' required>
+                                <option value='0'>Choose City</option>
+                               </select>
+                             </div>
+
+
                              <div class="form-group">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="pincode" name="pincode" required>
                              </div>
-                          
+
+
+                              <div class="form-group">
+                               <label for="location">Location  <span class="required-indicator">*</span></label>
+                               <input type="text" class="form-control" id="location" name="location" required>
+                              </div>
+
                              <div class="form-group">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="lat" name="lat" required>
@@ -215,46 +229,73 @@
    }
 
 
-   //! validate the phone no
-
-   const ValidateThePhoneNo = ()=>{
-
-    const phoneNo =  $('#phone') ;
-    let validationMessage = $('#validationMessage');
-    validationMessage.hide() ;
-
-   
-
-      function isValidPhoneNumber(phoneNumber) {
-      if (/\D/.test(phoneNumber)) {
-          return false; // Non-digit characters are present, so it's not a valid phone number
-      }
-    
-     var cleanedNumber = phoneNumber.replace(/\D/g, '');
-    
-     if (cleanedNumber.length === 10) {
-        return true;
-     } else {
-        return false;
-      }
-     }
-
-       phoneNo.keyup(function() {
-        var phoneInput = $(this).val();
-        
-        if (isValidPhoneNumber(phoneInput)) {
-           validationMessage.show();
-            validationMessage.text("Valid phone number!").css("color", "green");
-        } else {
-            validationMessage.show();
-            validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
-        }
-    });
-   }
 
 //! functions call group
    functionToAppendCategory() ;
-   ValidateThePhoneNo();
+  // ValidateThePhoneNo();
+  
+  //! phone no validation
+    ValidateThePhone( $('#phone')  , $('#validationMessage')) ;
+
+    //! ===============================================================
+    //! ===============================================================
+    //! =============== fetch the countries and axios calling here=====
+    //! ===============================================================
+
+          $('#docuntry').select2() ;    
+          $('#city').select2() ;    
+          $('#state').select2() ;       
+
+              function fetchAccessToken() {
+
+                  const apiUrl = 'https://www.universal-tutorial.com/api/getaccesstoken';
+
+                  return axios.get(apiUrl, {
+                      headers: {
+                          'Accept': 'application/json',
+                          'X-Requested-With': 'XMLHttpRequest',
+                                'api-token': "{{config('customApis.universal-api')}}" ,
+                                'user-email': "{{config('customApis.universal-email-id')}}"
+                      }
+                  });
+              }
+
+              function fetchCountries(accessToken) {
+                  let getCoutnries =  axios.get('https://www.universal-tutorial.com/api/countries/', {
+                      headers: {
+                          'Authorization': 'Bearer ' + accessToken
+                      }
+                  });
+                  return getCoutnries ;
+              }
+              
+
+
+                fetchAccessToken()
+                    .then(function(response) {
+                        var accessToken = response.data.auth_token;
+                        return fetchCountries(accessToken);
+                    })
+                    .then(function(response) {
+                       let coutnries = response.data ;
+                       let selectedCoutryList = [] ;
+                   
+                  //    $.each(data, function(index, item) {
+                 //    $('#rest_id').append($('<option>', {
+                  //     value: item.id,
+                  //     text: item.name
+                  //   }));
+                  // });
+                     //! check the select refresh now 
+                  //  $('#rest_id').select2();
+                   // })
+                    }).catch(function(error) {
+                        console.error('Error:', error);
+                    });
+
+
+
+
 
 
   })

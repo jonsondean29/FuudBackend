@@ -217,6 +217,7 @@ class AuthenticationController extends Controller
             $sCust->cust_postal = $req->cust_postal ;
             $sCust->cust_country = $req->cust_country ;
             $sCust->cust_phone_no = $req->cust_phone_no ;
+            $sCust->cust_bio = $req->cust_bio ;
             $sResult = $sCust->update() ;
 
             if( $sResult ){
@@ -356,7 +357,6 @@ class AuthenticationController extends Controller
             }
             
         }catch(Exception $e){
-            echo $e->getMessage();die;
             session(['errorRegistraion' => config('workflow.E2')]) ;
            ErrorLogger::logError($e->getMessage());
            return redirect()->back() ;
@@ -364,5 +364,62 @@ class AuthenticationController extends Controller
         
     }
 
+    //! validate old cust password
+
+    public function validateCustomerOldPassword(Request $req){
+
+        try{
+            $sPass = $req->oldpass ;
+            $sEncrypotedPass = base64_decode($sPass) ;
+
+            $sCust =  AuthenticationCustModel::where('cust_id',session('customer_id'))->first() ;
+
+          
+            if(Hash::check(trim($sEncrypotedPass) ,$sCust->cust_password)){
+                
+                return response()->json(['status' => true , 'isverified' => true]) ; 
+                
+            }else{
+                return response()->json(['status' => true , 'isverified' =>false  ]) ; 
+            }
+
+        }catch(Exception $e){
+
+           session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return response()->json(['status' => false , 'isverified' =>false , 'error' => config('workflow.E2')]) ; 
+       }
+    
+    }
+    //! change old cust password
+
+    public function changeCustomerpasswordRequest(Request $req){
+
+        try{
+            $sPass = $req->passchange ;
+            $sEncrypotedPass = base64_decode($sPass) ;
+
+
+            $sCust =  AuthenticationCustModel::where('cust_id',session('customer_id'))->update([
+                'cust_password' => Hash::make($sEncrypotedPass), 
+            ]);
+
+          
+            if($sCust){
+            
+                return response()->json(['status' => true , 'ischanged' => true]) ; 
+                
+            }else{
+                return response()->json(['status' => true , 'ischanged' =>false  ]) ; 
+            }
+
+        }catch(Exception $e){
+
+           session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return response()->json(['status' => false , 'ischanged' =>false , 'error' => config('workflow.E2')]) ; 
+       }
+    
+    }
     
 } 

@@ -74,8 +74,9 @@
                                 </div>
                                 <div class="mb-3">
                                     <h6 class="form-label">Bio</h6>
-                                    <textarea class="form-control" name="cust_bio" rows="5" >{{ $sData['cust_bio'] }}</textarea>
+                                    <textarea class="form-control" rows="5" >{{ $sData['cust_bio'] }}</textarea>
                                 </div>
+
                                 <div class="mb-3">
                                     <label class="form-label">Email-Address</label>
                                     <input class="form-control" placeholder="your-email@domain.com" name="cust_email_id" value= "{{$sData['cust_email_id']}}" readonly="readonly">
@@ -84,12 +85,10 @@
                                 <div class="mb-3">
                                     <label class="form-label">Password</label>
                                     <input class="form-control" type="password"  value= "{{$sData['cust_password']}}">
-                                    <button class ="btn btn-outline-dark btn-sm mt-2"">Change Password</button>
+                                    <button class ="btn btn-outline-dark btn-sm mt-2" id="changeCustPasswordModelBtn">Change Password</button>
                                 </div>
   
-                                <div class="form-footer">
-                                    <button class="btn btn-primary btn-block">Save</button>
-                                </div>
+
                             </form>
                       
                             @endforeach
@@ -100,8 +99,7 @@
 
                 {{--! Edit Porfile Started Here  --}}
                 @foreach($data as  $data)
-
-                    <div class="col-xl-8">
+                   <div class="col-xl-8">
                     <form class="card" method="post"  action="{{route('customer.update_profile_details_fields')}}">
                         @csrf
                         <div class="card-header">
@@ -125,6 +123,14 @@
                                         <input class="form-control" type="text" name="cust_phone_no" value="{{$data['cust_phone_no']}}" placeholder="Phone no" required>
                                     </div>
                                 </div>
+                                
+                                    <div class="col-sm-6 col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Bio</label>
+                                        <textarea class="form-control" name="cust_bio" rows="4" >{{ $sData['cust_bio'] }}</textarea>
+                                    </div>
+                                </div>
+
 
                                 <div class="col-sm-6 col-md-4">
                                     <div class="mb-3">
@@ -132,6 +138,7 @@
                                         <input class="form-control" type="email"   value="{{$data['cust_email_id']}}" placeholder="Email" required readonly="readonly">
                                     </div>
                                 </div>
+
                                 <div class="col-sm-6 col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label">First Name</label>
@@ -183,6 +190,7 @@
                     </div>
 
                 @endforeach
+           
             </div>
         </div>
     </div>
@@ -257,6 +265,56 @@
                 </div>
             </div>
         </div>
+
+    <div class="modal fade" id="changeCustPasswordModel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+    <div class="modal-content">
+    <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">Change Password </h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+        
+            <p class="alert" style="display:none;" id='passUploadErrorBox' ></p>
+            <p class="alert  alert-warning">Note :- After Password is Changed . Accouont will be loggedout  , You need to login again </p>
+            <!-- Image preview -->
+            <div class="row justify-content-center ">
+            <div class="col" id="oldpasswordChangeContainer">
+                <label for="newEmailChangedId">Enter Current  Password</label>
+                <div class="col-md-8 newPasswordChangedIdContainer">
+                <input type="password" class="form-control mt-3" name="oldPasswordChangedId" id="oldPasswordChangedId">
+                </div>
+            </div>
+
+            <div id="passwordChangeContainer" style="display:none;">
+                <div class="col-md-8" id="newPasswordContainer">
+                    <p id='passwordValidation'></p>
+                    <label for="newPasswordChangedId">New Password</label>
+                    <input type="text" class="form-control mt-3" name="newPasswordChangedId" id="newPasswordChangedId">
+                    
+                </div>
+
+                <div class="col-md-8" id="newPasswordContainer">
+                    <label for="newConfirmPasswordChangedId">Confirm Password</label>
+                    <input type="text" class="form-control mt-3" name="newConfirmPasswordChangedId" id="newConfirmPasswordChangedId">
+                </div>
+            </div>
+
+
+    
+        <div class="modal-footer mt-2">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-dark" id="continueChangeCustPassword">Continue</button>
+            <button type="button" class="btn btn-dark" id="requestChangeCustPassword" style="display:none;">Change Request</button>
+        </div>
+
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+
 </div>
 
 
@@ -334,6 +392,115 @@
                     }
                 })
             })
+
+         $('#newPasswordChangedId').keyup(function() {
+            validatePassword($(this).val()) ;
+            
+         });
+
+     //! change password  modal
+     $('#changeCustPasswordModelBtn').click((e)=>{
+            e.preventDefault() ;
+            $('#changeCustPasswordModel').modal('show') ;
+
+            $('#continueChangeCustPassword').click((e)=>{
+                e.preventDefault() ;
+
+                let oldPass = $('#oldPasswordChangedId').val() ;
+                let passUploadErrorBox = $('#passUploadErrorBox') ;
+
+                // encrypt the password here .
+                oldPass = window.btoa(oldPass);
+
+                $.ajax({
+                    type:"GET" ,
+                    url:"{{route('customer.validate_old_password')}}" ,
+                    data:{oldpass: oldPass} ,
+                    success:(data)=>{
+                        $('#passUploadErrorBox').show() ;
+                        if(data.status){
+                            
+                            if(data.isverified){
+                                  $('#passUploadErrorBox').addClass('alert-success') ;
+                                  $('#passUploadErrorBox').removeClass('alert-danger') ;
+                                  $('#passUploadErrorBox').text('Password Verified...') ;
+                                  $('#passwordChangeContainer').show() ;
+                                  $('#oldpasswordChangeContainer').hide() ;
+
+                                  //! change the password to new 
+                                  $('#continueChangeCustPassword').hide() ;
+                                  $('#requestChangeCustPassword').show() ;
+                                   $('#passUploadErrorBox').hide() ;
+                                   $('#passUploadErrorBox').html('') ;
+
+                                  $('#requestChangeCustPassword').click((e)=>{
+                                    e.preventDefault() ;
+
+                                    let changePassword = $('#newPasswordChangedId').val() ;
+                                    let confirmPassword = $('#newConfirmPasswordChangedId').val() ;
+
+                                    if(changePassword != confirmPassword){
+                                               $('#passUploadErrorBox').show() ;
+                                               $('#passUploadErrorBox').removeClass('alert-success') ;
+                                                $('#passUploadErrorBox').addClass('alert-danger') ;
+                                                $('#passUploadErrorBox').text('Confirm Password Not Matched...') ;
+                                         return  ;
+                                    }
+                                    changePassword = window.btoa(changePassword) ;
+                                    
+                                    $.ajax({
+                                        type:"POST" ,
+                                        url : "{{route('customer.change_cust_password_request')}}",
+                                        data :  {passchange : changePassword , _token:"{{csrf_token()}}"} ,
+                                        success:(data) =>{
+                                            if(data.status){
+                                                if(data.ischanged){
+                                                    $('#passUploadErrorBox').addClass('alert-success') ;
+                                                    $('#passUploadErrorBox').removeClass('alert-danger') ;
+                                                    $('#passUploadErrorBox').text('Password Changed...') ;
+                                                        setTimeout(()=>{
+                                                            window.location.href = "{{route('customer.login_out_session')}}" ;
+                                                        }, 3500)
+                                                    
+                                                }else{
+                                                    $('#passUploadErrorBox').removeClass('alert-success') ;
+                                                    $('#passUploadErrorBox').addClass('alert-danger') ;
+                                                    $('#passUploadErrorBox').text('Error In Changing Password...') ;
+                                                }
+                                            }else{
+                                                    $('#passUploadErrorBox').removeClass('alert-success') ;
+                                                    $('#passUploadErrorBox').addClass('alert-danger') ;
+                                                    $('#passUploadErrorBox').text('Something Went Wrong!!') ;
+                                            }
+                                        }
+                                    })
+                                  }) 
+
+
+
+                             }else{
+                                  $('#passUploadErrorBox').removeClass('alert-success') ;
+                                  $('#passUploadErrorBox').addClass('alert-danger') ;
+                                  $('#passUploadErrorBox').text('Password is Wrong...') ;
+                                  $('#passwordChangeContainer').hide() ;
+                                  $('#oldpasswordChangeContainer').show() ;
+                            }
+                               
+                        }else{
+                              $('#passUploadErrorBox').removeClass('alert-success') ;
+                              $('#passUploadErrorBox').addClass('alert-danger') ;
+                              $('#passUploadErrorBox').text('Something Went Wrong!!') ;
+                        }
+                    }
+                })
+
+                
+
+
+            })
+
+    })
+
 
 
     //! email change alert box 
@@ -416,7 +583,7 @@
 
                                                         setTimeout(()=>{
                                                             window.location.href = "{{route('customer.login_out_session')}}" ;
-                                                        }, 4000)
+                                                        }, 3500)
                                                     }else{
                                                         changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
                                                     }

@@ -10,7 +10,7 @@ class BookingManagemnetModel extends Model
 
     protected $table = 'fuud_booking_management' ;
     protected $primayKey = 'id' ;
-    protected $fillable =  ['guest_name' ,'guest_phone' , 'guest_email' ,'no_of_guests' ,'rest_id' , 'time_slot' ,'table_id' ,'total_price',
+    protected $fillable =  [ 'user_id' ,'time_slot' ,'table_id' , 'bussiness_hour_day' ,'bussiness_hour_time'  ,'total_price',
     'added_by' , 'deleted' 
     
     ] ;

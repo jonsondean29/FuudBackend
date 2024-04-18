@@ -41,20 +41,27 @@
                                 
                                 <!-- Guest Reservation Form -->
                                 <form id="guestForm" style="display: none;" class="form bookingCustomerForm">
-                                    <h4>Guest Reservation</h4>
+                                    <h4 id="formHeaderTag">Guest Reservation</h4>
                                     <div class="form-group">
-                                        <label for="guestFirstName">Full Name <span class="required-indicator">*</span></label>
-                                        <input type="text" class="form-control" id="guestFirstName" name="guest_name" placeholder="Enter first name" required>
+                                        <label for="guestFirstName">First Name <span class="required-indicator">*</span></label>
+                                        <input type="text" class="form-control" id="guestFirstName" name="guest_fname" placeholder="Enter first name" required>
                                     </div>
                                     
                                     <div class="form-group">
-                                        <label for="guestEmail">Email <span class="required-indicator">*</span></label>
+                                        <label for="guestlastName">last Name <span class="required-indicator">*</span></label>
+                                        <input type="text" class="form-control" id="guestLasttName" name="guest_lname" placeholder="Enter last name" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <p class="alert alert-warning mt-3" id="emailRegUserStrict" style="display:none;">Email can't be Changed...</p>
+                                        <label for="guestEmail">Email </label>
                                         <input type="email" class="form-control" id="guestEmail" name="guest_email" placeholder="Enter email" required>
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="guestPhone">Phone (Optional)</label>
-                                        <input type="tel" class="form-control" id="guestPhone" name="guest_phone" placeholder="Enter phone number" >
+                                    <p class="alert " id="phonenoValidationMSg" style='display:none;'></p>
+                                        <label for="guestPhone">Phone <span class="required-indicator">*</span></label>
+                                        <input type="tel" class="form-control" id="guestPhone" name="guest_phone" placeholder="Enter phone number" required>
                                     </div>
 
                                     <div class="form-group">
@@ -78,7 +85,7 @@
                                 </form>
                                 
                                 {{--! -------------------------Registered User Reservation Form -------------------------- --}}
-                                <form id="registeredForm" style="display: none;" id='registeredCustomerForm' >
+                                    {{-- <form id="registeredForm" style="display: none;" id='registeredCustomerForm' >
                                             <h4>Please Enter Below to Check User </h4>
                                             <div class="form-group">
                                                 <label for="userFirstName">Full Name</label>
@@ -105,7 +112,7 @@
                                                     </div>
                                                     </div>
 
-                                    </form>
+                                    </form> --}}
 
 
                                     </div>
@@ -128,8 +135,19 @@
                                                 <p class="mt-2 mb-2 alert " id='availableTimeSlotMsg'></p>
                                                 <div class="row" id="timeSlots"></div>
 
+
+                                                {{--! Available time slots here  --}}
+                                                 <p class="text mt-2 mb-2 alert " id='availableBUssinessHourtMsg'>No Time Slots Available</p>
+
+
+
+                                                            <!-- Slots will be dynamically generated here -->
+                                                <div id="availBussinessHoursSlots"></div>
+
+
+
                                                 <!-- Selected Table -->
-                                                <p class="text mt-2 mb-2 alert ">Available Table</p>
+                                                <p class="text mt-2 mb-2 alert" id='availableTableMsg'>No  Table Available</p>
                                               
 
                                                 <div class="container-fluid table-container">
@@ -141,14 +159,13 @@
                                                  <div class="row mt-2">
                                                     <div class="col">
                                                         <div class="text-end">
-                                                               <button type="button"
+                                                               <input type="button"
                                                                 class="btn btn-outline-primary" id="bookTableForUser" 
-                                                                >Book Table</button>
+                                                                value="Book Table">
                                                                 
                                                             <button
                                                                 class="btn btn-outline-dark backfromBookingForm" 
                                                                 >Back</button></div>
-                                                     
                                                                 
                                                                 </div>
                                                     </div>
@@ -175,8 +192,10 @@
 <script>
     $(document).ready(function(){
 
+        //! validation for the phone no
+        ValidateThePhone($('#guestPhone') , $('#phonenoValidationMSg')) ;
+
         //! add the counter no of guests here
-     
 			$('#counter_minus_guests').click(function () {
 				var $input = $(this).parent().find('input');
 				var count = parseInt($input.val()) - 1;
@@ -194,82 +213,141 @@
 			}) ;
 
         //! end of the counter no of guests here
-
-        function submitBookingFormData (data) {
-
-            const restaurantForm = new FormData(document.getElementById('guestForm'));
-            
-            $.ajax({
-                type:"POST" ,
-                url :"" ,
-                data :formData ,
-                success:(data)=>{
-                    console.log("book ") ;
-                }
-            })
-        }
-
         const checkFormVisibility   = ()=>{
 
             $('#restaurantManageBookingCard').show() ;
             let getType = @json($type) ;
+            console.log(getType)
 
             if(getType === 1){
-                $('#registeredForm').hide() ;
+                $('#emailRegUserStrict').hide() ;
+              //  $('#registeredForm').hide() ;
                 $('#guestForm').show() ;
               
                 
                 submitGuestFormData() ;
 
             }else if(getType === 2){
-                $('#registeredForm').show() ;
-                $('#guestForm').hide() ;
+                if(@json($userdata)){
+                     let userdata = @json($userdata) ;
+                     $('#formHeaderTag').text('Registred Users Reservation') ;
+
+                     $('#guestForm').show() ;
+                     console.log(userdata)
+                        let guestFirstname  =  $('#guestFirstName')
+                        let guestLastname  =  $('#guestLasttName')
+                        let guestEmail  =  $('#guestEmail')
+                        let guestPhone  =  $('#guestPhone')
+                    
+                    guestFirstname.val('') ;
+                    guestLastname.val('') ;
+                    guestEmail.val('') ;
+                    guestPhone.val('') ;
+                    
+                    //! get user data here
+
+                         guestFirstname.val(userdata.reg_user_fname) ;
+                         guestLastname.val(userdata.reg_user_lname) ;
+                         guestEmail.val(userdata.reg_user_email) ;
+                         guestPhone.val(userdata.reg_user_phone) ;
+
+                    guestEmail.attr('readonly' , 'readonly') ;
+                    $('#emailRegUserStrict').show() ;
+                }
+                     submitGuestFormData() ;
             }else{
                 window.location.href = "{{route('book.open_customer_booking_form')}}" ;
             }
-            // console.log("ggg " , getType)
-            }
+        }
 
         function submitGuestFormData(){
         
-            $('#bookTableForUser').click(()=>{
+            $('#bookTableForUser').click((e)=>{
+                e.preventDefault() ;
+                $('#bookTableForUser').attr('disabled', true);
+                $('#bookTableForUser').prop("value", "Wait...");
 
                 let daySlot = '' ;
+                let bussHoursSlotDay = '' ;
+                let bussHoursSlotTime = '' ;
                 let Table = '' ;
                 let msg = '' ;
                 let errorFlag = false ;
+                let firstName = $('#guestFirstName').val() ;
+                let lastName = $('#guestLasttName').val() ;
+                let phone = $('#guestPhone').val() ;
+                let email = $('#guestEmail').val() ;
 
                 let restaurantId = $('#rest_id').val() ;
+
+
+                //! validation
+                if(firstName == '' || firstName == null) {
+                    msg = 'Please Add First Name' ;
+                    errorFlag =  true  ;
+                }
+
+
+               if(lastName == '' || lastName == null) {
+                    msg = 'Please Add Last Name' ;
+                    errorFlag =  true  ;
+                }
+
+                if(phone == '' || phone == null) {
+                    msg = 'Please Add Phone No ' ;
+                    errorFlag =  true  ;
+                }
+
+                if(email == '' || email == null) {
+                    msg = 'Please Add Email' ;
+                    errorFlag =  true  ;
+                }
+
                 
-                  let guestForm = new FormData(document.getElementById('guestForm'));
+                let guestForm = new FormData(document.getElementById('guestForm'));
 
                //! get selected Day Time
-               if ($('.time-slot').hasClass('selected')) {
-                 daySlot = $('.time-slot.selected').data('dayslot');
-               
+                if ($('.time-slot').hasClass('selected')) {
+                    daySlot = $('.time-slot.selected').data('dayslot');
                 } else {
                     msg = 'Please Select Time Slot' ;
                     errorFlag =  true  ;
                 }
+
+                //! get selected Day Time
+                   if ($('.availBussinessHoursSlots-hour-slot-time.selected').length > 0) {
+                        const $selectedSlot = $('.availBussinessHoursSlots-hour-slot-time.selected');
+                        bussHoursSlotDay = $selectedSlot.data('bussiness-slot-day');
+                        bussHoursSlotTime = $selectedSlot.data('bussiness-slot-time');
+                    } else {
+                        msg = 'Please Select Time Slot';
+                        errorFlag = true;
+                    }
+
 
                 if(restaurantId == '' || restaurantId == null || restaurantId <= 0) {
                     msg = 'Restaurant Not Seleced' ;
                     errorFlag =  true  ;
                 }
 
+
+
                 if(errorFlag){
                     NotifyMsg(msg) ;
+                    return false ;
                 }
-
+                //console.log("buss selected " ,bussHoursSlotTime ,'-' , bussHoursSlotDay) ;
                 let createRestForm = new FormData();
                 createRestForm.append('rest_id', restaurantId);
                 createRestForm.append('time_slot', daySlot);
+                createRestForm.append('bussiness_hour_day', bussHoursSlotDay);
+                createRestForm.append('bussiness_hour_time', bussHoursSlotTime);
                 createRestForm.append('_token', "{{csrf_token()}}");
 
                 for (const pair of guestForm.entries()) {
                      createRestForm.append(pair[0], pair[1]);
                 }
-                 console.log("form " , createRestForm) ;
+
 
                 //! book table functioanlity
                   $.ajax({
@@ -282,11 +360,17 @@
 
                         if(data.status){
                                 NotifyMsg('Booking Successful') ;
+                        
                              setTimeout(() => {
+                                    $('#bookTableForUser').attr('disabled', false);
+                                    $('#bookTableForUser').prop("value", "Book Table");
                                     window.location.href = "{{ route('book.view_bookings_list') }}";
                                 }, 2000); 
-                        }else{
-                            NotifyMsg('Something Went Wrong!!') ;
+                         }else{
+                                 NotifyMsg('Something Went Wrong!!') ;
+                                 $('#bookTableForUser').attr('disabled', false);
+                                 $('#bookTableForUser').prop("value", "Book Table");
+
                         }
                      }
                   })
@@ -320,7 +404,7 @@
         }
         
         //! manage timer
-        manageBookingTimer() ;
+       // manageBookingTimer() ;
         
 
         //! exit form button
@@ -456,15 +540,6 @@
                      end = timeSlot.end ;
 
 
-                //    if( timeSlot.start == null  ){
-                //        start = 'N/A' ;
-                      
-                 //   }
-                  //  if(  timeSlot.end == null ){
-                     
-                   //     end = 'N/A' ;
-                    
-                   // }
                     
                 if(start != null){
                     let timeSlotHtml = `<p class="time-slot col-md-3" data-time="timeSlot.time" data-dayslot='${timeSlot.day}'>
@@ -476,22 +551,136 @@
             });
         }
 
-        // Select time slot
-        $(document).on('click', '.time-slot', function() {
+            //! Select time slot
+            $(document).on('click', '.time-slot', function() {
 
 
-                 $('.time-slot').removeClass('selected');
+                    $('.time-slot').removeClass('selected');
+                    $(this).addClass('selected');
+
+                    let selectedTime = $(this).data('time');
+                    let restaurant  = $('#rest_id').val() ;
+                    let timeSlotDaySelected = $(this).data('dayslot') ;
+                    let startTxt =  timeSlotDaySelected +"_"+ 'start_time' ;
+                    let endTxt =  timeSlotDaySelected +"_"+ 'end_time' ;
+
+                    $('#availableBUssinessHourtMsg').html('');
+                    $('#availableBUssinessHourtMsg').text('Available Time Slots');
+                    $('#availableTableMsg').html('');
+                    $('#availableTableMsg').text('Available Table');
+
+                    
+                    //! fetch and display tables here
+                    fetchedAndDispalyTables(restaurant, timeSlotDaySelected , startTxt , endTxt  )
+
+
+
+                        //!===================================================================================== 
+                        //!===================================================================================== 
+                        //!=========================fetch and dispaly time fuctionlity statrs here ============= 
+                        //!===================================================================================== 
+                        //!===================================================================================== 
+                        //!=====================================================================================
+
+                    $.ajax({
+                        type :"GET" ,
+                        url:"{{route('time.fetch_added_bussiness_horus')}}" ,
+                        data:{rest_id: restaurant, day:timeSlotDaySelected ,getAllSevenDays:true , _token:"{{csrf_token()}}"} ,
+                        success:(data) =>{
+                            console.log("slots day " , data)
+
+
+                            //!generation of time slot here
+                                
+                                //! display the slots for the daty and rest added 
+                                function getCurrentDateAndDay(offset) {
+                                    let today = new Date();
+                                    
+                                    today.setDate(today.getDate() + offset);
+
+                                    let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                                    return today.toLocaleDateString('en-US', options);
+                                }
+
+
+                                    //! convert the slot time strucuture by grouping them
+                                    function convertToSlotsData(slotsArray) {
+                                            return Object.values(slotsArray.reduce((acc, slot) => {
+                                                acc[slot.day_of_week.toLowerCase()] = acc[slot.day_of_week.toLowerCase()] || { day_of_week: slot.day_of_week.charAt(0).toUpperCase() + slot.day_of_week.slice(1), slots: [] };
+                                                acc[slot.day_of_week.toLowerCase()].slots.push(slot.slot_time);
+                                                return acc;
+                                            }, {}));
+                                        }
+
+                                        let BussinessSlotData =  convertToSlotsData(data.data) ;
+
+                                        $('#availBussinessHoursSlots').html('');
+                                        function generateDaySlots(datesOfWeek, dayData, index) {
+                                            var $dayContainer = $('<div class="availBussinessHoursSlots-day-container"></div>');
+                                            var $dayHeader = $('<h6>' + dayData.day_of_week + '</h6>'); // Extracting the day number from the date string
+                                            var $hourSlotWrapper = $('<div class="hour-slot-wrapper"></div>');
+
+                                            dayData.slots.forEach(function(slot) {
+                                                var $hourSlot = $(`<div class="availBussinessHoursSlots-hour-slot-time" 
+                                                data-bussiness-slot-time='${slot}'
+                                                data-bussiness-slot-day ='${dayData.day_of_week.toLowerCase()}' >  ${slot}  </div>`);
+                                                $hourSlotWrapper.append($hourSlot);
+                                            });
+
+                                            $dayContainer.append($dayHeader);
+                                            $dayContainer.append($hourSlotWrapper);
+
+                                            $('#availBussinessHoursSlots').append($dayContainer);
+                                        }
+
+                                        //!================================ ========
+                                        //! define the dates
+                                        function getDatesOfWeek(startDay, startDate = new Date()) {
+                                        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+                                                const startDayIndex = days.indexOf(startDay.toLowerCase());
+                                                const currentDate = new Date(startDate);
+
+                                                return Array.from({ length: 7 }, (_, i) => {
+                                                    const offset = (startDayIndex + i) % 7;
+                                                    const date = new Date(currentDate);
+                                                    date.setDate(currentDate.getDate() + i);
+                                                    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+                                                });
+                                        }
+
+
+                                    let timeSlotDaySelectedss = timeSlotDaySelected ; 
+                                    const currentDate = new Date(); 
+                                    const datesOfWeek = getDatesOfWeek(timeSlotDaySelectedss, currentDate);
+                                    BussinessSlotData.forEach(function(dayData , index) {
+                                        generateDaySlots(datesOfWeek ,dayData , index);
+                                    });
+                                //! end displaying the slots for the daty and rest added
+                        }
+                    })
+
+
+                        //!===================================================================================
+                        //!===================================================================================
+                        //!=========================fetch and dispaly time fuctionlity ends here ============= 
+                        //!=================================================================================== 
+                        //!===================================================================================
+                        //!===================================================================================
+                    
+            });
+
+            $(document).on('click', '.availBussinessHoursSlots-hour-slot-time', function(){
+                
+                 $('.availBussinessHoursSlots-hour-slot-time').removeClass('selected');
                  $(this).addClass('selected');
+                 let getSlotVal = $(this).text() ;
+                 let getBussinessHourDAy = $(this).data('bussiness-slot-day') ;
 
-                 let selectedTime = $(this).data('time');
-                 let restaurant  = $('#rest_id').val() ;
-                 let timeSlotDaySelected = $(this).data('dayslot') ;
-                 let startTxt =  timeSlotDaySelected +"_"+ 'start_time' ;
-                 let endTxt =  timeSlotDaySelected +"_"+ 'end_time' ;
+                 console.log(getSlotVal ,"-" , getBussinessHourDAy) ;
+            });
 
-                 console.log(startTxt , endTxt, timeSlotDaySelected) ;
-
-                $.ajax({
+            const fetchedAndDispalyTables = (restaurant, timeSlotDaySelected , startTxt , endTxt  )=>{
+                    $.ajax({
                     type:"GET" ,
                     url:"{{route('tab.fetch_available_tables_rest')}}" ,
                     data:{rest_id : restaurant , day: timeSlotDaySelected ,start: startTxt ,end :endTxt ,  _token : "{{csrf_token()}}"} ,
@@ -505,48 +694,35 @@
                             displayTables(arr);
 		              }
                     })
-        });
 
-        // Display available tables
-        function displayTables(availableTables) {
-            $('#selectedTable').empty();
-            
-            availableTables.forEach(function(data) {
-               
-                let tableHtml = `<div class="col" data-table="${data.id}">
-                                         <div class="card h-25" style="max-width: 7.5rem ;">
-                                             <p class="card-title text-center">${data.table_no}</p>
-                                             <img src="{{asset('assets/images/tab_icon.png')}}" class="card-img-top img-thumbnail rounded-circle" 
-                                             alt="Table" style="max-width: 4.2rem; max-height: 4.2rem;">
-                                            <div class="card-body d-flex flex-column justify-content-between"></div>
-                                         </div>
-                                </div>` ;
-                $('#selectedTable').append(tableHtml);
-            });
-        }
 
-        // Select table
-        $(document).on('click', '.table-slot', function() {
-        //    $('.table-slot').removeClass('selected');
-        //    $(this).addClass('selected');
-        });
+            }
+
+
+                // Display available tables
+                function displayTables(availableTables) {
+                    $('#selectedTable').empty();
+                    
+                    availableTables.forEach(function(data) {
+
+                        let tableHtml = `<div class="col" data-table="${data.id}">
+                                                <div class="card h-25" style="max-width: 7.5rem ;">
+                                                    <p class="card-title text-center">${data.table_no}</p>
+                                                    <img src="{{asset('assets/images/tab_icon.png')}}" class="card-img-top img-thumbnail rounded-circle" 
+                                                    alt="Table" style="max-width: 4.2rem; max-height: 4.2rem;">
+                                                    <div class="card-body d-flex flex-column justify-content-between"></div>
+                                                </div>
+                                        </div>` ;
+                        $('#selectedTable').append(tableHtml);
+                    });
+                }
+
+                // Select table
+
 
 
     });
 
-</script>
-
-<script>
-  const sliderInput = document.querySelector('.form-range');
-  const sliderValue = document.querySelector('.slider-value');
-
-  // Update slider value display
-  function updateSliderValue() {
-    sliderValue.textContent = sliderInput.value;
-  }
-
-  // Update slider value when slider input changes
-  sliderInput.addEventListener('input', updateSliderValue);
 </script>
 
 

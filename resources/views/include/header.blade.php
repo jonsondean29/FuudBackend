@@ -665,8 +665,8 @@
 
                                         <ul class="sidebar-submenu">
                                         <li><a href="{{route('book.open_customer_booking_form')}}">Add
-                                                 Customer Bookings </a></li>
-                                        <li><a href="{{route('book.view_bookings_list')}}">Check  Booking
+                                                 User Bookings </a></li>
+                                        <li><a href="{{route('book.view_bookings_list')}}">View  Booking
                                                 List</a></li>
                                         </ul>
 

@@ -36,9 +36,10 @@
                             <th>Email</th>
                             <th>No Of Guests</th>
                             <th>Restaurant</th>
-                            <th>Day (Timeslot) </th>
+                            <th>Day </th>
+                            <th>Day Slot </th>
                           {{-- occupied --}}
-							<th>Actions</th>
+							          <th>Actions</th>
                           </tr>
                         </thead>
                         <tbody   id='viewBookingListTable'>
@@ -68,7 +69,7 @@
 
   $(document).ready(() => {
 
-    const fetchAllTableList = () => {
+    const fetchAllBookingList = () => {
          
              $.ajax({
                     url: "{{ route('book.fetch_booking_list_details')}}",
@@ -88,21 +89,22 @@
 
                             // Append table cells for each property of the object
                               row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.guest_name));
-                              row.append($('<td>').text(item.guest_phone));
-                              row.append($('<td>').text(item.guest_email));
+                              row.append($('<td>').text(item.reg_user_fname +" " + item.reg_user_lname));
+                              row.append($('<td>').text(item.reg_user_phone));
+                              row.append($('<td>').text(item.reg_user_email));
                               row.append($('<td>').text(item.no_of_guests));
                               row.append($('<td>').text(item.restName));
-                              row.append($('<td>').text(item.time_slot));
+                              row.append($('<td>').text(item.bussiness_hour_day));
+                              row.append($('<td>').text(item.bussiness_hour_time));
 
 
                               let actionTemplate = `<ul class="action justify-content-center"> 
-                                      <li class="edit" ><i data-id=${item.id}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
+                                            <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.id}></i>
                                       </li>
-                                      <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.id}></i>
-                                      </li>
+                                    
                                     </ul>
                              ` ;
+                              
 
                             row.append($('<td>').html(actionTemplate));
                              restaurantTable.append(row);
@@ -114,7 +116,7 @@
                               
                                $.ajax({
                                 type:"POST" ,
-                                url:"{{route('tab.remove_table_data')}}" ,
+                                url:"{{route('book.remove_booked_table_data')}}" ,
                                 data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{
                                    if(data.is_deleted){
@@ -125,7 +127,7 @@
 
                                     //! fetch the data 
                                      setTimeout(()=>{
-                                        fetchAllTableList() ;
+                                        fetchAllBookingList() ;
                                      }, 3000 )
                                      
                                    }
@@ -148,7 +150,7 @@
 
 
 //! function  call here
-    fetchAllTableList() ;
+    fetchAllBookingList() ;
 
   })
 
