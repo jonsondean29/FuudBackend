@@ -24,6 +24,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \App\Http\Middleware\SanitizeInput::class, 
         \App\Http\Middleware\CheckSessionManager::class,
+        \App\Http\Middleware\CorsMiddleware::class,
     ];
 
     /**

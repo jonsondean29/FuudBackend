@@ -39,6 +39,8 @@ Route::get('open-customer-account', [AuthenticationController::class ,'openCusto
 
 // *================Admin Panel Main Page ========================
 Route::get('fuud-admin-panel', [AdminPanelMainpage::class ,'admiPanelMainPage'])->name('customer.admin_panel')->middleware(SanitizeInput::class);
+Route::get('get-total-vists-months', [AdminPanelMainpage::class ,'getTotalVistsMonths'])->name('admin.get_total_vists_months')->middleware(SanitizeInput::class);
+Route::get('get-vists-current-months', [AdminPanelMainpage::class ,'getVistsCurrentMonths'])->name('admin.get_vists_current_months')->middleware(SanitizeInput::class);
 
 // *================Admin Panel Main Page End Here==================
 
@@ -54,34 +56,46 @@ Route::post('remove-session-messages', [ AuthenticationController::class ,'remov
 
 // *================ restaurant configuration ========================
 
+Route::controller(RestaurantManagement::class)->group(function(){
 
 
-    Route::get('add-customer-restaurant', [ RestaurantManagement::class ,'addCustomerRestaurant'])->name('rest.add_restaurant')
-    ->middleware(SanitizeInput::class);
-    
-    Route::get('fetch-restaurant-category', [ RestaurantManagement::class ,'fetchRestaurantCategory'])->name('rest.fetch_restaurant_category')
-    ->middleware(SanitizeInput::class);
-    
-    Route::post('register-restaurant-data', [ RestaurantManagement::class ,'registerRestaurantData'])->name('rest.register_restaurant_data')
-    ->middleware(SanitizeInput::class);
-    
-    Route::get('view-restaurant-list', [ RestaurantManagement::class ,'viewRestaurantList'])->name('rest.view_restaurant_list')
-    ->middleware(SanitizeInput::class);
-    
-    Route::get('fetch-restaurant-list', [ RestaurantManagement::class ,'fetchRestaurantList'])->name('rest.fetch_restaurant_list')
-    ->middleware(SanitizeInput::class);
-    
-    Route::post('remove-restaurant-data', [ RestaurantManagement::class ,'removeRestaurantData'])->name('rest.remove_restaurant_data')
-    ->middleware(SanitizeInput::class);
-    
-    Route::get('update-restaurant', [ RestaurantManagement::class ,'updateRestaurant'])->name('rest.update_restaurant')
-    ->middleware(SanitizeInput::class);
+    Route::get('add-customer-restaurant', 'addCustomerRestaurant')->name('rest.add_restaurant');
 
-    Route::get('modify-restaurant-data', [ RestaurantManagement::class ,'modifyRestaurantData'])->name('rest.modify_restaurant')
-    ->middleware(SanitizeInput::class);
     
+    Route::get('fetch-restaurant-category', 'fetchRestaurantCategory')->name('rest.fetch_restaurant_category')
+    ;
+    
+    Route::post('register-restaurant-data', 'registerRestaurantData')->name('rest.register_restaurant_data')
+    ;
+    
+    Route::get('view-restaurant-list', 'viewRestaurantList')->name('rest.view_restaurant_list')
+    ;
+    
+    Route::get('fetch-restaurant-list', 'fetchRestaurantList')->name('rest.fetch_restaurant_list')
+    ;
+    
+    Route::post('remove-restaurant-data', 'removeRestaurantData')->name('rest.remove_restaurant_data')
+    ;
+    
+    Route::get('update-restaurant', 'updateRestaurant')->name('rest.update_restaurant')
+    ;
+
+
+    Route::get('check-slug-existed', 'checkSlugExistedForRest')->name('rest.check_slug_existed')
+    ;
+
+
     
 
+    Route::post('modify-restaurant-datass', 'modifyRestaurantAllData')->name('rest.modify_restaurant')
+    ;
+
+});
+
+
+
+// Route::post('modify-restaurant-data', 'modifyRestaurantData')->name('testRouter') ;
+    
 
 
 // *=============== restaurant configuration end here ==================

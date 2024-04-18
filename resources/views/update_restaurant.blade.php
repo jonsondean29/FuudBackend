@@ -7,7 +7,7 @@
         <div class="page-title">
             <div class="row">
                 <div class="col-6">
-                    <h3>Add Restaurants</h3>
+                    <h3>Update Restaurants</h3>
                        
                 </div>
                         <div class="col-6">
@@ -18,7 +18,7 @@
                                                href="assets/svg/icon-sprite.svg#stroke-home">
                                       </use>
                                        </svg></a></li>
-                                     <li class="breadcrumb-item active">Add Restaurants</li>
+                                     <li class="breadcrumb-item active">Update Restaurants</li>
                                 </ol>
                              </div>
                             </div>
@@ -40,7 +40,7 @@
 
               @foreach($formData as $key => $formData)
 
-                        <form method="post" action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
+                          <form method="post" id='updateRestaurant' action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
                           @csrf
 
 
@@ -64,6 +64,7 @@
                              </div>
 
                              <div class="form-group">
+                                <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="multi-select-input" value="{{$formData['tags'] }}"  name="tags">
                                
@@ -76,34 +77,45 @@
                                <label for="description">Description  <span class="required-indicator">*</span></label>
                                <textarea class="form-control" id="description" name="description"  rows="4" required>{{$formData['description'] }}</textarea>
                              </div>
+                 
+
                              <div class="form-group">
+                               <label for="docuntry">Country  <span class="required-indicator">*</span></label>
+                               <select id='docuntry'  name='docuntry' required>
+                               </select>
+                             </div>
+
+                              <div class="form-group">
+                               <label for="state">State  <span class="required-indicator">*</span></label>
+                                   <select id='state'  name='state' required>
+                               </select>
+                             </div>
+
+                            
+                             <div class="form-group">
+                               <label for="city">City  <span class="required-indicator">*</span></label>
+                                 <select id='city'  name='city' required>
+
+                               </select>
+                             </div>
+
+                              <div class="form-group">
                                <label for="location">Location  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="location" name="location" value="{{$formData['location'] }}" required>
                              </div>
-                             <div class="form-group">
-                               <label for="city">City  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="city" name="city" value="{{$formData['city'] }}" required>
-                             </div>
-                             <div class="form-group">
-                               <label for="state">State  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="state" name="state"  value="{{$formData['state'] }}" required>
-                             </div>
-                             <div class="form-group">
-                               <label for="docuntry">Country  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="docuntry" name="docuntry" value="{{$formData['docuntry'] }}"  required>
-                             </div>
+
                              <div class="form-group">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}"  required>
+                               <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}" readonly  required>
                              </div>
                           
                              <div class="form-group">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" value="{{$formData['lat'] }}"  required>
+                               <input type="text" class="form-control" id="lat" name="lat" value="{{$formData['lat'] }}" readonly  required>
                              </div>
                              <div class="form-group">
                                <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" value="{{$formData['lng'] }}"  required>
+                               <input type="text" class="form-control" id="lng" name="lng" value="{{$formData['lng'] }}" readonly  required>
                              </div>
                              <div class="form-group">
                                <label for="fblink">Facebook Link (Optional)</label>
@@ -118,7 +130,8 @@
                                 <input type="text" class="form-control" id="barcode" name="barcode" value="{{$formData['barcode'] }}">
                             </div>
                             <div class="form-group">
-                              <label for="slug">Slug (Optional)</label>
+                              <p class=""   id='validationSlug'></p>
+                              <label for="slug">Slug <span class="required-indicator">*</span></label>
                               <input type="text" class="form-control" id="slug" name="slug"  value="{{$formData['slug'] }}">
                             </div>
 
@@ -186,10 +199,65 @@
 @endsection
 
 @push('main_panel_scripts')
+{{-- <script src="{{ asset('node_modules/axios/dist/axios.min.js') }}"></script> --}}
 
-<script>    
+<script src="{{asset('assets/custom-js/utils.js')}}"></script>
+
+  {{--!places api here  --}}
+  <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
+
+
+<script> 
+
+
 
   $(document).ready(()=>{
+
+      
+        //! add the slug and check if the types  existed or not 
+    $('#slug').on('keyup', (e) =>{
+      let validationSlug = $('#validationSlug') ;
+      validationSlug.hide();
+
+      let getVal = $(e.target).val() ;
+      if(getVal.length > 3){
+
+        validationSlug.show();
+        // validationSlug.text('Valid').css("color", "green");
+        
+        const params = {
+              slugVal: getVal ,
+            };
+
+            axios.get("{{route('rest.check_slug_existed')}}", { params })
+              .then(response => {
+
+                 let getCurrentlyAddedSlug = @json($formData) ;
+                 console.log(response.data.is_existed ,"--"  , getCurrentlyAddedSlug.slug)
+                // console.log('Response:', response.data.is_existed);
+                if(response.data.is_existed == true && getCurrentlyAddedSlug.slug.toLowerCase()   != getVal.toLowerCase()){
+                          validationSlug.show();
+                          validationSlug.text('') ;
+                          validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
+                          $('#saveRestaurantBtn').prop('disabled',true) ;
+                          return ;
+                }else{
+                  validationSlug.text("Slug  Verified...").css("color", "green");
+                  $('#saveRestaurantBtn').prop('disabled',false) ;
+                }
+              })
+              .catch(error => {
+                console.error('Error:', error);
+              });
+
+      }else{ 
+        validationSlug.show();
+        validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
+        return  ;
+
+      }
+    })
+
 
 
     //! call the notification method
@@ -286,5 +354,80 @@
 
   })
 </script>
+
+
+
+  <script>
+
+      //! create the place api for the location search and country apips
+    $(document).ready(()=>{
+
+
+
+
+            function initAutocomplete() {
+                  let input = document.getElementById('location');
+                  let autocomplete = new google.maps.places.Autocomplete(input);
+
+                  autocomplete.addListener('place_changed', function() {
+                    let place = autocomplete.getPlace();
+                    if (!place.geometry) {
+                      console.log("Place details not available for this address.");
+                      return;
+                    }
+
+                    let latitude = place.geometry.location.lat();
+                    let longitude = place.geometry.location.lng();
+                    let pincode = getPincode(latitude , longitude);
+                   // console.log(place)
+
+                    $('#lat').val(latitude);
+                    $('#lng').val(longitude);
+                  });
+                }
+
+                //!get the pincode  from the location 
+                  function getPincode(lat, lng) {
+                    
+                    let latlng = new google.maps.LatLng(lat, lng);
+                    let geocoder = new google.maps.Geocoder();
+
+                    geocoder.geocode({'latLng': latlng}, function(results, status) {
+                      if (status == google.maps.GeocoderStatus.OK) {
+                        if (results[0]) {
+                          for (let i = 0; i < results[0].address_components.length; i++) {
+                            let component = results[0].address_components[i];
+                            if (component.types.includes('postal_code')) {
+                            $('#pincode').val(component.long_name);
+                              return;
+                            }
+                          }
+                          $('#pincode').val('Pincode not found for this location');
+                        } else {
+                          
+                          $('#pincode').val('No results found');
+                        }
+                      } else {
+                        $('#pincode').val(`Geocoder failed due to: ${status}`);
+                      }
+                    });
+                  }
+                initAutocomplete() ;
+
+
+
+                
+         // $(window).on("load", function() {
+                 
+                          searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,@json($formData)) ;
+                 
+        //  });
+    })
+
+
+
+    
+  
+  </script>
 
 @endpush

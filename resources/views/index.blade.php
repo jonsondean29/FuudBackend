@@ -69,6 +69,21 @@
             </div>
         </div>
 
+
+    {{--!==========Boxes starts here ========================== --}}
+
+    {{-- @foreach($panelData as $item ) --}}
+
+     {{-- @foreach($item as $key => $value) --}}
+        @php
+            $totalRest = $panelData[0]['totalRest'] ?? null;
+            $overallBooking = $panelData[1]['overallBooking'] ?? null;
+            $totalBooktoday = $panelData[2]['totalBooktoday'] ?? null;
+            $overallGuests = $panelData[3]['overallGuests'] ?? null;
+            $totalGuestToday = $panelData[4]['totalGuestToday'] ?? null;
+        @endphp
+
+
     <div class="col-xxl-auto col-xl-3 col-sm-6 box-col-6">
             <div class="row">
                     <div class="col-xl-12">
@@ -86,7 +101,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <h4>10,000</h4><span class="f-light">Purchase</span>
+                                        <h4>{{$totalRest}} </h4><span class="f-light">Total Restaurants</span>
                                     </div>
                                 </div>
                                 <div class="font-secondary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+50%</span>
@@ -110,7 +125,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <h4>4,200</h4><span class="f-light">Sales</span>
+                                        <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
                                     </div>
                                 </div>
                                 <div class="font-primary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
@@ -139,7 +154,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <h4>7000</h4><span class="f-light">Sales return</span>
+                                        <h4>{{$totalBooktoday}}</h4><span class="f-light">Todays Bookings</span>
                                     </div>
                                 </div>
                                 <div class="font-warning f-w-500"><i class="icon-arrow-down icon-rotate me-1"></i><span>-20%</span>
@@ -162,7 +177,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <h4>5700</h4><span class="f-light">Purchase rate</span>
+                                        <h4>{{$overallGuests}} </h4><span class="f-light">Overall Guests</span>
                                     </div>
                                 </div>
                                 <div class="font-success f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
@@ -181,7 +196,8 @@
                         <div class="card widget-1 widget-with-chart">
                             <div class="card-body">
                                 <div>
-                                    <h4 class="mb-1">1,80k</h4><span class="f-light">Orders</span>
+                                     {{-- <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span> --}}
+                                       <h4>{{$overallBooking}}</h4><span class="f-light">Overall Bookings</span>
                                 </div>
                                 <div class="order-chart">
                                     <div id="orderchart"></div>
@@ -189,47 +205,59 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-xxl-12 col-xl-6 box-col-12">
+                    {{-- <div class="col-xxl-12 col-xl-6 box-col-12">
                         <div class="card widget-1 widget-with-chart">
                             <div class="card-body">
                                 <div>
-                                    <h4 class="mb-1">6,90k</h4><span class="f-light">Profit</span>
+                                   <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
                                 </div>
                                 <div class="profit-chart">
                                     <div id="profitchart"></div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
-            
-            
+            {{-- @endforeach     --}}
+        {{-- @endforeach --}}
+        {{--!==========Boxes ends here ========================== --}}
+
+            {{--!================GRAPH STARTS HERE===================  --}}
             <div class="col-xxl-8 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
-                        <h5>Overall balance</h5>
+                        <h5>Overall Visits</h5>
                     </div>
+
+                    
                     <div class="card-body pt-0">
                         <div class="row m-0 overall-card">
-                            <div class="col-xl-9 col-md-12 col-sm-7 p-0">
+                            <div class="col-xl-12 col-md-12 col-sm-7 p-0">
                                 <div class="chart-right">
                                     <div class="row">
-                                        <div class="col-xl-12">
+                                        <div class="col-xl-15">
                                             <div class="card-body p-0">
-                                                <ul class="balance-data">
+                                                {{-- <ul class="balance-data">
                                                     <li><span class="circle bg-warning"></span><span class="f-light ms-1">Earning</span></li>
                                                     <li><span class="circle bg-primary"></span><span class="f-light ms-1">Expense</span></li>
-                                                </ul>
-                                                <div class="current-sale-container">
-                                                    <div id="chart-currently"></div>
-                                                </div>
+                                                </ul> --}}
+
+                                                {{--!bar graph section here  --}}
+                                                {{-- <div class="current-sale-container"> --}}
+                                                      <canvas id="visitsChart" style="width:100%;" height="250"></canvas>
+                                                {{-- </div> --}}
+
+                                                 {{--!bar graph section ends here  --}}
+
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-xl-3 col-md-12 col-sm-5 p-0">
+
+
+                            {{-- <div class="col-xl-3 col-md-12 col-sm-5 p-0">
                                 <div class="row g-sm-4 g-2">
                                     <div class="col-xl-12 col-md-4">
                                         <div class="light-card balance-card widget-hover">
@@ -303,14 +331,19 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
+
+
+                    
                 </div>
             </div>
-            
-        
-        <div class="col-xxl-4 col-xl-7 col-md-6 col-sm-5 box-col-6">
+             {{--!================GRAPH ENDS HERE===================  --}}
+
+
+                {{--!========PIE Start charts =====================  --}}
+                {{-- <div class="col-xxl-4 col-xl-7 col-md-6 col-sm-5 box-col-6">
             <div class="card height-equal">
                 <div class="card-header card-no-border">
                     <div class="header-top">
@@ -355,7 +388,58 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
+        {{--!========PIE ends charts =====================  --}}
+
+
+            {{--!================GRAPH STARTS HERE===================  --}}
+            <div class="col-xxl-8 col-lg-12 box-col-12">
+                <div class="card">
+                    <div class="card-header card-no-border">
+                        <h5>Monthly Visit</h5>
+                    </div>
+
+                    <div class="card-body pt-0">
+                        <div class="row m-0 overall-card">
+                            <div class="col-xl-13 col-md-12 col-sm-7 p-0">
+                                <div class="chart-right">
+                                    <div class="row">
+                                        <div class="col-xl-12">
+                                            <div class="card-body p-0">
+                                                {{-- <ul class="balance-data">
+                                                    <li><span class="circle bg-warning"></span><span class="f-light ms-1">Earning</span></li>
+                                                    <li><span class="circle bg-primary"></span><span class="f-light ms-1">Expense</span></li>
+                                                </ul> --}}
+
+                                                {{--!bar graph section here  --}}
+                                                {{-- <div class="current-sale-container">
+                                                    <div id="chart-currently"></div>
+                                                </div> --}}
+                                                <canvas id="monthDaysVisitCharts" style="width:100%;" height="200"></canvas>
+
+                                                 {{--!bar graph section ends here  --}}
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+            
+                        </div>
+                    </div>
+
+
+                    
+                </div>
+            </div>
+             {{--!================GRAPH ENDS HERE===================  --}}
+            
+            
+            
+        
+        
         
         {{-- <div class="col-xxl-4 col-xl-5 col-md-6 col-sm-7 notification box-col-6">
             <div class="card height-equal">
@@ -573,3 +657,175 @@
 
 </div>
 @endsection
+
+
+@push('main_panel_scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script>
+    $(document).ready(() =>{
+
+
+     const fetchTotalVisitsBar = () =>{
+
+            const currentDate = new Date();
+
+            // Get the first day of the current month
+            const currentMonthFirstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const currentMonthLastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+
+            // Get the first day of the past month
+            const pastMonthFirstDay = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+            const pastMonthLastDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
+
+            // Format dates as strings (YYYY-MM-DD)
+            const formatDateString = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            // Format current month start and end dates
+            const currentMonthStartDate = formatDateString(currentMonthFirstDay);
+            const currentMonthEndDate = formatDateString(currentMonthLastDay);
+
+            // Format past month start and end dates
+            const pastMonthStartDate = formatDateString(pastMonthFirstDay);
+            const pastMonthEndDate = formatDateString(pastMonthLastDay);
+
+          ///  console.log("Current Month Start Date:", currentMonthStartDate);
+          ///  console.log("Current Month End Date:", currentMonthEndDate);
+          ///  console.log("Past Month Start Date:", pastMonthStartDate);
+          ///  console.log("Past Month End Date:", pastMonthEndDate);
+
+                   
+        const params = {
+              curentMothfirst : currentMonthStartDate ,
+              curentMothlast  : currentMonthEndDate ,
+              lastMothfirst   : pastMonthStartDate ,
+              lastMothlast    : pastMonthEndDate ,
+            };
+
+            axios.get("{{route('admin.get_total_vists_months')}}", { params })
+              .then(response => {
+
+                    const pastMonthVisits = response.data.PastMonthVists;
+                    const currentMonthVisits = response.data.CurrMonthVists ;
+
+                    // Create chart
+                    const ctx = document.getElementById('visitsChart').getContext('2d');
+
+                    const visitsChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Past Month', 'Current Month'],
+                            datasets: [{
+                                label: 'Monthly Visits',
+                                data: [pastMonthVisits, currentMonthVisits],
+                                backgroundColor: [
+                                    'rgba(255, 99, 132, 0.2)',
+                                    'rgba(54, 162, 235, 0.2)',
+                                ],
+                                borderColor: [
+                                    'rgba(255, 99, 132, 1)',
+                                    'rgba(54, 162, 235, 1)',
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                yAxes: [{
+                                    ticks: {
+                                        beginAtZero: true
+                                    }
+                                }]
+                            }
+                        }
+                    });
+              })
+              .catch(error => {
+                console.error('Error:', error);
+              });
+         }
+
+        fetchTotalVisitsBar() ;
+
+
+        //! fetch the curent month all days visit graphs
+        const  fetchCurrMonthVisits = () =>{
+
+            axios.get("{{route('admin.get_vists_current_months')}}")
+              .then(response => {
+
+                   // const pastMonthVisits = response.data.PastMonthVists;
+                   // const currentMonthVisits = response.data.CurrMonthVists ;
+                   console.log(response.data.currMonthDayWise) ;
+
+                   let visitsData =  response.data.currMonthDayWise ;
+
+
+                    // Get current month and year
+                        const currentDate = new Date();
+                        const currentMonth = currentDate.getMonth() + 1;
+                        const currentYear = currentDate.getFullYear();
+
+                        // Get number of days in the current month
+                        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+                        // Formatting data for Chart.js
+                        const days = [];
+                        const visits = [];
+
+
+                        for (let i = 1; i <= daysInMonth; i++) {
+                            const day = i < 10 ? '0' + i : '' + i; 
+                            
+                            days.push(day); 
+                            visits.push(visitsData[day] || 0); 
+                        }
+
+                        // Data for Chart.js
+                        const data = {
+                            labels: days,
+                            datasets: [
+                                {
+                                    label: 'Daily Visits',
+                                    data: visits,
+                                    backgroundColor: 'rgba(54, 162, 235, 0.5)', 
+                                    borderColor: 'rgba(54, 162, 235, 1)',
+                                    borderWidth: 1
+                                }
+                            ]
+                        };
+
+                        const ctx = document.getElementById('monthDaysVisitCharts').getContext('2d');
+
+                        const visitsChart = new Chart(ctx, {
+                            type: 'bar',
+                            data: data,
+                            options: {
+                                scales: {
+                                    yAxes: [{
+                                        ticks: {
+                                            beginAtZero: true
+                                        }
+                                    }]
+                                },
+                                barPercentage: 0.3, // Adjust the width of the bars
+                                categoryPercentage: 0.9 // Adjust the space between bars
+                            }
+                        });
+              })
+              .catch(error => {
+                console.error('Error:', error);
+              });
+
+        }
+        fetchCurrMonthVisits() ;
+    })
+  
+    </script>
+    
+    
+@endpush
