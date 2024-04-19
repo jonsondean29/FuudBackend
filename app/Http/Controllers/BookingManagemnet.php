@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ErrorLogger;
 use App\Models\BookingManagemnetModel;
 use App\Models\RegistrationUserModel;
+use DateTime;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,23 +120,48 @@ class BookingManagemnet extends Controller
     }
 
     //! fetch boking details
-    public function fetchBookingListDetails(){
-        try{
-            $sSql = DB::table("{$this->sBookingTable} as bok")
-            ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
-            ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
-            ->where('bok.added_by',session('customer_id'))
-            ->where('bok.deleted', '0')
-            ->select( 'user.*' ,'bok.*' ,'res.name as restName') 
-            ->get() ;
+    public function fetchBookingListDetails(Request $req ){
 
-            if($sSql){
-                return response()->json(['status' => true , 'book' => $sSql ]) ;
+
+        
+        try{
+            
+            $fromDate  = isset($req->fromdate) ? date('Y-m-d 00:00:00' ,  strtotime($req->fromdate)) : ""  ;
+            $todate  = isset($req->todate) ?  date('Y-m-d 00:00:00' ,  strtotime($req->todate)) : ""  ;
+            $sResponse = isset($req->response)  ? $req->response : false  ;
+         
+
+
+            $sSql = DB::table("{$this->sBookingTable} as bok")
+                    ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                    ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
+                    ->where('bok.added_by',session('customer_id'))
+                    ->where('bok.deleted', '0') ;
+                  
+
+                    if($fromDate != '' && $todate !=''){
+                       $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
+                    }
+
+            
+                $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
+                            ->get() ;
+
+              
+            if($sResults){
+                if($sResponse){
+                    return json_decode($sResults) ;
+                }
+                return response()->json(['status' => true , 'book' => $sResults ]) ;
+                
             }else{
-                return response()->json(['status' => true , 'book' => $sSql ]) ;
+                if($sResponse){
+                    
+                    return "Error Occured";
+                }
+                return response()->json(['status' => true , 'book' => $sResults ]) ;
             }
             
-
         }catch(Exception $e){
             // session(['msg' => config('workflow.E2')]) ;
              ErrorLogger::logError($e->getMessage());
