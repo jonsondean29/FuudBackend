@@ -1,5 +1,20 @@
 @extends('include.main_container')
 
+ <style>
+        /* Custom CSS for additional styling */
+        #datePickers input[type="text"] {
+            background-color: #f2f2f2;
+            border: 1px solid #ced4da;
+            padding: 8px;
+            margin-right: 5px;
+            width: 150px; /* Adjust width as needed */
+        }
+        #datePickers label {
+            margin-right: 10px;
+        }
+
+    </style>
+
 @section('main_panel_container')
 <div class="page-body">
           <div class="container-fluid">
@@ -20,12 +35,33 @@
               </div>
             </div>
           </div>
-          <!-- Container-fluid starts-->
+
+
           <div class="container-fluid basic_table">
+
+          
+         <div class="container mb-4">
+            <nav class="navbar navbar-expand-lg navbar-light  p-4" style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div class="container-fluid">
+                    <div id="datePickers" class="d-flex align-items-center">
+                        <label for="fromDate" class="text-dark">Date</label>
+                        <label for="fromDate" class="text-dark">From </label>
+                        <input class="form-control" type="text" id="fromDate">
+                        <label for="toDate" class="text-dark">To </label>
+                        <input class="form-control" type="text" id="toDate">
+                        <button class="btn btn-info text-white"  id='searchBtnBookList'>Search</button>
+                    </div>
+                    <button class="btn  text-white ml-auto" id="exportBookingsData" style="background:#228B22;">Export</button>
+                </div>
+            </nav>
+        </div>
+
+
             <div class="row">
               <div class="col-sm-12">
                 <div class="card">
                   <div class="card-body">
+                 
                     <div class="table-responsive">
                       <table class="display" id="basic-1">
                         <thead>
@@ -37,14 +73,14 @@
                             <th>No Of Guests</th>
                             <th>Restaurant</th>
                             <th>Day </th>
-                            <th>Day Slot </th>
+                            <th>Booked Slot </th>
                           {{-- occupied --}}
 							          <th>Actions</th>
                           </tr>
                         </thead>
                         <tbody   id='viewBookingListTable'>
 
-						</tbody>
+						            </tbody>
                       </table>
                     </div>
                   </div>
@@ -69,12 +105,63 @@
 
   $(document).ready(() => {
 
+    //! set datepicker and to picker
+    const SetTheDatePicker = () =>{
+
+              $('#fromDate').datepicker({
+                 changeMonth: true,
+                dateFormat: "dd-mm-yy", 
+                changeYear: true
+                 
+             });
+
+          $('#toDate').datepicker({
+               changeMonth: true,
+            dateFormat: "dd-mm-yy", 
+            changeYear: true
+          });
+         
+          let today = new Date();
+
+     
+          let currentMonth = today.getMonth();
+          let currentYear = today.getFullYear();
+
+          
+          let oneMonthAgoMonth = (currentMonth === 0) ? 11 : currentMonth - 1; 
+          let oneMonthAgoYear = (oneMonthAgoMonth === 11) ? currentYear - 1 : currentYear;
+
+      
+          let oneMonthAgoDate = new Date(oneMonthAgoYear, oneMonthAgoMonth, today.getDate());
+
+          let formattedDate = $.datepicker.formatDate('dd-mm-yy', oneMonthAgoDate);
+
+
+          $('#fromDate').val(formattedDate);
+
+
+          //! set todays date
+          let currDate = new Date();
+          let formattedToDate = $.datepicker.formatDate('dd-mm-yy', currDate);
+          console.log("Test ", formattedToDate);
+          $('#toDate').val(formattedToDate);
+
+    }
+
+    SetTheDatePicker() ;
+
+
+  window.onload = function() {
+
     const fetchAllBookingList = () => {
          
+         let fromDate  = $('#fromDate').val() ;
+         let toDate = $('#toDate').val() ;
              $.ajax({
                     url: "{{ route('book.fetch_booking_list_details')}}",
                     type: 'GET',
                     dataType: 'json',
+                    data:{fromdate: fromDate , todate:toDate , $response:false  },
                     success: function(data) {
                        // console.log("Res " , data)
                         const restaurantTable = $('#viewBookingListTable') ;
@@ -138,7 +225,7 @@
                             //!  updateRestList  restuarnt from list
                             $('.updateTabList').click((e)=>{
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                              var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId;
+                              var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId ;
                               // Redirect the user to the constructed URL
                               window.location.href = url;
 
@@ -149,8 +236,23 @@
     }
 
 
-//! function  call here
+    //! function  call here
     fetchAllBookingList() ;
+
+    $('#searchBtnBookList').click(()=>{
+      fetchAllBookingList() ;
+
+    })
+
+
+    //! export button 
+      $('#exportBookingsData').on('click',()=>{
+            let fromDate  = $('#fromDate').val() ;
+            let toDate = $('#toDate').val() ;
+            window.location.href = "{{ route('excel.exportBookingListData') }}?fromDate=" + encodeURIComponent(fromDate) + "&toDate=" + encodeURIComponent(toDate) ;
+     })
+
+  };
 
   })
 
