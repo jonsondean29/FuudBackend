@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
+use App\Http\Controllers\ExcelSheetController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\TableManagement;
 use App\Http\Controllers\ShiftTimeManagement;
@@ -166,3 +167,16 @@ Route::controller(BookingManagemnet::class)->group(function(){
 
 
 // *=============== booking management configuration  end here==========================
+
+// *=============== excel management configuration  starts here==========================
+
+
+Route::controller(ExcelSheetController::class)->group(function(){
+
+    Route::get('export-Boking-List', 'exportBookingListData')->name('excel.exportBookingListData') ;
+
+
+})->middleware(SanitizeInput::class);
+
+
+// *=============== excel management configuration  end here=============================

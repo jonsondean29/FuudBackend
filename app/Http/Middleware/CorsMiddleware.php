@@ -17,9 +17,15 @@ class CorsMiddleware
     {
         $response = $next($request);
 
+<<<<<<< HEAD
         $response->header ('Access-Control-Allow-Origin', '*');
         $response->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
         $response->header('Access-Control-Allow-Headers', 'Origin, Content-Type, X-Auth-Token');
+=======
+        // $response->header ('Access-Control-Allow-Origin', '*');
+        // $response->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        // $response->header('Access-Control-Allow-Headers', 'Origin, Content-Type, X-Auth-Token');
+>>>>>>> fd86358205cd512f00f91073d4171e4345fcebfe
 
         return $response;
     }
