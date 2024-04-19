@@ -14,4 +14,7 @@ return [
     'E5' => 'Something Wrong . Contact Support!!',
     'E6' => 'Plese Upload Valid Image!!',
     
+
+    // timer
+    'timer' =>  300 ,
 ];

@@ -82,6 +82,12 @@
                                </select>
                              </div>
 
+                             <div class="form-group">
+                                 <label for="table_area">Table Area (Optional)</label>
+                                 <input type="text"  id="table_area" class="form-control" value="{{ $formData['table_area']}}" name="table_area"  />
+                               
+                             </div>
+
 
                              
                               <div class="row mt-2">
@@ -115,10 +121,9 @@
 
   $(document).ready(()=>{
 
-
     //! call the notification method
     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-    NotifyMsg(sessionMsg) ;
+    NotifyMsg(sessionMsg , 3000) ;
 
    //! add the select functionality
       $('#online_status').select2();
@@ -140,7 +145,7 @@
       let resId   =   getAddedRest.rest_id;
       let restname = getAddedRest.restaurant_name ;
 
-     console.log(getAddedRest)
+    // console.log(getAddedRest)
       // Iterate over the received data and append options to select box
       $.each(data, function(index, item) {
       let selected =  '';
@@ -155,10 +160,9 @@
       });
           // Set the selected option based on the catId
           $('#rest_id').val(resId);
-     
-         
-         
+
           $('#rest_id').select2();
+          
         },
         error: function(xhr, status, error) {
           console.error('Error fetching data:', error);

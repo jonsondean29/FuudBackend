@@ -387,10 +387,10 @@
                 }, 1200)
 
                 //! 5 minutes in seconds
-               var timeleft = 300; 
+               let timeleft = "{{config('workflow.timer')}}"; 
                 let timer = setInterval(()=>{
-                    var minutes = Math.floor(timeleft / 60);
-                    var seconds = timeleft % 60;
+                    let minutes = Math.floor(timeleft / 60);
+                    let seconds = timeleft % 60;
                     $("#timer").html(`<p class="text">Time Left For Booking:  ${minutes} minutes   ${seconds} seconds   </p>`);
                     if(timeleft <= 0)
                         clearInterval(timer);
@@ -404,7 +404,7 @@
         }
         
         //! manage timer
-       // manageBookingTimer() ;
+        manageBookingTimer() ;
         
 
         //! exit form button
@@ -589,7 +589,7 @@
                         success:(data) =>{
                             console.log("slots day " , data)
 
-
+                            if(data.status){
                             //!generation of time slot here
                                 
                                 //! display the slots for the daty and rest added 
@@ -656,6 +656,10 @@
                                         generateDaySlots(datesOfWeek ,dayData , index);
                                     });
                                 //! end displaying the slots for the daty and rest added
+                            }else{
+                                        $('#availableBUssinessHourtMsg').html('');
+                                        $('#availableBUssinessHourtMsg').text('No Available Slot Found');
+                            }
                         }
                     })
 

@@ -74,7 +74,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <h6 class="form-label">Bio</h6>
-                                    <textarea class="form-control" rows="5" >{{ $sData['cust_bio'] }}</textarea>
+                                    <textarea class="form-control" rows="5" readonly >{{ $sData['cust_bio'] }}</textarea>
                                 </div>
 
                                 <div class="mb-3">
@@ -160,19 +160,19 @@
                                 <div class="col-sm-6 col-md-4">
                                     <div class="mb-3">
                                         <label class="form-label">City</label>
-                                        <input class="form-control" type="text" name="cust_city" value="{{$data['cust_city']}}" placeholder="City" required>
+                                        <input class="form-control" type="text" name="cust_city" value="{{$data['cust_city']}}" placeholder="City" >
                                     </div>
                                 </div>
                                 <div class="col-sm-6 col-md-3">
                                     <div class="mb-3">
                                         <label class="form-label">Postal Code</label>
-                                        <input class="form-control" type="number" name="cust_postal" value="{{$data['cust_postal']}}" placeholder="ZIP Code" required>
+                                        <input class="form-control" type="number" name="cust_postal" value="{{$data['cust_postal']}}" placeholder="ZIP Code" >
                                     </div>
                                 </div>
                                 <div class="col-md-5">
                                     <div class="mb-3">
                                         <label class="form-label">Country</label>
-                                        <input class="form-control" type="text" name="cust_country" value="{{$data['cust_country']}}" placeholder="Country" required>
+                                        <input class="form-control" type="text" name="cust_country" value="{{$data['cust_country']}}" placeholder="Country" >
                                     </div>
                                 </div>
                                 {{-- <div class="col-md-12">

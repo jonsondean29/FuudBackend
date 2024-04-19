@@ -64,16 +64,16 @@ class RestaurantManagement extends Controller
 
         $sRest->createdon = date('Y-m-d H:i:s');
         $sRest->updatedon = date('Y-m-d H:i:s');
-        
+
         if ($req->file('mainimg')) {
             $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
             
             $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+           
             
-            if( $sUploaded){
+            if($sUploaded){
                 $sRest->mainimg = $imageName;
             }
-            
         }
         
         //! save the form data
@@ -86,9 +86,10 @@ class RestaurantManagement extends Controller
         }
         
         }catch(Exception $e){
+            session(['msg' => 'Some Error Occured!!']);
+          
             ErrorLogger::logError($e->getMessage());
-            return false  ;
-    
+            return redirect()->back()->with('error','Some Error Occured ') ;
      }
     }
 
@@ -105,6 +106,8 @@ class RestaurantManagement extends Controller
 
         return  $sRest ;
         }catch(Exception $e){
+            session(['msg' => 'Some Error Occured!!']);
+          
             ErrorLogger::logError($e->getMessage());
             return false  ;
     
@@ -148,7 +151,8 @@ class RestaurantManagement extends Controller
     }
 
     //! modify restaurant data 
-    public function modifyRestaurantData(Request $req){
+    public function modifyRestaurantAllData(Request $req){
+      //  dd($req->all()) ;
         
         try{
             //! get category name by id  
@@ -221,11 +225,34 @@ class RestaurantManagement extends Controller
          }
         }catch(Exception $e){
                 session(['msg' => 'Some Error Occured!!']);
-                return  redirect()->back();
+             
                 ErrorLogger::logError($e->getMessage());
-                return false  ;
+                return  redirect()->back();
         
          }
         
+    }
+
+    //! check the slug existed 
+
+    public function checkSlugExistedForRest(Request $req){
+        
+        try{
+            $sSlug = $req->slugVal ;
+                
+            $sRestSlug = RestaurantManagementModel::where('slug', trim($sSlug))->get() ;
+           // dd( $sSlug);
+            if($sRestSlug->count() > 0){
+                return response()->json(['is_existed' => true]) ;
+            }else{
+                return response()->json(['is_existed' => false]) ;
+            }
+        }catch(Exception $e){
+            session(['msg' => 'Some Error Occured!!']);
+          
+            ErrorLogger::logError($e->getMessage());
+            return  redirect()->back();
+    
+     }
     }
 }

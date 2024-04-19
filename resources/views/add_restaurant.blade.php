@@ -53,13 +53,13 @@
 
                              <div class="form-group">
                                <label for="name">Name <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="name" name="name" required>
+                               <input type="text" class="form-control" id="name" name="name" placeholder='Enter Name' required>
                              </div>
 
                               <div class="form-group">
                               <p class="alert" id='validationMessage'></p>
                                <label for="phone">Phone  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="phone" name="phone" required>
+                               <input type="text" class="form-control" id="phone" name="phone" placeholder='Enter Phone' required>
                              </div>
 
                              <div class="form-group">
@@ -70,23 +70,24 @@
                              </div>
 
                              <div class="form-group">
+                             <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="multi-select-input"  name="tags">
+                               <input type="text" class="form-control" id="multi-select-input" placeholder='Enter Tags'  name="tags">
                                
                              </div>
                              <div class="form-group">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="shortdescription" name="shortdescription" required>
+                               <input type="text" class="form-control" id="shortdescription" name="shortdescription" placeholder='Enter Short Desc...' required>
                              </div>
                              <div class="form-group">
                                <label for="description">Description  <span class="required-indicator">*</span></label>
-                               <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                               <textarea class="form-control" id="description" name="description" rows="4" placeholder='Enter Description' required></textarea>
                              </div>
 
                              <div class="form-group">
                                <label for="docuntry">Country  <span class="required-indicator">*</span></label>
                                <select id='docuntry'  name='docuntry' required>
-                                <option value='0'>Choose Country</option>
+                                  <option value='0'>Choose Country</option>
                                </select>
                              </div>
 
@@ -105,41 +106,43 @@
                                </select>
                              </div>
 
-
-                             <div class="form-group">
-                               <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" required>
-                             </div>
-
-
-                              <div class="form-group">
+                              <div class="form-group mt-2">
                                <label for="location">Location  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="location" name="location" required>
                               </div>
 
-                             <div class="form-group">
+                              <div class="form-group mt-2">
+                               <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
+                               <input type="text" class="form-control" id="pincode" name="pincode" placeholder='Autofill from location' required readonly>
+                             </div>
+
+                             <div class="form-group mt-2">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" required>
+                               <input type="text" class="form-control" id="lat" name="lat" placeholder='Autofill from location' required readonly>
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-2">
                                <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" required>
+                               <input type="text" class="form-control" id="lng" name="lng" placeholder='Autofill from location' required  readonly>
                              </div>
-                             <div class="form-group">
+
+                            <div class="form-group mb-2 mt-2">
+                              <p class=""   id='validationSlug'></p>
+                              <label for="slug">Slug <span class="required-indicator">*</span></label>
+                              <input type="text" class="form-control" id="slug" name="slug" placeholder='Enter Slug' required>
+                              
+                            </div>
+
+                             <div class="form-group mt-2">
                                <label for="fblink">Facebook Link (Optional)</label>
-                               <input type="text" class="form-control" id="fblink" name="fblink">
+                               <input type="text" class="form-control" id="fblink" placeholder='Enter Facebook link'  name="fblink">
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-2">
                                <label for="instalink">Instagram Link (Optional)</label>
-                               <input type="text" class="form-control" id="instalink" name="instalink">
+                               <input type="text" class="form-control" id="instalink" placeholder='Enter Instagram link'  name="instalink">
                              </div>
                              <div class="form-group">
                                 <label for="barcode">Barcode (Optional)</label>
-                                <input type="text" class="form-control" id="barcode" name="barcode">
-                            </div>
-                            <div class="form-group">
-                              <label for="slug">Slug (Optional)</label>
-                              <input type="text" class="form-control" id="slug" name="slug">
+                                <input type="text" class="form-control" id="barcode" placeholder='Enter Barcode'  name="barcode">
                             </div>
 
                             <div class="form-group">
@@ -161,17 +164,17 @@
 
                             <div class="form-group">
                               <label for="mainimg">Upload Restaurant Image  <span class="required-indicator">*</span></label>
-                             <input type="file" class="form-control" id="mainimg" name="mainimg">
+                             <input type="file" class="form-control" id="mainimg"   name="mainimg">
                             </div>
 
                             <div class="form-group">
                               <label for="subregion">Subregion(optional)</label>
-                              <input type="text" class="form-control" id="subregion" name="subregion">
+                              <input type="text" class="form-control" id="subregion" placeholder='Enter SubRegion'  name="subregion">
                              </div>
                              
                               <div class="row mt-2">
                                 <div class="col">
-                                    <div class="text-end"><button type="submit"
+                                    <div class="text-end"><button type="submit" id="saveRestaurantBtn"
                                             class="btn btn-primary me-3"
                                            >Save</button>
                                             <a
@@ -193,10 +196,58 @@
 @endsection
 
 @push('main_panel_scripts')
+
+  <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
+
+<script src="{{asset('assets/custom-js/utils.js')}}"></script>
 <script>
+
+
+
   $(document).ready(()=>{
 
-    
+        //! add the slug and check if the types  existed or not 
+    $('#slug').on('keyup', (e) =>{
+      let validationSlug = $('#validationSlug') ;
+      validationSlug.hide();
+
+      let getVal = $(e.target).val() ;
+      if(getVal.length > 3){
+
+        validationSlug.show();
+        // validationSlug.text('Valid').css("color", "green");
+        
+        const params = {
+              slugVal: getVal ,
+            };
+
+            axios.get("{{route('rest.check_slug_existed')}}", { params })
+              .then(response => {
+
+                // console.log('Response:', response.data.is_existed);
+                if(response.data.is_existed == true){
+                          validationSlug.show();
+                          validationSlug.text('') ;
+                          validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
+                          $('#saveRestaurantBtn').prop('disabled',true) ;
+                          return ;
+                }else{
+                  validationSlug.text("Slug  Verified...").css("color", "green");
+                  $('#saveRestaurantBtn').prop('disabled',false) ;
+                }
+              })
+              .catch(error => {
+                console.error('Error:', error);
+              });
+
+      }else{ 
+        validationSlug.show();
+        validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
+        return  ;
+
+      }
+    })
+
 
     //! add the select functionality
       $('#is_active').select2();
@@ -230,75 +281,90 @@
 
 
 
-//! functions call group
+//! functions call group here
+
    functionToAppendCategory() ;
-  // ValidateThePhoneNo();
   
   //! phone no validation
     ValidateThePhone( $('#phone')  , $('#validationMessage')) ;
 
-    //! ===============================================================
+
+    })
+
+
+    
+    $(document).ready(() =>{
+          //! ===============================================================
     //! ===============================================================
     //! =============== fetch the countries and axios calling here=====
     //! ===============================================================
+    
+    searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}") ;
+      
+      
 
-          $('#docuntry').select2() ;    
-          $('#city').select2() ;    
-          $('#state').select2() ;       
+    })
+ 
+ 
 
-              function fetchAccessToken() {
-
-                  const apiUrl = 'https://www.universal-tutorial.com/api/getaccesstoken';
-
-                  return axios.get(apiUrl, {
-                      headers: {
-                          'Accept': 'application/json',
-                          'X-Requested-With': 'XMLHttpRequest',
-                                'api-token': "{{config('customApis.universal-api')}}" ,
-                                'user-email': "{{config('customApis.universal-email-id')}}"
-                      }
-                  });
-              }
-
-              function fetchCountries(accessToken) {
-                  let getCoutnries =  axios.get('https://www.universal-tutorial.com/api/countries/', {
-                      headers: {
-                          'Authorization': 'Bearer ' + accessToken
-                      }
-                  });
-                  return getCoutnries ;
-              }
-              
-
-
-                fetchAccessToken()
-                    .then(function(response) {
-                        var accessToken = response.data.auth_token;
-                        return fetchCountries(accessToken);
-                    })
-                    .then(function(response) {
-                       let coutnries = response.data ;
-                       let selectedCoutryList = [] ;
-                   
-                  //    $.each(data, function(index, item) {
-                 //    $('#rest_id').append($('<option>', {
-                  //     value: item.id,
-                  //     text: item.name
-                  //   }));
-                  // });
-                     //! check the select refresh now 
-                  //  $('#rest_id').select2();
-                   // })
-                    }).catch(function(error) {
-                        console.error('Error:', error);
-                    });
-
-
-
-
-
-
-  })
 </script>
+
+
+
+  <script>
+
+      //! create the place api for the location search
+    $(document).ready(()=>{
+            function initAutocomplete() {
+                  let input = document.getElementById('location');
+                  let autocomplete = new google.maps.places.Autocomplete(input);
+
+                  autocomplete.addListener('place_changed', function() {
+                    let place = autocomplete.getPlace();
+                    if (!place.geometry) {
+                      console.log("Place details not available for this address.");
+                      return;
+                    }
+
+                    let latitude = place.geometry.location.lat();
+                    let longitude = place.geometry.location.lng();
+                    let pincode = getPincode(latitude , longitude);
+                   // console.log(place)
+
+                    $('#lat').val(latitude);
+                    $('#lng').val(longitude);
+                  });
+                }
+
+                //!get the pincode  from the location 
+                  function getPincode(lat, lng) {
+                    
+                    let latlng = new google.maps.LatLng(lat, lng);
+                    let geocoder = new google.maps.Geocoder();
+
+                    geocoder.geocode({'latLng': latlng}, function(results, status) {
+                      if (status == google.maps.GeocoderStatus.OK) {
+                        if (results[0]) {
+                          for (let i = 0; i < results[0].address_components.length; i++) {
+                            let component = results[0].address_components[i];
+                            if (component.types.includes('postal_code')) {
+                            $('#pincode').val(component.long_name);
+                              return;
+                            }
+                          }
+                          $('#pincode').val('Pincode not found for this location');
+                        } else {
+                          
+                          $('#pincode').val('No results found');
+                        }
+                      } else {
+                        $('#pincode').val(`Geocoder failed due to: ${status}`);
+                      }
+                    });
+                  }
+                initAutocomplete() ;
+    })
+  
+  </script>
 
 @endpush

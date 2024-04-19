@@ -64,29 +64,30 @@
                   </div>
 
 
+                
                   <div class="form-group">
-                    <label class="col-form-label">City <span class="required-indicator">*</span></label>
+                    <label class="col-form-label">Country (Optionl)</label>
                     <div class="form-input position-relative">
-                      <input class="form-control" type="text" id='cust_city' name="cust_city" required="" placeholder="City">
+                    <input class="form-control" type="text" id='docuntry' class='cust_country' name="cust_country"  placeholder="Country">
+                     
+                    </div>
+                  </div>
+
+
+                  <div class="form-group">
+                    <label class="col-form-label">City  (Optionl)</label>
+                    <div class="form-input position-relative">
+                      <input class="form-control" type="text" id='cust_city' name="cust_city"  placeholder="City">
 
                     </div>
                   </div>
 
                   
                   <div class="form-group">
-                    <label class="col-form-label">Postal <span class="required-indicator">*</span></label>
+                    <label class="col-form-label">Postal (Optionl)</label>
                     <div class="form-input position-relative">
-                      <input class="form-control" type="text" id='cust_postal' name="cust_postal" required="" placeholder="Postal">
+                      <input class="form-control" type="text" id='cust_postal' name="cust_postal"  placeholder="Postal">
                       
-                    </div>
-                  </div>
-
-
-                  <div class="form-group">
-                    <label class="col-form-label">Country <span class="required-indicator">*</span></label>
-                    <div class="form-input position-relative">
-                      <input class="form-control" type="text" id='cust_country' name="cust_country" required="" placeholder="Country">
-                     
                     </div>
                   </div>
 
@@ -128,7 +129,12 @@
 
 @push('auth_scripts')
     <script src="{{ asset('assets/custom-js/auth_common.js') }}"></script>
-    <script>
+      
+
+  {{--!places api here  --}}
+  <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
+
+  <script>
     $(document).ready(() =>{
             $('#customer_registration_form').submit(function(event) {
             });
@@ -148,67 +154,69 @@
         }
     }
 
-  //! validate phone no
-   const ValidateThePhoneNo = ()=>{
-           const phoneNo = $("#cust_phone_no");
-           let validationMessage = $('#validationMessage');
-           validationMessage.hide() ;
+      //! validate phone no
+        const ValidateThePhoneNo = ()=>{
+                  const phoneNo = $("#cust_phone_no");
+                  let validationMessage = $('#validationMessage');
+                  validationMessage.hide() ;
 
-            function isValidPhoneNumber(phoneNumber) {
-            if (/\D/.test(phoneNumber)) {
-                return false; // Non-digit characters are present, so it's not a valid phone number
+                    function isValidPhoneNumber(phoneNumber) {
+                    if (/\D/.test(phoneNumber)) {
+                        return false; // Non-digit characters are present, so it's not a valid phone number
+                    }
+
+                  var cleanedNumber = phoneNumber.replace(/\D/g, '');
+
+                  if (cleanedNumber.length === 10) {
+                      return true;
+                  } else {
+                      return false;
+                    }
+                  }
+
+                    phoneNo.keyup(function() {
+                    var phoneInput = $(this).val();
+
+                    if (isValidPhoneNumber(phoneInput)) {
+                        validationMessage.show();
+                        validationMessage.text("Valid phone number!").css("color", "green");
+                    } else {
+                        validationMessage.show();
+                        validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
+                    }
+                  });
             }
 
-           var cleanedNumber = phoneNumber.replace(/\D/g, '');
-
-           if (cleanedNumber.length === 10) {
-              return true;
-           } else {
-              return false;
-            }
-           }
-
-            phoneNo.keyup(function() {
-             var phoneInput = $(this).val();
-
-             if (isValidPhoneNumber(phoneInput)) {
-                validationMessage.show();
-                 validationMessage.text("Valid phone number!").css("color", "green");
-             } else {
-                 validationMessage.show();
-                 validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
-             }
-           });
-    }
-
-          //! validate phone no
-          ValidateThePhoneNo() ;
+                  //! validate phone no
+                  ValidateThePhoneNo() ;
 
 
-     function registrationErrorDisplay (){
-                //! get registration error message
-          const errorMsg = "{{session('errorRegistraion')}}" ;
-          const registrationError = $('#registrationError') ;
-                  registrationError.hide() ;
+                function registrationErrorDisplay (){
+                        //! get registration error message
+                  const errorMsg = "{{session('errorRegistraion')}}" ;
+                  const registrationError = $('#registrationError') ;
+                          registrationError.hide() ;
 
 
-          if(errorMsg != ''){
-            registrationError.show() ;
-                registrationError.text(errorMsg) ;
-          }
-         
-          setTimeout(() => {
-               $.post("{{route('sess.remove-session-messages')}}", { key: 'errorRegistraion' , _token : "{{csrf_token()}}" });
-                 registrationError.hide() ;
-                 registrationError.text('') ;
-            } , 3000) ;
-      }
+                  if(errorMsg != ''){
+                    registrationError.show() ;
+                        registrationError.text(errorMsg) ;
+                  }
+                
+                  setTimeout(() => {
+                      $.post("{{route('sess.remove-session-messages')}}", { key: 'errorRegistraion' , _token : "{{csrf_token()}}" });
+                        registrationError.hide() ;
+                        registrationError.text('') ;
+                    } , 3000) ;
+              }
 
-      registrationErrorDisplay() ;
+              registrationErrorDisplay() ;
+
+            })
+
+  </script>
 
 
-    })
-    
-    </script>
+
 
 @endpush

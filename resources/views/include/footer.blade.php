@@ -75,7 +75,7 @@
     new WOW().init();
 </script>
 
- {{-- <script src="{{asset('assets/custom-js/utils.js')}}"></script> --}}
+
 
 <script>
 

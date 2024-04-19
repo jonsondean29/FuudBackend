@@ -68,8 +68,13 @@
                              <div class="form-group">
                                <label for="rest_id">Restaurant <span class="required-indicator">*</span></label>
                                  <select  id="rest_id" class="form-control" name="rest_id" required>
-                                   
                                </select>
+                             </div>
+
+                              <div class="form-group">
+                                 <label for="table_area">Table Area (Optional)</label>
+                                 <input type="text"  id="table_area" class="form-control" name="table_area"  />
+                               
                              </div>
 
                              
@@ -79,7 +84,7 @@
                                             class="btn btn-primary me-3"
                                            >Save</button>
                                             <a
-                                            class="btn btn-danger"g
+                                            class="btn btn-danger"
                                             href="{{route('customer.admin_panel')}}">Discard</a></div>
                                 </div>
                             </div>
@@ -103,9 +108,11 @@
       $('#online_status').select2();
       $('#rest_id').select2();
 
+
+
     //! call the notification method
     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-    NotifyMsg(sessionMsg) ;
+    NotifyMsg(sessionMsg , 3000) ;
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{

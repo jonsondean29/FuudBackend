@@ -40,11 +40,11 @@ class AuthenticationController extends Controller
               $sCust->cust_password  =  Hash::make($req->cust_password) ;
 
               $sCust->cust_bio  = $req->cust_bio ;
-              $sCust->cust_city  = $req->cust_city ;
-              $sCust->cust_postal  = $req->cust_postal ;
-              $sCust->cust_country  = $req->cust_country ;
+              $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
+              $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
+              $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
               $sCust->deleted =    $sDeleted ;
-              $sCust->added_on = $sAddedon ;
+              $sCust->added_on = now() ;
 
             //   $req->cust_profile_pic
               if ($req->file('cust_profile_pic')) {
@@ -213,9 +213,9 @@ class AuthenticationController extends Controller
 
             $sCust->cust_first_name = $req->cust_first_name ;
             $sCust->cust_last_name = $req->cust_last_name ;
-            $sCust->cust_city = $req->cust_city ;
-            $sCust->cust_postal = $req->cust_postal ;
-            $sCust->cust_country = $req->cust_country ;
+            $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
+            $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
+            $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
             $sCust->cust_phone_no = $req->cust_phone_no ;
             $sCust->cust_bio = $req->cust_bio ;
             $sResult = $sCust->update() ;
