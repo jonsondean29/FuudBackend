@@ -23,7 +23,7 @@ class AuthenticationController extends Controller
 
     public function registerCustomerData(Request $req){
         
-        $sAddedon = date('Y-d-m h:i:s') ;
+        $sAddedon = date('Y-m-d h:i:s') ;
         $sDeleted =  0 ;
         $sOtp  = random_int(100000,999999) ;
         $sOtpExpiryTime = time()+ 4*60  ;
@@ -40,7 +40,7 @@ class AuthenticationController extends Controller
               $sCust->cust_password  =  Hash::make($req->cust_password) ;
 
               $sCust->cust_bio  = $req->cust_bio ;
-              $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
+              $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
               $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
               $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
               $sCust->deleted =    $sDeleted ;
@@ -213,7 +213,7 @@ class AuthenticationController extends Controller
 
             $sCust->cust_first_name = $req->cust_first_name ;
             $sCust->cust_last_name = $req->cust_last_name ;
-            $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
+            $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
             $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
             $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
             $sCust->cust_phone_no = $req->cust_phone_no ;

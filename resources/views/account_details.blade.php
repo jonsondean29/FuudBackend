@@ -160,7 +160,7 @@
                                 <div class="col-sm-6 col-md-4">
                                     <div class="mb-3">
                                         <label class="form-label">City</label>
-                                        <input class="form-control" type="text" name="cust_city" value="{{$data['cust_city']}}" placeholder="City" >
+                                        <input class="form-control" type="text" name="cust_state" value="{{$data['cust_state']}}" placeholder="City" >
                                     </div>
                                 </div>
                                 <div class="col-sm-6 col-md-3">
@@ -240,7 +240,7 @@
                         <!-- Image preview -->
                           <div class="row justify-content-center ">
                           <div class="col">
-                           <label for="newEmailChangedId">Enter New Email</label>
+                           <label for="newEmailChangedId" id='oldEnterContainerLabel'>Enter New Email</label>
                         <div class="col-md-8 newEmailChangedIdContainer">
                             <input type="email" class="form-control mt-3" name="newEmailChangedId" id="newEmailChangedId">
                         </div>
@@ -504,17 +504,21 @@
 
 
     //! email change alert box 
-    const changeEmailALertBox  =  (className , msg ,remove  ,box = ''  ) =>{
+    const changeEmailALertBox  =  (className , msg ,remove  , box = ''  ) =>{
 
-        const getAlertBox =  box == '' ? $('.emailUploadErrorBox') : $(box) ;
+        const getAlertBox =   $('.emailUploadErrorBox') ;
           getAlertBox.show() ;
           getAlertBox.removeClass(remove)
           getAlertBox.addClass(className)
           getAlertBox.text(msg) ;
+          let timerTime = 2200 ;
 
+        //if(timer > 0){
+        //    timerTime = timer ;
+        //}
           setTimeout(()=>{
             getAlertBox.hide() ;
-          }, 2200) ;
+          }, 7000) ;
     }
 
 
@@ -544,7 +548,8 @@
                 
 
                  if(requestedEmail !== ''){
-                    changeEmailALertBox('alert-success' ,"Please Wait..." , 'alert-dange') ;
+                    changeEmailALertBox('alert-success' ,"Please Wait..." , 'alert-danger' ) ;
+
                      $.ajax({
                         type:"POST" ,
                         url:"{{route('customer.update_email_id_details')}}" ,
@@ -555,7 +560,7 @@
                                     changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
                                     return false ;
                                 }
-
+                            changeEmailALertBox('alert-success' ,"Please Wait..." , 'alert-danger') ;
                             if(data.status === true && data.code){
 
                                 //! hide and show all the required 
@@ -564,6 +569,7 @@
                                 $('#verifyChangeEmailOtp').show();
                                 $('.newEmailChangedIdContainer').hide();
                                 $('#requestChangeCustEmail').hide();
+                                $('#oldEnterContainerLabel').hide() ;
                                
 
                                 
@@ -578,14 +584,13 @@
                                         success:(data)=>{
                                                     
                                                     if(data.status && data.code){
-                                                        changeEmailALertBox('alert-success' , data.code , 'alert-danger') ;
-
+                                                        changeEmailALertBox('alert-success' , 'Otp Verified...', 'alert-danger') ;
 
                                                         setTimeout(()=>{
                                                             window.location.href = "{{route('customer.login_out_session')}}" ;
                                                         }, 3500)
                                                     }else{
-                                                        changeEmailALertBox('alert-danger' , data.code , 'alert-success') ;
+                                                        changeEmailALertBox('alert-success' , 'Invalid OTP !!', 'alert-danger') ;
                                                     }
                                          }
                                         })

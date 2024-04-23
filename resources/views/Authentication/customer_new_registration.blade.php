@@ -75,9 +75,9 @@
 
 
                   <div class="form-group">
-                    <label class="col-form-label">City  (Optionl)</label>
+                    <label class="col-form-label">State  (Optionl)</label>
                     <div class="form-input position-relative">
-                      <input class="form-control" type="text" id='cust_city' name="cust_city"  placeholder="City">
+                      <input class="form-control" type="text" id='cust_state' name="cust_state"  placeholder="State">
 
                     </div>
                   </div>

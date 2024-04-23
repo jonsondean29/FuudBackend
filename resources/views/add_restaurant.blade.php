@@ -64,8 +64,8 @@
 
                              <div class="form-group">
                                <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
-                                 <select  id="category_name" class="category_name" name="categoryname" required>
-                                   <option  value Selected>Choose Any</option>
+                                 <select  id="category_name" class="category_name" name="categoryname[]" required  multiple>
+                                   <option  value >Choose Any</option>
                                </select>
                              </div>
 
@@ -206,39 +206,53 @@
 
   $(document).ready(()=>{
 
+     $('#name').blur(function() {
+            var nameValue = $(this).val().trim();
+            if (nameValue !== '') {
+              
+                $('#slug').val(nameValue);
+                 enterTheSlugHere(nameValue) ;
+            }
+        });
+
         //! add the slug and check if the types  existed or not 
     $('#slug').on('keyup', (e) =>{
-      let validationSlug = $('#validationSlug') ;
-      validationSlug.hide();
+
 
       let getVal = $(e.target).val() ;
-      if(getVal.length > 3){
+       enterTheSlugHere(getVal) ;
+    })
 
-        validationSlug.show();
-        // validationSlug.text('Valid').css("color", "green");
-        
-        const params = {
-              slugVal: getVal ,
-            };
 
-            axios.get("{{route('rest.check_slug_existed')}}", { params })
-              .then(response => {
+    function enterTheSlugHere (getVal){
+            let validationSlug = $('#validationSlug') ;
+      validationSlug.hide();
+        if(getVal.length > 3){
 
-                // console.log('Response:', response.data.is_existed);
-                if(response.data.is_existed == true){
-                          validationSlug.show();
-                          validationSlug.text('') ;
-                          validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
-                          $('#saveRestaurantBtn').prop('disabled',true) ;
-                          return ;
-                }else{
-                  validationSlug.text("Slug  Verified...").css("color", "green");
-                  $('#saveRestaurantBtn').prop('disabled',false) ;
-                }
-              })
-              .catch(error => {
-                console.error('Error:', error);
-              });
+              validationSlug.show();
+              
+              const params = {
+                    slugVal: getVal ,
+                  };
+
+                  axios.get("{{route('rest.check_slug_existed')}}", { params })
+                    .then(response => {
+
+                      // console.log('Response:', response.data.is_existed);
+                      if(response.data.is_existed == true){
+                                validationSlug.show();
+                                validationSlug.text('') ;
+                                validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
+                                $('#saveRestaurantBtn').prop('disabled',true) ;
+                                return ;
+                      }else{
+                        validationSlug.text("Slug  Verified...").css("color", "green");
+                        $('#saveRestaurantBtn').prop('disabled',false) ;
+                      }
+                    })
+                    .catch(error => {
+                      console.error('Error:', error);
+                    });
 
       }else{ 
         validationSlug.show();
@@ -246,8 +260,7 @@
         return  ;
 
       }
-    })
-
+    }
 
     //! add the select functionality
       $('#is_active').select2();
@@ -315,6 +328,11 @@
 
       //! create the place api for the location search
     $(document).ready(()=>{
+
+               //! call the notification method
+              const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+              NotifyMsg(sessionMsg , 3000) ;
+
             function initAutocomplete() {
                   let input = document.getElementById('location');
                   let autocomplete = new google.maps.places.Autocomplete(input);

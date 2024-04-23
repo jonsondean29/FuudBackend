@@ -103,7 +103,7 @@
                             <div class="u-posRelative">
                                 <input
                                     class="demo-input Typeahead-input form-control-plaintext w-100"
-                                    type="text" placeholder="Search Cuba .."
+                                    type="text" placeholder="Search Fuud .."
                                     name="q" title="" autofocus>
                                 <div class="spinner-border Typeahead-spinner"
                                     role="status"><span
@@ -157,7 +157,7 @@
                     class="nav-right col-xxl-7 col-xl-6 col-md-7 col-8 pull-right right-header p-0 ms-auto">
                     <ul class="nav-menus">
                         <li class="language-nav">
-                            <div class="translate_wrapper">
+                            {{-- <div class="translate_wrapper">
                                 <div class="current_lang">
                                     <div class="lang"><i
                                             class="flag-icon flag-icon-in"></i><span
@@ -180,8 +180,9 @@
                                     </div>
 
 
-                            </div>
+                            </div> --}}
                         </li>
+
                         <li> <span class="header-search">
                                 <svg>
                                     <use
@@ -224,7 +225,7 @@
                                                                     <i
                                                                         data-feather="user"></i>
                                                                 </div>
-                                                                <span>Profile</span>
+                                                                <a href="{{route('customer.open_customer_account_details')}}">Profile</a>
                                                             </div>
                                                         </div>
                                                         <div
@@ -383,7 +384,7 @@
                             </div>
                         </li> --}}
                         
-                        <li class="onhover-dropdown">
+                        {{-- <li class="onhover-dropdown">
                             <div class="notification-box">
                                 <svg>
                                     <use
@@ -422,7 +423,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+                         --}}
 
                         {{--==================User Profile Starts Here ============================ 
                         ============================================================================
@@ -543,7 +544,8 @@
                                     </div>
                                 </li>
                                 <li class="sidebar-list"><i
-                                        class="fa fa-thumb-tack"></i><a
+                                        class="fa fa-thumb-tack"></i>
+                                        <a
                                         class="sidebar-link sidebar-title link-nav"
                                         href="{{route('customer.admin_panel')}}">
                                         <svg class="stroke-icon">
@@ -556,7 +558,7 @@
                                                 href="{{asset('assets/svg/icon-sprite.svg#fill-home')}}">
                                             </use>
                                         </svg><span>Dashboard</span></a></li>
-                    
+
                                 <li class="sidebar-list"><i
                                         class="fa fa-thumb-tack"> </i>
                                     <a class="sidebar-link sidebar-title"
