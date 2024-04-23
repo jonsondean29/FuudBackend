@@ -155,13 +155,15 @@ class RestaurantManagement extends Controller
 
     //! modify restaurant data 
     public function modifyRestaurantAllData(Request $req){
-      //  dd($req->all()) ;
+      
         
         try{
             //! get category name by id  
-            $sCategoryId = $req->categoryname ;
-            $sCategoryName = DB::table('category')->where('id', $sCategoryId)->select('name')->get();
-            $sCategoryName = $sCategoryName[0]->name ;
+
+            $sCategoryId = implode(',',$req->categoryname) ;
+            $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
+            $sCategoryName = implode(',',$sCategoryName)   ;
+           
     
         
             $sRestId = $req->rest_id ;    

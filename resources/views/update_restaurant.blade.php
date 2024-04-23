@@ -56,7 +56,7 @@
                                <label for="phone">Phone  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="phone" name="phone" value="{{$formData['phone'] }}" required>
                              </div>
-                         
+                          
                              <div class="form-group">
                                <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
                                  
