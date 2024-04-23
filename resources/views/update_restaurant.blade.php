@@ -38,6 +38,7 @@
 
 
 
+             
               @foreach($formData as $key => $formData)
 
                           <form method="post" id='updateRestaurant' action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
@@ -55,15 +56,28 @@
                                <label for="phone">Phone  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="phone" name="phone" value="{{$formData['phone'] }}" required>
                              </div>
-
+                         
                              <div class="form-group">
                                <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
-                                 <select  id="category_name" class="category_name" name="categoryname" required>
+                                 
+                                 <select  id="category_name" class="category_name" name="categoryname[]" required multiple>
+                                   @php
+                                    $sCatid = explode(',' ,$formData['categoryid']);
+                                    $sCatName =    explode(',' ,$formData['categoryname']);
+                                    $sCatArray = array_combine($sCatid , $sCatName)  ;
                                   
-                               </select>
-                             </div>
+                                @endphp
 
-                             <div class="form-group">
+                                @foreach($sCatArray as $key => $val)
+                                  <option selected value='{{$key}}'>{{ $val }}</option>
+                                  
+                                @endforeach
+
+                                  
+                                </select>
+                            </div>
+
+                            <div class="form-group">
                                 <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="multi-select-input" value="{{$formData['tags'] }}"  name="tags">
@@ -208,10 +222,42 @@
 
 
 <script> 
+    $(document).ready(function() {
+
+      $('#category_name').select2();
+        // Function to fetch categories via AJAX
+        function functionToAppendCategory() {
+            $.ajax({
+                url:"{{ route('rest.fetch_restaurant_category')}}",
+                type: 'GET',
+                success: function(response) {
+                    // Append new categories that are not already in the dropdown
+                    response.forEach(function(category) {
+                        if ($('#category_name option[value="' + category.id + '"]').length === 0) {
+                            $('#category_name').append('<option value="' + category.id + '">' + category.name + '</option>');
+                        }
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        // Call the function initially to fetch categories
+        functionToAppendCategory();
+
+        // Event listener for when the selection in the dropdown changes
+        $('#category_name').on('change', function() {
+            // Call the function to fetch categories each time the selection changes
+            functionToAppendCategory();
+        });
+  });
 
 
 
   $(document).ready(()=>{
+
 
       
         //! add the slug and check if the types  existed or not 
@@ -267,45 +313,9 @@
    //! add the select functionality
       $('#is_active').select2();
       $('#is_exclusive').select2();
-      $('#category_name').select2();
+    
 
-   const functionToAppendCategory = ()=>{
-       
-      //! fetch and append the category
-      $.ajax({
-        url: "{{ route('rest.fetch_restaurant_category')}}",
-        type: 'GET',
-        dataType: 'json',
-        success: function(data) {
-      
-
-      const getAddedCategory = @json($formData);
-      let catId = getAddedCategory.categoryid;
-      let catName = getAddedCategory.categoryname;
-      console.log($('#category_name'));
-
-      // Iterate over the received data and append options to select box
-      $.each(data, function(index, item) {
-      let selected =  '';
-      if(parseInt(item.id) === parseInt(catId) ){
-        selected = 'selected' ;
-      }
-      $('#category_name').append($('<option>', {
-          value: item.id,
-          text: item.name,
-
-         }));
-      });
-          // Set the selected option based on the catId
-          $('#category_name').val(catId);
-         
-          $('#category_name').select2();
-        },
-        error: function(xhr, status, error) {
-          console.error('Error fetching data:', error);
-        }
-      });
-   }
+ 
 
 
    //! validate the phone no
@@ -348,7 +358,7 @@
    }
 
 //! functions call group
-   functionToAppendCategory() ;
+  // functionToAppendCategory() ;
    ValidateThePhoneNo();
 
 

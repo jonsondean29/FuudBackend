@@ -69,6 +69,7 @@ input:disabled {
                                 </div> --}}
 
                                   <div class="form-group">
+                                  <p class="alert alert-warning">Turn on the button to mark day leave .</p>
                                       <label for="days">Days  <span class="required-indicator">*</span></label><br>
                                       <div class="row">
                                             <div class="col-4 day-checkbox">
@@ -79,10 +80,10 @@ input:disabled {
                                                 </div>
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_startTime" id="monday_startTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_startTime" id="monday_startTime" >
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" id="monday_endTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="monday_endTime" id="monday_endTime" >
                                             </div>
                                       </div>
 
@@ -96,10 +97,10 @@ input:disabled {
                                             </div>
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime" id="tuesday_startTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_startTime" id="tuesday_startTime" >
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" id="tuesday_endTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="tuesday_endTime" id="tuesday_endTime" >
                                         </div>
                                     </div>
                                 
@@ -113,10 +114,10 @@ input:disabled {
                                             </div>
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" id="wednesday_startTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_startTime" id="wednesday_startTime" >
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" id="wednesday_endTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="wednesday_endTime" id="wednesday_endTime" >
                                         </div>
                                     </div>
                                 
@@ -134,10 +135,10 @@ input:disabled {
                                                 </div>
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime" id="thursday_startTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_startTime" id="thursday_startTime" >
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime" id="thursday_endTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="thursday_endTime" id="thursday_endTime" >
                                             </div>
                                       </div>
 
@@ -151,10 +152,10 @@ input:disabled {
                                             </div>
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime" id="friday_startTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_startTime" id="friday_startTime" >
                                         </div>
                                         <div class="col-4 time-input">
-                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime" id="friday_endTime" required>
+                                            <input type="text" class="form-control timePickerClass  timepicker" name="friday_endTime" id="friday_endTime" >
                                         </div>
                                       </div>
 
@@ -167,10 +168,10 @@ input:disabled {
                                                 </div>
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime" id="saturday_startTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_startTime" id="saturday_startTime" >
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime" id="saturday_endTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="saturday_endTime" id="saturday_endTime" >
                                             </div>
                                       </div>
                                   
@@ -183,10 +184,10 @@ input:disabled {
                                                 </div>
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime" id="sunday_startTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_startTime" id="sunday_startTime" >
                                             </div>
                                             <div class="col-4 time-input">
-                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" id="sunday_endTime" required>
+                                                <input type="text" class="form-control timePickerClass  timepicker" name="sunday_endTime" id="sunday_endTime" >
                                             </div>
                                       </div>
 
@@ -237,7 +238,7 @@ input:disabled {
         startTimeInput.value = ""; 
         endTimeInput.value = ""; 
       } else {
-        startTimeInput.removeAttribute("disabled"); /
+        startTimeInput.removeAttribute("disabled");     
         endTimeInput.removeAttribute("disabled");  
       }
     }

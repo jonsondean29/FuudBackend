@@ -5,7 +5,7 @@ return [
     'universal-email-id' => 'dhruv2jha@gmail.com' ,
 
     // if 0 then false , if 1 then true
-    'showAllCountry'  =>   0 ,
+    'showAllCountry'  =>   1 ,
     'googlePlaceAPI' => 'AIzaSyCoSHWlPBDBI_-0ZvZ7bRAQ-cm9xO8LZMs'  
     
 ];

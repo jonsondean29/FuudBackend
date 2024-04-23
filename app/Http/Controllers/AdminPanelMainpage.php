@@ -30,8 +30,7 @@ class AdminPanelMainpage extends Controller
             array_push($sPanelInfo , array('overallBooking' => $sOverallBook)) ;
             
             $sTotalBookingToday = DB::table('restaurant_business_hours as rest')
-                                ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                                
+                                ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id') 
                                 ->where('rest.added_by' , session('customer_id'))
                                 ->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')])
                                 ->count() ;
@@ -123,10 +122,12 @@ class AdminPanelMainpage extends Controller
 
                         $visitsData  = DB::table('restaurant_business_hours')
                                 ->select(DB::raw('DAY(created_at) as day'), DB::raw('COUNT(*) as visit_count'))
+                                ->where('added_by',session('customer_id')) 
                                 ->whereMonth('created_at', $currentMonth)
                                 ->whereYear('created_at', $currentYear)
                                 ->groupBy(DB::raw('DAY(created_at)'))
                                 ->pluck('visit_count', 'day')
+                                
                                 ->toArray();
 
                         //! Formatting data and setting all days here 

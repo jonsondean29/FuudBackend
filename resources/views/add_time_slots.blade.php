@@ -286,7 +286,7 @@
                             // Validate selected time within open hours
                             if (compareTimes(startTime, openHour) < 0 || compareTimes(startTime, closingHour) >= 0) {
 
-                                NotifyMsg(` Choose Slot within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
+                                NotifyMsg(`  Slot be within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
 
                                 return;
                             } else {

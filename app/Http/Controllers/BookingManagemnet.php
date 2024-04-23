@@ -122,12 +122,10 @@ class BookingManagemnet extends Controller
     //! fetch boking details
     public function fetchBookingListDetails(Request $req ){
 
-
-        
         try{
             
             $fromDate  = isset($req->fromdate) ? date('Y-m-d 00:00:00' ,  strtotime($req->fromdate)) : ""  ;
-            $todate  = isset($req->todate) ?  date('Y-m-d 00:00:00' ,  strtotime($req->todate)) : ""  ;
+            $todate  = isset($req->todate) ?  date('Y-m-d 23:59:59' ,  strtotime($req->todate)) : ""  ;
             $sResponse = isset($req->response)  ? $req->response : false  ;
          
 
@@ -140,6 +138,7 @@ class BookingManagemnet extends Controller
                   
 
                     if($fromDate != '' && $todate !=''){
+                      //  dd( $fromDate , $todate ) ;
                        $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
                     }
 

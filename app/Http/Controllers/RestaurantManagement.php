@@ -26,18 +26,17 @@ class RestaurantManagement extends Controller
 
     try{
         //! get category name by id  
-        $sCategoryId = $req->categoryname ;
-        $sCategoryName = DB::table('category')->where('id', $sCategoryId)->select('name')->get();
-        $sCategoryName = $sCategoryName[0]->name ;
-    
+        $sCategoryIds = implode(',',$req->categoryname) ;
+        $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
+
         
         //! insert the restaurant data 
         $sRest = new RestaurantManagementModel() ;
         $sRest->name = $req->name ;
         $sRest->added_by = session('customer_id');
         $sRest->phone = $req->phone ;
-        $sRest->categoryid = $sCategoryId ;
-        $sRest->categoryname = $sCategoryName ;
+        $sRest->categoryid = $sCategoryIds ;
+       
         $sRest->tags = $req->tags ;
         $sRest->shortdescription = $req->shortdescription ;
         $sRest->description = $req->description ;
@@ -48,6 +47,8 @@ class RestaurantManagement extends Controller
         $sRest->pincode = $req->pincode ;
         $sRest->lat = $req->lat ;
         $sRest->lng = $req->lng ;
+        
+        $sRest->categoryname = implode(',', $sCategoryName) ;
 
         //! check empty 
         $sRest->fblink = $req->fblink  ? $req->fblink : "N/A" ;
@@ -80,13 +81,15 @@ class RestaurantManagement extends Controller
         $sResult = $sRest->save() ;
 
         if($sResult){
+            session(['msg' => config('workflow.S1')]);
             return redirect()->back()->with('success','Restaurant Added SuccessFully') ;
         }else{
+            session(['msg' => config('workflow.E1')]);
             return redirect()->back()->with('error','Error !! Please Try After Some Time') ;
         }
         
         }catch(Exception $e){
-            session(['msg' => 'Some Error Occured!!']);
+            session(['msg' => config('workflow.E2')]);
           
             ErrorLogger::logError($e->getMessage());
             return redirect()->back()->with('error','Some Error Occured ') ;
@@ -97,7 +100,7 @@ class RestaurantManagement extends Controller
         return view('view_restaurant_list') ;
     }
 
-    //! fetch all the restaurant data list 
+    //! fetch all the restaurant data list 47
     public function fetchRestaurantList(){
 
         try{
