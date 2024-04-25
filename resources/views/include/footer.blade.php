@@ -75,6 +75,8 @@
     new WOW().init();
 </script>
 
+<script src="{{asset('assets/js/editors/quill.js')}}"></script>
+<script src="{{asset('assets/js/custom-add-product3.js')}}"></script>
 
 
 <script>

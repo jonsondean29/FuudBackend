@@ -2,7 +2,7 @@
 
 return [
     'S1' => 'Record Added',
-    'S2' => 'Record Updated',
+    'S2' => 'Updated Successfully',
     'S3' => 'Records Shown',
     'S4' => 'Record Deleted',
     'S5' => 'Record Saved',
