@@ -37,8 +37,7 @@
                         ======================================================================= --}}
 
 
-
-             
+            {{-- {{dd($formData[0]->id)}} --}}
               @foreach($formData as $key => $formData)
 
                           <form method="post" id='updateRestaurant' action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
@@ -114,6 +113,11 @@
                              </div>
 
                               <div class="form-group">
+                              <label for="subregion">Subregion (Optional)</label>
+                              <input type="text" class="form-control" id="subregion" name="subregion" value="{{$formData['subregion']}}">
+                             </div>
+
+                              <div class="form-group">
                                <label for="location">Location  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="location" name="location" value="{{$formData['location'] }}" required>
                              </div>
@@ -174,19 +178,39 @@
                               </div>
 
                              <!-- Upload New Image -->
-                             <div class="form-group">
-                             
-                                 <label for="mainimg">Or Upload New Image <span class="required-indicator">*</span></label>
-                                 <input type="file" class="form-control" id="mainimg" name="mainimg">
-                             </div>
-                           </div>
+                            <div class="form-group mt-3 mb-3">
+                              <label for="mainimg">Or Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
+                             <input type="file" class="form-control" id="mainimg"   name="mainimg"   >
+                            </div>
 
+                            
 
-                            <div class="form-group">
-                              <label for="subregion">Subregion(optional)</label>
-                              <input type="text" class="form-control" id="subregion" name="subregion" value="{{$formData['subregion']}}">
-                             </div>
-                             
+                            <div class="col-md-6  p-2 d-flex justify-content-between" > 
+                                <div class="row restaurant_other_container">
+
+                                </div>                              
+                              </div>
+
+                            <div class="form-group mt-3 mb-3">
+                              <label for="mainimg">Restaurant Other Images (Optional)</label>
+                                 <input type="file" class="form-control" id="imagefile"   name="imagefile[]" multiple>
+                            </div>
+
+                            <div class="form-group mt-4 mb-2">
+                                    <div class="form-check form-switch">
+                                         <input class="form-check-input" type="checkbox" name="use_third_party_check" id="useThirdPartyCheck" style="cursor:pointer;"  
+                                         <?php if($formData['use_third_party_check'] == 1 || $formData['use_third_party_book_url']  != null) echo 'checked'; ?> >
+                                         <label class="form-check-label" for="use_third_party">Use Third Party Booking</label>
+                                     </div>
+                            </div>
+
+                            <div class="form-group" id="userThirdPartyBookingContainer" style="{{ isset($formData['use_third_party_book_url']) &&  $formData['use_third_party_book_url'] !== null ? '' : 'display:none;' }}">
+                                      <label class="form-check-label" for="use_third_party_booking">Enter Third Party Booking Url </label>
+                                        <input type="text" class="form-control" name="use_third_party_booking" id="use_third_party_booking"
+                                      value="{{isset($formData['use_third_party_book_url']) ? $formData['use_third_party_book_url'] : "" }}" >
+                            </div>
+                                
+
                               <div class="row mt-2">
                                 <div class="col">
                                     <div class="text-end"><button type="submit"
@@ -221,6 +245,56 @@
   <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
 
 
+<script>
+      $(document).ready(()=>{
+
+           //! use the third party url check 
+      $('#useThirdPartyCheck').on('click',(e)=>{
+          let userthirdparty =  e.target.checked ;
+          let userThirdPartyContainer = $('#userThirdPartyBookingContainer') ; 
+          let userThirdPartyinput = $('#use_third_party_booking') ; 
+          if(userthirdparty){
+        
+            userThirdPartyContainer.show() ;
+            userThirdPartyinput.prop("required", true);
+
+          }else{
+              userThirdPartyinput.removeAttr("required");
+              userThirdPartyContainer.hide() ;
+          }
+      })
+
+          const fetchRestaurantOhterImages= ()=>{
+            const restid = @json($formData);
+           
+            
+              $.ajax({
+                type:"GET" ,
+                url:"{{route('rest.fetchRestaurantOtherImages')}}" ,
+                data:{restid:restid.id},
+                success:(data)=>{
+                  // console.log(data) ;
+                   const restContainer =  $('.restaurant_other_container') ;
+
+                    data.imgfile.forEach((item)=>{
+                      console.log(item.imgfile)
+                     let image = `<div class="col-md-4 mb-2"><img src="{{ asset('restaurantImages/${item.imgfile}') }}" alt="Current Image" class="img-fluid" id="currentOtherImage"> </div>` ;
+
+                     restContainer.append(image) ;
+
+                    })
+                   
+
+                }
+              })
+            
+          }
+          
+      fetchRestaurantOhterImages() ;
+
+      })
+
+</script>
 <script> 
     $(document).ready(function() {
 

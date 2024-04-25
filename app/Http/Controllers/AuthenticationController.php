@@ -285,7 +285,7 @@ class AuthenticationController extends Controller
                 return response()->json(['status' => false , 'code' => 'Email Already Existed!!' ]) ;
             }else{
 
-                $sResult =  DB::table('customer_email_change_OTP')->insert([
+                $sResult =  DB::table('customer_email_change_otp')->insert([
                     'cust_id' => session('customer_id') ,
                     'cust_change_email_id' => $sEmail ,
                     'otp_temp' => $sOtp ,

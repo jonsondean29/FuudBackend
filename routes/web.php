@@ -88,8 +88,8 @@ Route::controller(RestaurantManagement::class)->group(function(){
 
     
 
-    Route::post('modify-restaurant-datass', 'modifyRestaurantAllData')->name('rest.modify_restaurant')
-    ;
+    Route::post('modify-restaurant-datas', 'modifyRestaurantAllData')->name('rest.modify_restaurant');
+    Route::get('fetch-restaurant-other-images', 'fetchRestaurantOtherImages')->name('rest.fetchRestaurantOtherImages');
 
 });
 
