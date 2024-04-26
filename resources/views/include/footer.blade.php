@@ -48,7 +48,6 @@
 <!-- Plugins JS Ends-->
 <!-- Theme js-->
 <script src="{{ asset('assets/js/script.js') }}"></script>
-<script src="{{ asset('assets/js/theme-customizer/customizer.js') }}"></script>
 
 {{--custom scripts here  --}}
 
@@ -75,8 +74,8 @@
     new WOW().init();
 </script>
 
-<script src="{{asset('assets/js/editors/quill.js')}}"></script>
-<script src="{{asset('assets/js/custom-add-product3.js')}}"></script>
+{{-- <script src="{{asset('assets/js/editors/quill.js')}}"></script>
+<script src="{{asset('assets/js/custom-add-product3.js')}}"></script> --}}
 
 
 <script>
@@ -112,7 +111,7 @@
             
             var cleanedNumber = phoneNumber.replace(/\D/g, '');
             
-            if (cleanedNumber.length === 10) {
+            if (cleanedNumber.length <= 20) {
                 return true;
             } else {
                 return false;

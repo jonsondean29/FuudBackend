@@ -68,7 +68,6 @@
                                               </div>
 
                                               <div id="openingClosingHours" style="display:none ;" class="openingClosingHours mt-2 mb-2 alert alert-warning"></div>
-                                            
 
                                               <!-- Start Time Input -->
                                               <div class="form-group mt-2">

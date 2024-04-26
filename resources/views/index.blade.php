@@ -239,7 +239,7 @@
         {{--!==========Boxes ends here ========================== --}}
 
             {{--!================GRAPH STARTS HERE===================  --}}
-            <div class="col-xxl-8 col-lg-12 box-col-12">
+            <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
                         <h5>Overall Visits</h5>
@@ -408,7 +408,7 @@
 
 
             {{--!================GRAPH STARTS HERE===================  --}}
-            <div class="col-xxl-8 col-lg-12 box-col-12">
+            <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
                         <h5>Monthly Visit</h5>

@@ -45,18 +45,19 @@
 
 
                             <input type="text" hidden class="form-control"  name="rest_id" value="{{$formData['id'] }}" required>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="name">Name <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="name" name="name" value="{{$formData['name'] }}" required>
                              </div>
 
-                              <div class="form-group">
-                              <p class="alert" id='validationMessage'></p>
+                              <div class="form-group mt-3 mb-3">
+                              
                                <label for="phone">Phone  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="phone" name="phone" value="{{$formData['phone'] }}" required>
+                                <p class="" id='validationMessage'></p>
                              </div>
                           
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
                                  
                                  <select  id="category_name" class="category_name" name="categoryname[]" required multiple>
@@ -76,84 +77,85 @@
                                 </select>
                             </div>
 
-                            <div class="form-group">
+                            <div class="form-group mt-3 mb-3">
                                 <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="multi-select-input" value="{{$formData['tags'] }}"  name="tags">
                                
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="shortdescription" name="shortdescription" value="{{$formData['shortdescription'] }}" required>
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="description">Description  <span class="required-indicator">*</span></label>
                                <textarea class="form-control" id="description" name="description"  rows="4" required>{{$formData['description'] }}</textarea>
                              </div>
                  
 
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="docuntry">Country  <span class="required-indicator">*</span></label>
                                <select id='docuntry'  name='docuntry' required>
                                </select>
                              </div>
 
-                              <div class="form-group">
+                              <div class="form-group mt-3 mb-3">
                                <label for="state">State  <span class="required-indicator">*</span></label>
                                    <select id='state'  name='state' required>
                                </select>
                              </div>
 
                             
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="city">City  <span class="required-indicator">*</span></label>
                                  <select id='city'  name='city' required>
 
                                </select>
                              </div>
 
-                              <div class="form-group">
+                              <div class="form-group mt-3 mb-3">
                               <label for="subregion">Subregion (Optional)</label>
                               <input type="text" class="form-control" id="subregion" name="subregion" value="{{$formData['subregion']}}">
                              </div>
 
-                              <div class="form-group">
+                              <div class="form-group mt-3 mb-3">
                                <label for="location">Location  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="location" name="location" value="{{$formData['location'] }}" required>
                              </div>
 
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}" readonly  required>
+                               <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}"   required>
                              </div>
                           
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" value="{{$formData['lat'] }}" readonly  required>
+                               <input type="text" class="form-control" id="lat" name="lat" value="{{$formData['lat'] }}"   required>
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" value="{{$formData['lng'] }}" readonly  required>
+                               <input type="text" class="form-control" id="lng" name="lng" value="{{$formData['lng'] }}"   required>
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="fblink">Facebook Link (Optional)</label>
                                <input type="text" class="form-control" id="fblink" name="fblink"  value="{{$formData['fblink'] }}">
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                <label for="instalink">Instagram Link (Optional)</label>
                                <input type="text" class="form-control" id="instalink" name="instalink" value="{{$formData['instalink'] }}">
                              </div>
-                             <div class="form-group">
+                             <div class="form-group mt-3 mb-3">
                                 <label for="barcode">Barcode (Optional)</label>
                                 <input type="text" class="form-control" id="barcode" name="barcode" value="{{$formData['barcode'] }}">
                             </div>
-                            <div class="form-group">
-                              <p class=""   id='validationSlug'></p>
-                              <label for="slug">Slug <span class="required-indicator">*</span></label>
+                            <div class="form-group mt-3 mb-3">
+                              
+                            <label for="slug">Slug <span class="required-indicator">*</span></label>
                               <input type="text" class="form-control" id="slug" name="slug"  value="{{$formData['slug'] }}">
+                              <p class=""   id='validationSlug'></p>
                             </div>
 
-                         <div class="form-group">
+                         <div class="form-group mt-3 mb-3">
                            <label for="is_exclusive">Is Exclusive <span class="required-indicator">*</span></label>
                            <select id="is_exclusive" class="is_exclusive form-control" name="isexclusive" required>
                                <option value="1" {{ $formData['isexclusive'] == 1 ? 'selected' : '' }}>Yes</option>
@@ -162,7 +164,7 @@
                         </div>
 
 
-                            <div class="form-group mb-2">
+                            <div class="form-group mt-3 mb-3 ">
                                <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
                                  <select  id="is_active" class="is_active" name="isactive" required>
                                   <option value="1" {{ $formData['isactive'] == 1 ? 'selected' : '' }}>Yes</option>
@@ -170,7 +172,7 @@
                                </select>
                              </div>
 
-                              <div class="form-group col mb-3">
+                              <div class="form-group mt-3 mb-3 col">
                               <!-- Current Image -->
 
                               <div class="col-md-6 restaurant_image-container p-2" >                                  
@@ -196,7 +198,7 @@
                                  <input type="file" class="form-control" id="imagefile"   name="imagefile[]" multiple>
                             </div>
 
-                            <div class="form-group mt-4 mb-2">
+                            <div class="form-group mt-3 mb-3 ">
                                     <div class="form-check form-switch">
                                          <input class="form-check-input" type="checkbox" name="use_third_party_check" id="useThirdPartyCheck" style="cursor:pointer;"  
                                          <?php if($formData['use_third_party_check'] == 1 || $formData['use_third_party_book_url']  != null) echo 'checked'; ?> >
@@ -204,7 +206,7 @@
                                      </div>
                             </div>
 
-                            <div class="form-group" id="userThirdPartyBookingContainer" style="{{ isset($formData['use_third_party_book_url']) &&  $formData['use_third_party_book_url'] !== null ? '' : 'display:none;' }}">
+                            <div class="form-group mt-3 mb-3" id="userThirdPartyBookingContainer" style="{{ isset($formData['use_third_party_book_url']) &&  $formData['use_third_party_book_url'] !== null ? '' : 'display:none;' }}">
                                       <label class="form-check-label" for="use_third_party_booking">Enter Third Party Booking Url </label>
                                         <input type="text" class="form-control" name="use_third_party_booking" id="use_third_party_booking"
                                       value="{{isset($formData['use_third_party_book_url']) ? $formData['use_third_party_book_url'] : "" }}" >
@@ -334,50 +336,65 @@
 
 
       
+    //! on blur insert the slug 
+     $('#name').blur(function() {
+            var nameValue = $(this).val().trim();
+            if (nameValue !== '') {
+
+                //let key=$("#sentence").val();
+                let modifiedVal  = nameValue.replace(/ /g,"_");
+
+                $('#slug').val(modifiedVal);
+                 enterTheSlugHere(modifiedVal) ;
+
+            }
+        });
+
         //! add the slug and check if the types  existed or not 
     $('#slug').on('keyup', (e) =>{
-      let validationSlug = $('#validationSlug') ;
-      validationSlug.hide();
+
 
       let getVal = $(e.target).val() ;
-      if(getVal.length > 3){
-
-        validationSlug.show();
-        // validationSlug.text('Valid').css("color", "green");
-        
-        const params = {
-              slugVal: getVal ,
-            };
-
-            axios.get("{{route('rest.check_slug_existed')}}", { params })
-              .then(response => {
-
-                 let getCurrentlyAddedSlug = @json($formData) ;
-                 console.log(response.data.is_existed ,"--"  , getCurrentlyAddedSlug.slug)
-                // console.log('Response:', response.data.is_existed);
-                if(response.data.is_existed == true && getCurrentlyAddedSlug.slug.toLowerCase()   != getVal.toLowerCase()){
-                          validationSlug.show();
-                          validationSlug.text('') ;
-                          validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
-                          $('#saveRestaurantBtn').prop('disabled',true) ;
-                          return ;
-                }else{
-                  validationSlug.text("Slug  Verified...").css("color", "green");
-                  $('#saveRestaurantBtn').prop('disabled',false) ;
-                }
-              })
-              .catch(error => {
-                console.error('Error:', error);
-              });
-
-      }else{ 
-        validationSlug.show();
-        validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
-        return  ;
-
-      }
+       enterTheSlugHere(getVal) ;
     })
 
+       function enterTheSlugHere (getVal){
+            let validationSlug = $('#validationSlug') ;
+            validationSlug.hide();
+              if(getVal.length > 3){
+
+                    validationSlug.show();
+                    
+                    const params = {
+                          slugVal: getVal ,
+                        };
+
+                        axios.get("{{route('rest.check_slug_existed')}}", { params })
+                          .then(response => {
+
+                            // console.log('Response:', response.data.is_existed);
+                            if(response.data.is_existed == true){
+                                      validationSlug.show();
+                                      validationSlug.text('') ;
+                                      validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
+                                      $('#saveRestaurantBtn').prop('disabled',true) ;
+                                      return ;
+                            }else{
+                              validationSlug.text("Slug  Verified...").css("color", "green");
+                              $('#saveRestaurantBtn').prop('disabled',false) ;
+                            }
+                          })
+                          .catch(error => {
+                            console.error('Error:', error);
+                          });
+
+            }else{ 
+              validationSlug.show();
+              validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
+              return  ;
+
+            }
+    }
 
 
     //! call the notification method

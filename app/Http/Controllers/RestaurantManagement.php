@@ -80,7 +80,7 @@ class RestaurantManagement extends Controller
         if ($req->file('mainimg')) {
             $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
             
-            $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+            $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
            
             
             if($sUploaded){
@@ -97,7 +97,7 @@ class RestaurantManagement extends Controller
             if ($req->hasFile('imagefile')) {
                 foreach ($req->file('imagefile') as $image) {
                     $imagefileName =  time()."_".$image->getClientOriginalName() ;
-                    $sUploaded  = $image->move(public_path('restaurantImages'), $imagefileName);
+                    $sUploaded  = $image->move(base_path('restaurantImages'), $imagefileName);
                     
                     if($sUploaded){
                        $sImageTable =  DB::table("{$this->RestImage}")
@@ -282,7 +282,7 @@ class RestaurantManagement extends Controller
             if ($req->file('mainimg')) {
                 $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
                 
-                $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+                $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
                 
                 if( $sUploaded){
                     $sRest->mainimg = $imageName;
@@ -305,7 +305,7 @@ class RestaurantManagement extends Controller
                     
                         foreach ($req->file('imagefile') as $image) {
                             $imagefileName = time() . "_" . $image->getClientOriginalName();
-                            $sUploaded = $image->move(public_path('restaurantImages'), $imagefileName);
+                            $sUploaded = $image->move(base_path('restaurantImages'), $imagefileName);
             
                             if ($sUploaded) {
                                 DB::table($this->RestImage)->insert([
