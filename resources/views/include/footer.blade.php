@@ -48,7 +48,6 @@
 <!-- Plugins JS Ends-->
 <!-- Theme js-->
 <script src="{{ asset('assets/js/script.js') }}"></script>
-<script src="{{ asset('assets/js/theme-customizer/customizer.js') }}"></script>
 
 {{--custom scripts here  --}}
 
@@ -110,7 +109,7 @@
             
             var cleanedNumber = phoneNumber.replace(/\D/g, '');
             
-            if (cleanedNumber.length === 10) {
+            if (cleanedNumber.length <= 10) {
                 return true;
             } else {
                 return false;

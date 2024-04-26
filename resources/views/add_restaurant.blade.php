@@ -51,47 +51,48 @@
                                    </div>
                                 @endif
 
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="name">Name <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="name" name="name" placeholder='Enter Name' required>
                              </div>
 
-                              <div class="form-group">
-                              <p class="alert" id='validationMessage'></p>
+                              <div class="mb-3">
+                              
                                <label for="phone">Phone  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="phone" name="phone" placeholder='Enter Phone' required>
+                               <p  id='validationMessage'></p>
                              </div>
 
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
                                  <select  id="category_name" class="category_name" name="categoryname[]" required  multiple>
                                    <option  value >Choose Any</option>
                                </select>
                              </div>
 
-                             <div class="form-group">
+                             <div class="mb-3">
                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="multi-select-input" placeholder='Enter Tags'  name="tags">
                                
                              </div>
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="shortdescription" name="shortdescription" placeholder='Enter Short Desc...' required>
                              </div>
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="description">Description  <span class="required-indicator">*</span></label>
                                <textarea class="form-control" id="description" name="description" rows="4" placeholder='Enter Description' required></textarea>
                              </div>
 
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="docuntry">Country  <span class="required-indicator">*</span></label>
                                <select id='docuntry'  name='docuntry' required>
                                   <option value='0'>Choose Country</option>
                                </select>
                              </div>
 
-                              <div class="form-group">
+                              <div class="mb-3">
                                <label for="state">State  <span class="required-indicator">*</span></label>
                                    <select id='state'  name='state' required>
                                 <option value='0'>Choose State</option>
@@ -99,53 +100,58 @@
                              </div>
 
                             
-                             <div class="form-group">
+                             <div class="mb-3">
                                <label for="city">City  <span class="required-indicator">*</span></label>
                                  <select id='city'  name='city' required>
                                 <option value='0'>Choose City</option>
                                </select>
                              </div>
 
-                              <div class="form-group mt-2">
+                              <div class="mb-3">
+                              <label for="subregion">Subregion (Optional)</label>
+                              <input type="text" class="form-control" id="subregion" placeholder='Enter SubRegion'  name="subregion">
+                             </div>
+
+                              <div class="mb-3">
                                <label for="location">Location  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="location" name="location" required>
                               </div>
 
-                              <div class="form-group mt-2">
+                              <div class="mb-3">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="pincode" name="pincode" placeholder='Autofill from location' required readonly>
                              </div>
 
-                             <div class="form-group mt-2">
+                             <div class="mb-3">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="lat" name="lat" placeholder='Autofill from location' required readonly>
                              </div>
-                             <div class="form-group mt-2">
+                             <div class="mb-3">
                                <label for="lng">Longitude  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="lng" name="lng" placeholder='Autofill from location' required  readonly>
                              </div>
 
-                            <div class="form-group mb-2 mt-2">
-                              <p class=""   id='validationSlug'></p>
+                            <div class="mb-3">
+                              <p class="m-0"   id='validationSlug'></p>
                               <label for="slug">Slug <span class="required-indicator">*</span></label>
                               <input type="text" class="form-control" id="slug" name="slug" placeholder='Enter Slug' required>
                               
                             </div>
 
-                             <div class="form-group mt-2">
+                             <div class="mb-3">
                                <label for="fblink">Facebook Link (Optional)</label>
                                <input type="text" class="form-control" id="fblink" placeholder='Enter Facebook link'  name="fblink">
                              </div>
-                             <div class="form-group mt-2">
+                             <div class="mb-3">
                                <label for="instalink">Instagram Link (Optional)</label>
                                <input type="text" class="form-control" id="instalink" placeholder='Enter Instagram link'  name="instalink">
                              </div>
-                             <div class="form-group">
+                             <div class="mb-3">
                                 <label for="barcode">Barcode (Optional)</label>
                                 <input type="text" class="form-control" id="barcode" placeholder='Enter Barcode'  name="barcode">
                             </div>
 
-                            <div class="form-group">
+                            <div class="mb-3">
                                <label for="is_exclusive">Is Exclusive  <span class="required-indicator">*</span></label>
                                  <select  id="is_exclusive" class="is_exclusive" name="isexclusive" required>
                                    <option  value='1' >Yes</option>
@@ -153,7 +159,7 @@
                                </select>
                              </div>
 
-                            <div class="form-group">
+                            <div class="mb-3">
                                <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
                                  <select  id="is_active" class="is_active" name="isactive" required>
                                    <option  value='1' >Yes</option>
@@ -162,15 +168,32 @@
                              </div>
 
 
-                            <div class="form-group">
-                              <label for="mainimg">Upload Restaurant Image  <span class="required-indicator">*</span></label>
-                             <input type="file" class="form-control" id="mainimg"   name="mainimg">
+                            <div class="mb-3">
+                              <label for="mainimg">Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
+                             <input type="file" class="form-control" id="mainimg"   name="mainimg"  required >
                             </div>
 
-                            <div class="form-group">
-                              <label for="subregion">Subregion(optional)</label>
-                              <input type="text" class="form-control" id="subregion" placeholder='Enter SubRegion'  name="subregion">
-                             </div>
+                            
+                            <div class="mb-3">
+                              <label for="mainimg"> Restaurant Other Images (Optional)</label>
+                              <input type="file" class="form-control" id="imagefile"   name="imagefile[]" multiple>
+                            </div>
+
+
+                            <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                         <input class="form-check-input" type="checkbox" id="useThirdPartyCheck" name="use_third_party_check" style="cursor:pointer;"  >
+                                         <label class="form-check-label" for="use_third_party">Use Third Party Booking</label>
+                                     </div>
+                            </div>
+                                
+
+                            <div class="mb-3" id="userThirdPartyBookingContainer" style="display:none;">
+                                         <label class="form-check-label" for="use_third_party_booking">Enter Third Party Booking Url </label>
+                                        <input type="text" class="form-control" name="use_third_party_booking" id="use_third_party_booking" >
+                            </div>
+                                
+
                              
                               <div class="row mt-2">
                                 <div class="col">
@@ -206,6 +229,7 @@
 
   $(document).ready(()=>{
 
+    //! on blur insert the slug 
      $('#name').blur(function() {
             var nameValue = $(this).val().trim();
             if (nameValue !== '') {
@@ -226,41 +250,57 @@
 
     function enterTheSlugHere (getVal){
             let validationSlug = $('#validationSlug') ;
-      validationSlug.hide();
-        if(getVal.length > 3){
+            validationSlug.hide();
+              if(getVal.length > 3){
 
+                    validationSlug.show();
+                    
+                    const params = {
+                          slugVal: getVal ,
+                        };
+
+                        axios.get("{{route('rest.check_slug_existed')}}", { params })
+                          .then(response => {
+
+                            // console.log('Response:', response.data.is_existed);
+                            if(response.data.is_existed == true){
+                                      validationSlug.show();
+                                      validationSlug.text('') ;
+                                      validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
+                                      $('#saveRestaurantBtn').prop('disabled',true) ;
+                                      return ;
+                            }else{
+                              validationSlug.text("Slug  Verified...").css("color", "green");
+                              $('#saveRestaurantBtn').prop('disabled',false) ;
+                            }
+                          })
+                          .catch(error => {
+                            console.error('Error:', error);
+                          });
+
+            }else{ 
               validationSlug.show();
-              
-              const params = {
-                    slugVal: getVal ,
-                  };
+              validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
+              return  ;
 
-                  axios.get("{{route('rest.check_slug_existed')}}", { params })
-                    .then(response => {
-
-                      // console.log('Response:', response.data.is_existed);
-                      if(response.data.is_existed == true){
-                                validationSlug.show();
-                                validationSlug.text('') ;
-                                validationSlug.text("Entered Slug Existed for Other Restaurant . Please add Unique").css("color", "red");
-                                $('#saveRestaurantBtn').prop('disabled',true) ;
-                                return ;
-                      }else{
-                        validationSlug.text("Slug  Verified...").css("color", "green");
-                        $('#saveRestaurantBtn').prop('disabled',false) ;
-                      }
-                    })
-                    .catch(error => {
-                      console.error('Error:', error);
-                    });
-
-      }else{ 
-        validationSlug.show();
-        validationSlug.text("Slug Should be greater than 5 characters").css("color", "red");
-        return  ;
-
-      }
+            }
     }
+
+    //! use the third party url check 
+      $('#useThirdPartyCheck').on('click',(e)=>{
+          let userthirdparty =  e.target.checked ;
+          let userThirdPartyContainer = $('#userThirdPartyBookingContainer') ; 
+          let userThirdPartyinput = $('#use_third_party_booking') ; 
+          if(userthirdparty){
+        
+            userThirdPartyContainer.show() ;
+            userThirdPartyinput.prop("required", true);
+
+          }else{
+              userThirdPartyinput.removeAttr("required");
+              userThirdPartyContainer.hide() ;
+          }
+      })
 
     //! add the select functionality
       $('#is_active').select2();

@@ -185,22 +185,37 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
+
+
+                    
+
             
          
 
              <div class="col-xxl-auto col-xl-12 col-sm-6 box-col-6">
                 <div class="row">
-                    <div class="col-xxl-12 col-xl-6 box-col-12">
-                        <div class="card widget-1 widget-with-chart">
+                    <div class="col-xl-12">
+                        <div class="card widget-1">
                             <div class="card-body">
-                                <div>
-                                     {{-- <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span> --}}
-                                       <h4>{{$overallBooking}}</h4><span class="f-light">Overall Bookings</span>
+                                <div class="widget-content">
+                                    <div class="widget-round success">
+                                        <div class="bg-round">
+                                            <svg class="svg-fill">
+                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#bookings') }}"></use>
+                                            </svg>
+                                            <svg class="half-circle svg-fill">
+                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#halfcircle') }}"></use>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4>{{$overallBooking}}</h4><span class="f-light">Overall Bookings</span>
+                                    </div>
                                 </div>
-                                <div class="order-chart">
-                                    <div id="orderchart"></div>
+                                <div class="font-success f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
                                 </div>
                             </div>
                         </div>
@@ -224,7 +239,7 @@
         {{--!==========Boxes ends here ========================== --}}
 
             {{--!================GRAPH STARTS HERE===================  --}}
-            <div class="col-xxl-8 col-lg-12 box-col-12">
+            <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
                         <h5>Overall Visits</h5>
@@ -393,7 +408,7 @@
 
 
             {{--!================GRAPH STARTS HERE===================  --}}
-            <div class="col-xxl-8 col-lg-12 box-col-12">
+            <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
                         <h5>Monthly Visit</h5>

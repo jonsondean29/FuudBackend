@@ -1,0 +1,17 @@
+Requirments
+composer require laravel/ui
+php artisan ui bootstrap
+npm install
+npm run build
+
+
+
+-----
+Run npm install -g npm@10.5.0 to update!
+
+php artisan make:mail customerOtpRegisterMail
+composer dump-autoload
+php artisan make:middleware SanitizeInput
+npx vite build
+
+

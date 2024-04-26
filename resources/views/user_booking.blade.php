@@ -29,7 +29,7 @@
                                        <div class="col-sm-6 mx-auto">
 
                                     {{--* Timer added and applied here  --}}
-                                        <div id="timer" class="text-center mb-3" style="display:none;"></div>
+                                        <div id="timer" class="bg-success text-center mb-3" style="display:none;"></div>
 
 
                                            <div class="card">
@@ -64,12 +64,15 @@
                                         <input type="tel" class="form-control" id="guestPhone" name="guest_phone" placeholder="Enter phone number" required>
                                     </div>
 
+                                    
                                     <div class="form-group">
-                                        <label for="guests" class="col-12 col-form-label">No Of Guests</label>
-                                    </div>
-                                    <div class="form-group card  mt-4">
-                                    <div class="card-body">
-                                    <div class="row">
+                                    <label for="guests" class="col-form-label">No Of Guests</label>
+									<div class="touchspin-wrapper">
+                        <button class="decrement-touchspin btn-touchspin touchspin-secondary" id="counter_minus_guests"><i class="fa fa-minus"> </i></button>
+                        <input class="input-touchspin spin-outline-secondary" type="number" value="1" name="no_of_guests" id="no_of_guests" readonly>
+                        <button class="increment-touchspin btn-touchspin touchspin-secondary" id="counter_plus_guests"><i class="fa fa-plus"> </i></button>
+                      </div>
+                                   <!-- <div class="row">
                                         <div class="col-lg">
                                         <div class="d-flex w-25 justify-content-between">
                                             <span class="counter-minus-guests btn btn-outline-secondary" id="counter_minus_guests">-</span>
@@ -77,8 +80,8 @@
                                                 <span class="counter-plus-guests btn btn-outline-secondary" id="counter_plus_guests">+</span>
                                         </div>
                                         </div>
-                                    </div>
-                                    </div>
+                                    </div>-->
+                                    
                                     </div>
 
 
@@ -391,7 +394,7 @@
                 let timer = setInterval(()=>{
                     let minutes = Math.floor(timeleft / 60);
                     let seconds = timeleft % 60;
-                    $("#timer").html(`<p class="text">Time Left For Booking:  ${minutes} minutes   ${seconds} seconds   </p>`);
+                    $("#timer").html(`<p class="text mb-0">Time Left For Booking:  ${minutes} minutes   ${seconds} seconds   </p>`);
                     if(timeleft <= 0)
                         clearInterval(timer);
                     timeleft--;

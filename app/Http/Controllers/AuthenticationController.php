@@ -50,7 +50,7 @@ class AuthenticationController extends Controller
               if ($req->file('cust_profile_pic')) {
                 $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
                 
-                $sUploaded = $req->cust_profile_pic->move(public_path('profileImages'), $imageName);
+                $sUploaded = $req->cust_profile_pic->move(base_path('profileImages'), $imageName);
                 
                 if( $sUploaded){
                     $sCust->cust_profile_pic = $imageName;
@@ -247,7 +247,7 @@ class AuthenticationController extends Controller
                         if ($req->file('profileImage')) {
                             $imageName = time()."_". $req->file('profileImage')->getClientOriginalName() ;
                             
-                            $sUploaded = $req->profileImage->move(public_path('profileImages'), $imageName);
+                            $sUploaded = $req->profileImage->move(base_path('profileImages'), $imageName);
                             
                             if( $sUploaded){
                                 $sCust->cust_profile_pic = $imageName;
@@ -285,7 +285,7 @@ class AuthenticationController extends Controller
                 return response()->json(['status' => false , 'code' => 'Email Already Existed!!' ]) ;
             }else{
 
-                $sResult =  DB::table('customer_email_change_OTP')->insert([
+                $sResult =  DB::table('customer_email_change_otp')->insert([
                     'cust_id' => session('customer_id') ,
                     'cust_change_email_id' => $sEmail ,
                     'otp_temp' => $sOtp ,

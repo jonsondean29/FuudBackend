@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 class RestaurantManagement extends Controller
 {
+
+    protected $RestImage =  'restaurantimages' ;
+    protected $sRestTab =  'restaurants' ;
+    
     public function addCustomerRestaurant(){
         return view('add_restaurant') ;
     }
@@ -22,7 +26,7 @@ class RestaurantManagement extends Controller
 
     //! register the restaurant data
     public function registerRestaurantData(Request $req){
-     
+
 
     try{
         //! get category name by id  
@@ -66,10 +70,17 @@ class RestaurantManagement extends Controller
         $sRest->createdon = date('Y-m-d H:i:s');
         $sRest->updatedon = date('Y-m-d H:i:s');
 
+        //! addd the third party if present
+        if(isset($req->use_third_party_check) &&  isset($req->use_third_party_booking) && $req->use_third_party_booking !== "" ){
+             $sRest->use_third_party_check = 1 ;
+             $sRest->use_third_party_book_url = isset($req->use_third_party_booking) ? $req->use_third_party_booking : NULL ;
+        }
+
+
         if ($req->file('mainimg')) {
             $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
             
-            $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+            $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
            
             
             if($sUploaded){
@@ -79,6 +90,28 @@ class RestaurantManagement extends Controller
         
         //! save the form data
         $sResult = $sRest->save() ;
+
+    
+        //! add the multiple images here
+        if($sRest->id){
+            if ($req->hasFile('imagefile')) {
+                foreach ($req->file('imagefile') as $image) {
+                    $imagefileName =  time()."_".$image->getClientOriginalName() ;
+                    $sUploaded  = $image->move(base_path('restaurantImages'), $imagefileName);
+                    
+                    if($sUploaded){
+                       $sImageTable =  DB::table("{$this->RestImage}")
+                                        ->insert([
+                                            'restroid' => $sRest->id ,
+                                            'imgfile' => $imagefileName ,
+                                            'createdon' => now() ,
+                                ]) ;
+                    }
+                    
+                }
+            }
+        }
+
 
         if($sResult){
             session(['msg' => config('workflow.S1')]);
@@ -105,7 +138,7 @@ class RestaurantManagement extends Controller
 
         try{
             $sRest = RestaurantManagementModel::where('added_by', session('customer_id'))
-            ->where('deleted', '1')->get();
+            ->where('deleted', '1')->get();                
 
         return  $sRest ;
         }catch(Exception $e){
@@ -150,12 +183,44 @@ class RestaurantManagement extends Controller
       
         $sRest =  RestaurantManagementModel::where('id', $sRestId)->get();
 
-        return view('update_restaurant',['formData' => $sRest  ,'rest_id' => $sRestId ]) ;
+
+        return view('update_restaurant',['formData' => $sRest   ,'rest_id' => $sRestId ]) ;
+
     }
+
+      //! fetch the images for the restaurant
+      public function fetchRestaurantOtherImages(Request $req){
+
+        try{
+        
+        $sRest = DB::table("{$this->sRestTab} as rest")
+                ->leftJoin("{$this->RestImage} as img" , 'img.restroid' , '=' ,'rest.id')
+                ->where('rest.added_by', session('customer_id'))
+                ->where('rest.id', $req->restid)
+                ->select('rest.id' ,'rest.added_by'  , 'img.imgfile' , 'img.restroid')
+                // ->groupBy('img.restroid')
+                ->get();
+
+                if($sRest){
+                    return response()->json(['status' => true , 'imgfile' => $sRest]) ;
+                }else{
+                    return response()->json(['status' => false ,'error' => config('workflow.E1') ]) ;
+                }
+
+            }catch(Exception $e){
+                // session(['msg' => config('workflow.E2')]) ;
+                 ErrorLogger::logError($e->getMessage());
+                 return response()->json(['status' => false ,  'error' => config('workflow.E2') ]) ;
+                     
+         }
+                    
+        
+      }
 
     //! modify restaurant data 
     public function modifyRestaurantAllData(Request $req){
-      
+       
+
         
         try{
             //! get category name by id  
@@ -203,11 +268,21 @@ class RestaurantManagement extends Controller
     
             $sRest->createdon = date('Y-m-d H:i:s');
             $sRest->updatedon = date('Y-m-d H:i:s');
+
+                //! addd the third party if present
+                if(isset($req->use_third_party_check) && isset($req->use_third_party_booking) && $req->use_third_party_booking !== "" ){
+                    $sRest->use_third_party_check = 1 ;
+                    $sRest->use_third_party_book_url = isset($req->use_third_party_booking) ? $req->use_third_party_booking : NULL ;
+                }else{
+                    $sRest->use_third_party_check = 0 ;
+                    $sRest->use_third_party_book_url = NULL ;
+                }
+
             
             if ($req->file('mainimg')) {
                 $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
                 
-                $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+                $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
                 
                 if( $sUploaded){
                     $sRest->mainimg = $imageName;
@@ -218,19 +293,41 @@ class RestaurantManagement extends Controller
             // //! save the form data
             $sResult = $sRest->update() ;
             
-            if($sResult){
-                
-                session(['msg' => 'Updated Successfully.']);
-                return  redirect()->back();
-            }else{
-                session(['msg' => 'Some Error Occure!!']);
-           
+            if ($sResult) {
+                if ($sRest->id) {
+                    if ($req->hasFile('imagefile')) {
+                   
+                    DB::table($this->RestImage)
+                        ->where('restroid', $sRestId)
+                        ->delete();
+            
+                    // Insert new images
+                    
+                        foreach ($req->file('imagefile') as $image) {
+                            $imagefileName = time() . "_" . $image->getClientOriginalName();
+                            $sUploaded = $image->move(base_path('restaurantImages'), $imagefileName);
+            
+                            if ($sUploaded) {
+                                DB::table($this->RestImage)->insert([
+                                    'restroid' => $sRestId,
+                                    'imgfile' => $imagefileName,
+                                    'createdon' => now() 
+                                    
+                                ]);
+                            }
+                        }
+                    }
+                }
+                session(['msg' => config('workflow.S2')]);
+                return redirect()->back() ;
+            }
+            else{  
+                session(['msg' => config('workflow.E1')]);
                 return redirect()->back() ;
             }
          }
         }catch(Exception $e){
-                session(['msg' => 'Some Error Occured!!']);
-             
+                session(['msg' => config('workflow.E2')]);
                 ErrorLogger::logError($e->getMessage());
                 return  redirect()->back();
         
