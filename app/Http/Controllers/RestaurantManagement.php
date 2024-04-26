@@ -51,6 +51,10 @@ class RestaurantManagement extends Controller
         $sRest->pincode = $req->pincode ;
         $sRest->lat = $req->lat ;
         $sRest->lng = $req->lng ;
+
+        //! addresses
+        $sRest->address_1 = $req->address_1 ;
+        $sRest->address_2 = isset($req->address_2) ? $req->address_2   :"N/A" ;
         
         $sRest->categoryname = implode(',', $sCategoryName) ;
 
@@ -64,7 +68,7 @@ class RestaurantManagement extends Controller
 
         $sRest->slug = $req->slug ? $req->slug : "N/A" ;
         $sRest->isactive =  $req->isactive   ? $req->isactive  :  1;
-        $sRest->isexclusive = $req->isexclusive ? $req->isexclusive : 1;
+        $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 1;
         $sRest->isperks = 1 ;
 
         $sRest->createdon = date('Y-m-d H:i:s');
@@ -252,6 +256,10 @@ class RestaurantManagement extends Controller
             $sRest->pincode = $req->pincode ;
             $sRest->lat = $req->lat ;
             $sRest->lng = $req->lng ;
+
+            //! addresses
+            $sRest->address_1 = $req->address_1 ;
+            $sRest->address_2 = isset($req->address_2) ? $req->address_2   :"N/A" ;
     
             //! check empty 
             $sRest->fblink = $req->fblink  ? $req->fblink : "N/A" ;
@@ -263,7 +271,7 @@ class RestaurantManagement extends Controller
     
             $sRest->slug = $req->slug ? $req->slug : "N/A" ;
             $sRest->isactive =  $req->isactive   ? $req->isactive  :  1;
-            $sRest->isexclusive = $req->isexclusive ? $req->isexclusive : 1;
+            $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 1;
             $sRest->isperks = 1 ;
     
             $sRest->createdon = date('Y-m-d H:i:s');

@@ -117,18 +117,29 @@
                                <input type="text" class="form-control" id="location" name="location" required>
                               </div>
 
+
+                              <div class="mb-3">
+                               <label for="address_1">Address-1 <span class="required-indicator">*</span></label>
+                               <input type="text" class="form-control" id="address_1"  placeholder='Enter Your Address' name="address_1" required>
+                              </div>
+
+                              <div class="mb-3">
+                               <label for="address_2">Address-2  (Optional)</label>
+                               <input type="text" class="form-control" id="address_2"  placeholder='Enter Your Address ' name="address_2" >
+                              </div>
+
                               <div class="mb-3">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" placeholder='Autofill from location' required readonly>
+                               <input type="text" class="form-control" id="pincode" name="pincode" placeholder='Autofill from location' required >
                              </div>
 
                              <div class="mb-3">
                                <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" placeholder='Autofill from location' required readonly>
+                               <input type="text" class="form-control" id="lat" name="lat" placeholder='Autofill from location' required >
                              </div>
                              <div class="mb-3">
                                <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" placeholder='Autofill from location' required  readonly>
+                               <input type="text" class="form-control" id="lng" name="lng" placeholder='Autofill from location' required  >
                              </div>
 
                             <div class="mb-3">
@@ -151,13 +162,13 @@
                                 <input type="text" class="form-control" id="barcode" placeholder='Enter Barcode'  name="barcode">
                             </div>
 
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                <label for="is_exclusive">Is Exclusive  <span class="required-indicator">*</span></label>
                                  <select  id="is_exclusive" class="is_exclusive" name="isexclusive" required>
                                    <option  value='1' >Yes</option>
                                    <option  value='0' >No</option>
                                </select>
-                             </div>
+                             </div> --}}
 
                             <div class="mb-3">
                                <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
@@ -233,9 +244,9 @@
      $('#name').blur(function() {
             var nameValue = $(this).val().trim();
             if (nameValue !== '') {
-              
-                $('#slug').val(nameValue);
-                 enterTheSlugHere(nameValue) ;
+                let modifiedSlug = nameValue.replace(/ /g, "_");
+                $('#slug').val(modifiedSlug);
+                 enterTheSlugHere(modifiedSlug) ;
             }
         });
 
@@ -304,7 +315,7 @@
 
     //! add the select functionality
       $('#is_active').select2();
-      $('#is_exclusive').select2();
+      //$('#is_exclusive').select2();
 
    const functionToAppendCategory = ()=>{
         $('#category_name').select2();

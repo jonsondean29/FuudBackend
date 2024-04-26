@@ -123,6 +123,19 @@
                                <input type="text" class="form-control" id="location" name="location" value="{{$formData['location'] }}" required>
                              </div>
 
+
+                             
+                              <div class="mb-3">
+                               <label for="address_1">Address1 <span class="required-indicator">*</span></label>
+                               <input type="text" class="form-control" id="address_1" name="address_1" value="{{$formData['address_1'] }}" required>
+                              </div>
+
+                              <div class="mb-3">
+                               <label for="address_2">Address2  (Optional)</label>
+                               <input type="text" class="form-control" id="address_2" name="address_2" value="{{$formData['address_2'] }}" >
+                              </div>
+
+
                              <div class="form-group mt-3 mb-3">
                                <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}"   required>
@@ -155,13 +168,13 @@
                               <p class=""   id='validationSlug'></p>
                             </div>
 
-                         <div class="form-group mt-3 mb-3">
+                         {{-- <div class="form-group mt-3 mb-3">
                            <label for="is_exclusive">Is Exclusive <span class="required-indicator">*</span></label>
                            <select id="is_exclusive" class="is_exclusive form-control" name="isexclusive" required>
                                <option value="1" {{ $formData['isexclusive'] == 1 ? 'selected' : '' }}>Yes</option>
                                <option value="0" {{ $formData['isexclusive'] == 0 ? 'selected' : '' }}>No</option>
                             </select>
-                        </div>
+                        </div> --}}
 
 
                             <div class="form-group mt-3 mb-3 ">
@@ -403,7 +416,7 @@
 
    //! add the select functionality
       $('#is_active').select2();
-      $('#is_exclusive').select2();
+      //$('#is_exclusive').select2();
     
 
  
