@@ -37,10 +37,12 @@
 							<th>Tags</th>
 							<th>Short Description</th>
 							<th>Description</th>
-                            <th>Location</th>
-							<th>City</th>
-							<th>State</th>
+              <th>Location</th>
+              <th>Address-1</th>
+              <th>Address-1</th>
 							<th>Country</th>
+              <th>State</th>
+  						<th>City</th>
 							<th>Pincode</th>
 							<th>Latitude</th>
 							<th>Longitide</th>
@@ -52,7 +54,7 @@
 							<th>Barcode</th>
 							<th>Slug</th>
 							<th>Is Active</th>
-							<th>Is Exclusive</th>
+			
 							<th>Image</th>
 							<th>Actions</th>
 							
@@ -129,10 +131,14 @@
                               row.append($('<td>').text(item.tags));
                               row.append($('<td>').text(item.shortdescription));
                               row.append($('<td>').text(item.description))
-                              row.append($('<td>').text(item.city));;
+                              
                               row.append($('<td>').text(item.location));
-                              row.append($('<td>').text(item.state));
+                              row.append($('<td>').text(item.address_1  ? item.address_1 : "N/A"));
+                              row.append($('<td>').text(item.address_2));
+                              
                               row.append($('<td>').text(item.docuntry));
+			                        row.append($('<td>').text(item.state));
+			                        row.append($('<td>').text(item.city));
                               row.append($('<td>').text(item.pincode));
                               row.append($('<td>').text(item.lat));
                               row.append($('<td>').text(item.lng));
@@ -143,7 +149,7 @@
                               row.append($('<td>').text(item.barcode));
                               row.append($('<td>').text(item.slug));
                               row.append($('<td>').text(item.isactive == 1 ? "Yes" : "No"));
-                              row.append($('<td>').text(item.isexclusive == 1 ? "Yes" : "No"));
+
 
                                //! append the image here
 

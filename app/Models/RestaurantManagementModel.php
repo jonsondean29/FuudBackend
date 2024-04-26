@@ -11,7 +11,7 @@ class RestaurantManagementModel extends Model
     protected $primaryKey = "id" ;
     protected $fillable = ['name','added_by','categoryid','categoryname ', 'tags' ,' shortdescription' ,'description' ,'location' ,'city'
     ,'state','docuntry','totfav' ,'totbeen' ,'tottry' ,'pincode' ,'phone' ,'lat' ,'lng' ,'fblink' ,'instalink' ,'rating' ,'totreviews' ,
-    'barcode'  ,'slug' ,'isactive' ,'isexclusive' ,'isperks' ,'mainimg','createdon' ,'deleted' ,'use_third_party_check' ,'use_third_party_book_url'
+    'barcode'  ,'slug' ,'isactive' ,'isexclusive' ,'isperks' ,'mainimg','createdon' ,'deleted' ,'use_third_party_check' ,'use_third_party_book_url','address_1' ,'address_2'
     ] ;
 
     
