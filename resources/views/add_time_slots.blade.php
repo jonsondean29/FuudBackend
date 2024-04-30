@@ -35,7 +35,7 @@
                                         ======================================================================= --}}
 
                                          <div class="form-group">
-                                                <label for="startTime">Restaurant </label>
+                                                <label for="rest_id">Restaurant </label>
                                                 <select id="rest_id" class="rest_id">
                                                 </select>
                                           </div>
@@ -43,11 +43,11 @@
                                             <p id="restauranTimeAdded" style="display:none ;" class=" mt-2 mb-2 alert alert-warning"></p>
                                             </p>
 
-                                                                         
+                                          
                                           <div class="form-group">
                                               <div class="mb-3">
                                                   <label class="form-label">Shift Name</label>
-                                                  <input class="form-control" type="text" placeholder="Enter shift name" name="shift_name"  id='shift_name'
+                                                  <input class="form-control" type="text" placeholder="Enter shift name" name="shift_name"  id='shift_name' 
                                                    >
                                               </div>
                                           </div>
@@ -70,20 +70,40 @@
                                               <div id="openingClosingHours" style="display:none ;" class="openingClosingHours mt-2 mb-2 alert alert-warning"></div>
 
                                               <!-- Start Time Input -->
-                                              <div class="form-group mt-2">
-                                                <label for="startTime">Start Time </label>
-                                                <input type="text" id="startTime" class="form-control">
-                                              </div>
+                                              <div class="form-group mt-3">
+                                                <label for="start_time">Start Time </label>
+                                                {{-- <input type="text" id="startTime" class="form-control" multiple> --}}
 
+                                                  <div class="main_time_container">
+                                                      <div class="d-flex w-100 align-items-center justify-content-between">
+                                                        <div class="time-picker mt-3 w-75">
+                                                          <div class="row align-items-center apped-remove-btn">
+                                                              <div class="col-md-10">
+                                                                  <input type="text" class="form-control timepicker start_time" name="start_time[]" placeholder="Select time">
+                                                              </div>
+                                                            
+                                                              </div>
+                                                          </div>
+
+                                                          <div>
+                                                              <button class="btn btn-outline-dark btn-xs" id="add-another-time"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                          </div>
+                                                        </div>
+
+                                                        <div id='time-container'></div>
+
+                                                    </div>
+                                                </div>
+                                                
                                                     <div class="row mt-3">
                                                       <div class="col">
                                                           <div class="text-end">
                                                                  <!-- Add Time Slot Button -->
-                                                                <button id="addSlot" class="btn btn-primary">Add Time Slot</button>
+                                                                <button id="addSlot" class="btn btn-primary btn-sm ">Save Time Slot</button>
                                                                 <!-- Clear Button -->
-                                                                <button id="clearInput" class="btn btn-secondary">Clear</button>
+                                                                <button id="clearInput" class="btn btn-secondary btn-sm">Clear</button>
                                                                   <a
-                                                                  class="btn btn-danger"g
+                                                                  class="btn btn-danger btn-sm"
                                                                   href="{{route('customer.admin_panel')}}">Discard</a></div>
                                                       </div>
                                                   </div>
@@ -109,6 +129,7 @@
         $(document).ready(function() {
 
           $('#rest_id').select2() ;
+          $('#day').select2() ;
 
           const fetchRestaurant = () =>{
                     $.ajax({
@@ -145,8 +166,11 @@
                                             $('#openingClosingHours').html("Not Hours Found !!") ;
                                             $('#timeSlots').html('');
                                             $('#timeSlots').hide() ;
+                                            $('#addSlot').prop("disabled",true) ;
                                     
                                           }else{
+
+                                            $('#addSlot').prop("disabled",false) ;
 
                                             $('#restauranTimeAdded').hide() ;
                                             $('#restauranTimeAdded').text('') ;
@@ -217,20 +241,67 @@
             fetchRestaurant() ;
 
 
+          //! Initialize time picker
+            $('.timepicker').timepicker({
+                        timeFormat: 'HH:mm',
+                        interval: 15,
+                        minuteStep: 1,
+                        minTime: '00:00',
+                        maxTime: '23:55',
+                        dynamic: true,
+                        dropdown: true,
+                        scrollbar: true,
+                        zindex: 9999,
+                        cursor: 'pointer',
+                        showMeridian: false,
+                    });
 
-            // Initialize Bootstrap Timepicker for Start Time
-            $('#startTime').timepicker({
-                timeFormat: 'HH:mm:ss',
-                interval: 15,
-                minuteStep: 1,
-                minTime: '00:00',
-                maxTime: '23:55',
-                dynamic: true,
-                dropdown: true,
-                scrollbar: true,
-                zindex: 9999,
-                cursor: 'pointer',
-                showMeridian: false,
+            //! add the dynamically and append the values
+            $('#add-another-time').click(function() {
+
+               let startTimesArray = $('.start_time').map(function() {
+                                      return $(this).val();
+                                  }).get();
+                          
+                           // Loop through each start time
+                            for (let i = 0; i < startTimesArray.length; i++) {
+                                let startTime = startTimesArray[i];
+                                  console.log("Start " , typeof startTime) ;
+                                if(startTime === ''){
+                                      NotifyMsg(`Previous Time Input Can't be empty` , 3000) ;
+                                      return;
+                                }
+                                
+                      }
+
+                var newTimePicker = $('.time-picker').first().clone();
+                newTimePicker.find('.apped-remove-btn').append(`<div class="col-md-1">
+                                                              <i class="icon-trash remove-time" style="color:red; cursor:pointer;"></i>
+                                                          </div>`);
+                newTimePicker.find('.timepicker').val('');
+
+              
+                $('#time-container').append(newTimePicker);
+
+                // Initialize time picker for the newly added input
+                newTimePicker.find('.timepicker').timepicker({
+                      timeFormat: 'HH:mm',
+                        interval: 15,
+                        minuteStep: 1,
+                        minTime: '00:00',
+                        maxTime: '23:55',
+                        dynamic: true,
+                        dropdown: true,
+                        scrollbar: true,
+                        zindex: 9999,
+                        cursor: 'pointer',
+                        showMeridian: false,
+                });
+            });
+
+            // Remove time picker
+            $(document).on('click', '.remove-time', function() {
+                $(this).closest('.time-picker').remove();
             });
 
             //!================================================================================
@@ -258,8 +329,10 @@
                         $('#timeSlots').html('');
                         $('#openingClosingHours').hide() ;
                         $('#openingClosingHours').html("Not Hours Found !!") ;
+                        $('#addSlot').prop("disabled",true) ;
                         
                       }else{
+                        $('#addSlot').prop("disabled",false) ;
 
                         $('#restauranTimeAdded').hide() ;
                         $('#restauranTimeAdded').text('') ;
@@ -278,34 +351,44 @@
 
 
                       if (openingHourObj) {
-                          var openHour = openingHourObj.start_time;
-                          var closingHour = openingHourObj.end_time;
-                          var startTime = $('#startTime').val();
+                          let openHour = openingHourObj.start_time;
+                          let closingHour = openingHourObj.end_time;
+                         
+                          let startTimes = $('.start_time').map(function() {
+                                      return $(this).val();
+                                  }).get();
+                          
 
-                            // Validate selected time within open hours
-                            if (compareTimes(startTime, openHour) < 0 || compareTimes(startTime, closingHour) >= 0) {
+                           // Loop through each start time
+                            for (let i = 0; i < startTimes.length; i++) {
+                                let startTime = startTimes[i];
 
-                                NotifyMsg(`  Slot be within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
-
-                                return;
-                            } else {
-                                var endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+                                // Validate selected time within open hours
+                                if (compareTimes(startTime, openHour) < 0 || compareTimes(startTime, closingHour) >= 0) {
+                                     NotifyMsg(`  Slot be within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
+                                    return;
+                                }
+                            }
+                            
+                              let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
                                let shift_name  = $('#shift_name') ;
 
                                 //! add the valid time into the slot
                                 $.ajax({
                                   type:"POST" ,
                                   url :"{{route('time.add_bussiness_hours_slot')}}" ,
-                                  data : {restId  : restid , day : day , slot : startTime ,shift_name:shift_name.val() , _token:"{{csrf_token()}}"} ,
+                                  data : {restId  : restid , day : day , slot : startTimes ,shift_name:shift_name.val() , _token:"{{csrf_token()}}"} ,
                                   success:(data) =>{
                                     if(data.status){
                                        $('#startTime').val('');
                                        NotifyMsg(`Bussiness Hours Added for${ day}`) ;
                                        shift_name.val('') ;
+                                        $('#time-container').empty() ;
+                                        $('.start_time').val('') ;
                                        showBussinessHourList(restid , day) ;
                                        //! fetch the bussiness hours added and fetch 
                                     }else{
-                                      NotifyMsg(`${data.error}`) ;
+                                      NotifyMsg(`${data.error}` , 3000) ;
                                       return  ;
                                     }
                                   }
@@ -314,7 +397,7 @@
 
                                 // Clear Start Time input
                                
-                          }
+                     //     }
                         }
                       }
                     },
@@ -340,9 +423,12 @@
 
                       //! Create a new time slot and show
                       bussHrForDay.forEach((slot)=>{
+
+                        let [hour, minute] = slot.slot_time.split(':');
+                        let actualTime = `${hour}:${minute}`;
                           let  timeSlot =  `<div class="timeSlot  card p-3">
-                                              <p class="mb-0"><strong>Slot :</strong>   ${slot.slot_time} </p> 
-                                              <button class="removeButton btn btn-danger" data-rest-id = "${restId}" data-day="${dayOfWeek}" 
+                                              <p class="mb-0" style="letter-spacing:0.1rem;"><strong>Slot  :</strong>   ${actualTime} </p> 
+                                              <button class="removeButton btn btn-danger btn-sm" data-rest-id = "${restId}" data-day="${dayOfWeek}" 
                                               data-slot-time = "${slot.slot_time}"
                                                >Remove</button>
                                           </div>`;
@@ -395,7 +481,20 @@
                 return moment(time, timeFormat).diff(moment(openHour, timeFormat));
             }
 
+
+
+            //! clear output
+            $('#clearInput').click(()=>{
+               $('#time-container').empty() ;
+               $('.start_time').val('') ;
+              //  $('#shift_name').val('') ;
+
+
+            })  
+
         });
+
+        
     </script>
 
 @endpush

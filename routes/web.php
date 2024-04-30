@@ -3,8 +3,10 @@
 use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
+use App\Http\Controllers\CategoryManagement;
 use App\Http\Controllers\ExcelSheetController;
 use App\Http\Controllers\RestaurantManagement;
+use App\Http\Controllers\RestaurantUserController;
 use App\Http\Controllers\TableManagement;
 use App\Http\Controllers\ShiftTimeManagement;
 use App\Http\Middleware\SanitizeInput;
@@ -63,8 +65,8 @@ Route::controller(RestaurantManagement::class)->group(function(){
     Route::get('add-customer-restaurant', 'addCustomerRestaurant')->name('rest.add_restaurant');
 
     
-    Route::get('fetch-restaurant-category', 'fetchRestaurantCategory')->name('rest.fetch_restaurant_category')
-    ;
+    // Route::get('fetch-restaurant-category', 'fetchRestaurantCategory')->name('rest.fetch_restaurant_category')
+    // ;
     
     Route::post('register-restaurant-data', 'registerRestaurantData')->name('rest.register_restaurant_data')
     ;
@@ -167,6 +169,41 @@ Route::controller(BookingManagemnet::class)->group(function(){
 
 
 // *=============== booking management configuration  end here==========================
+
+
+// *=============== Category management configuration  starts here======================
+   Route::controller(CategoryManagement::class)->group(function(){
+
+    Route::get('open-category-management' ,'OpenCategoryManagementPage')->name('catg.open_category_management') ;
+    Route::post('add-category-list' ,'addCategoryByCustomer')->name('catg.add_category_list') ;
+    Route::get('fetch-category-list' ,'fetchCategoryList')->name('catg.fetch_category_list') ;
+    Route::get('remove-category-name' ,'removeCategoryName')->name('catg.remove_category_name') ;
+    Route::post('modify-category-data' ,'modifyCategoryData')->name('catg.modify_category_data') ;
+    
+   })->middleware(SanitizeInput::class) ;
+
+
+// *=============== Category management configuration  end here==========================
+
+
+// *=============== Category management configuration  starts here======================
+   Route::controller(RestaurantUserController ::class)->group(function(){
+
+    Route::get('add-restaurant-user' ,'openRestauratnUserPage')->name('user.add_restaurant_users') ;
+    Route::get('fetch-user_type_roles' ,'fetchUserTypeRoles')->name('user.fetch_user_type_roles') ;
+    Route::post('register-restaurant-user-data' ,'registerRestUserData')->name('user.register_restaurant_user_data') ;
+    Route::get('view-restaurant-users' ,'viewRestaurantUsers')->name('user.view_restaurant_users') ;
+    Route::get('fetch-rest-users-list' ,'fetchRestuserList')->name('user.fetch_restUser_list') ;
+    Route::post('remove-rest-users-list' ,'removeRestUSerData')->name('user.remove_rest_user_data') ;
+    Route::get('update-restaurant-user' ,'updateRestaurantUser')->name('user.update_restaurant_user_data') ;
+    Route::post('modify-restaurant-user' ,'modifyRestaurantUser')->name('user.modify_restaurant_user_data') ;
+    
+   })->middleware(SanitizeInput::class) ;
+
+
+// *=============== Category management configuration  end here==========================
+
+
 
 // *=============== excel management configuration  starts here==========================
 

@@ -18,11 +18,11 @@ class RestaurantManagement extends Controller
         return view('add_restaurant') ;
     }
 
-    public function fetchRestaurantCategory(){
-        $sData = DB::table('category')->get() ;
+    // public function fetchRestaurantCategory(){
+    //     $sData = DB::table('category')->get() ;
 
-        return $sData ;
-    }
+    //     return $sData ;
+    // }
 
     //! register the restaurant data
     public function registerRestaurantData(Request $req){
@@ -326,8 +326,8 @@ class RestaurantManagement extends Controller
                         }
                     }
                 }
-                session(['msg' => config('workflow.S2')]);
-                return redirect()->back() ;
+     
+     
             }
             else{  
                 session(['msg' => config('workflow.E1')]);

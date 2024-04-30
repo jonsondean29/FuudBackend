@@ -321,11 +321,13 @@
         $('#category_name').select2();
       //! fetch and append the category
       $.ajax({
-        url: "{{ route('rest.fetch_restaurant_category')}}",
+        url: "{{ route('catg.fetch_category_list')}}",
         type: 'GET',
         dataType: 'json',
-        success: function(data) {
-       
+        success: function(response) {
+     
+          let data = response.data
+          
           //! Iterate over the received data and append options to select box
           $.each(data, function(index, item) {
             $('#category_name').append($('<option>', {

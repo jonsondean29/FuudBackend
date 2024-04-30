@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('restaurants', function (Blueprint $table) {
-            $table->integer('use_third_party_check')->after('subregion')->default(0) ;
-            $table->string('use_third_party_book_url')->after('use_third_party_check')->nullable(true);
+        Schema::create('fuud_user_roles', function (Blueprint $table) {
+            $table->id(); 
+            $table->string('type'); 
+            $table->timestamps();
         });
     }
 
@@ -22,8 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('restaurants', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('fuud_user_roles');
     }
 };

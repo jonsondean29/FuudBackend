@@ -3,9 +3,7 @@
         $("product-list").DataTable();
         // Basic table example
         // $("#basic-1").DataTable();
-        $("#basic-1").DataTable({
-            searching: false,
-        });
+        $("#basic-1").DataTable();
         $("#basic-2").DataTable({
             paging: true,
             ordering: false,
