@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Models\AuthenticationCustModel;
 use App\Models\RestaurantManagementModel;
+use App\Models\RestaurantUserModel;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+
 
 class RestaurantManagement extends Controller
 {
@@ -141,13 +144,34 @@ class RestaurantManagement extends Controller
     public function fetchRestaurantList(){
 
         try{
+            
             $sRest = RestaurantManagementModel::where('added_by', session('customer_id'))
             ->where('deleted', '1')->get();                
+            // $sRest = RestaurantManagementModel::  ->where(function($query) {
+            //     $query->where('added_by', session('customer_id'))
+            //           ->orWhere('added_by', session('parent_id'));
+            // })
+            // ->where('deleted', '1')->get();
+            
+       
+            if(session('parent_id') !== null){
+              
+               $sUsersMappedRest =  DB::table('fuud_restaurant_users as users')
+                        ->select( 'restaurants.*')
+                   
+                        ->leftJoin('restaurants', function($join) {
+                            $join->on(DB::raw("FIND_IN_SET(restaurants.id, users.user_rest_mapping)"), '>', DB::raw("0"));
+                        })
+                        ->where('users.id' ,session('customer_id'))->get();
 
-        return  $sRest ;
+                return  $sUsersMappedRest ;
+            }       
+           
+
+            return  $sRest ;
         }catch(Exception $e){
             session(['msg' => 'Some Error Occured!!']);
-          
+            echo  $e->getMessage();die;
             ErrorLogger::logError($e->getMessage());
             return false  ;
     
@@ -161,20 +185,20 @@ class RestaurantManagement extends Controller
         $sResId = $req->input('rest_id') ;
 
         try{
-            $sRest =  RestaurantManagementModel::where('id', $sResId)->first();
+            $sRest =  RestaurantManagementModel::where('id', $sResId)->delete();
         
-            $sRest->deleted = '0' ;
-            $sdeleted = $sRest->update() ;
+            // $sRest->deleted = '0' ;
+            // $sdeleted = $sRest->update() ;
         
-            if($sdeleted){
+            if($sRest){
                 session(['msg' => 'Record Deleted ']);
-                return response()->json(['is_deleted' => $sdeleted  ]) ;
+                return response()->json(['is_deleted' => true  ]) ;
             }else{
-                session(['msg' => 'Error in Deleting !! ']);
+                session(['msg' => config('workflow.E1')]);
                 return redirect()->back() ;
             }
         }catch(Exception $e){
-            session(['msg' => 'Some Error Occured !!']);
+            session(['msg' => config('workflow.E2')]);
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
       }
@@ -199,7 +223,10 @@ class RestaurantManagement extends Controller
         
         $sRest = DB::table("{$this->sRestTab} as rest")
                 ->leftJoin("{$this->RestImage} as img" , 'img.restroid' , '=' ,'rest.id')
-                ->where('rest.added_by', session('customer_id'))
+                ->where(function($query) {
+                    $query->where('added_by', session('customer_id'))
+                    ->orWhere('added_by', session('parent_id'));
+                })
                 ->where('rest.id', $req->restid)
                 ->select('rest.id' ,'rest.added_by'  , 'img.imgfile' , 'img.restroid')
                 // ->groupBy('img.restroid')
@@ -238,11 +265,12 @@ class RestaurantManagement extends Controller
             $sRestId = $req->rest_id ;    
             //! insert the restaurant data 
            $sRestaurant =  RestaurantManagementModel::where('id' , $sRestId)->get();
+           
 
            foreach ($sRestaurant as $sRest) {
            
             $sRest->name = $req->name ;
-            $sRest->added_by = session('customer_id');
+            // $sRest->added_by = session('customer_id');
             $sRest->phone = $req->phone ;
             $sRest->categoryid = $sCategoryId ;
             $sRest->categoryname = $sCategoryName ;
@@ -273,6 +301,27 @@ class RestaurantManagement extends Controller
             $sRest->isactive =  $req->isactive   ? $req->isactive  :  1;
             $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 1;
             $sRest->isperks = 1 ;
+
+
+
+
+            //! update  ip and user id here
+            $sRest->updated_by = session('customer_id');
+            $sRest->updated_ip = $req->ip();
+            
+
+            if(session('parent_id') !== null && session('parent_id') ){
+                //! get the updateby Name
+                $sUserName = RestaurantUserModel::where('id' , session('customer_id'))->select('user_first_name' ,'user_last_name')->first() ;            
+                $sRest->updated_by_name = $sUserName->user_first_name ." ".  $sUserName->user_last_name;
+            }else{
+
+                //! get the updateby Name
+                $sCustName = AuthenticationCustModel::where('cust_id' , session('customer_id'))->select('cust_first_name' ,'cust_last_name')->first() ;            
+                $sRest->updated_by_name = $sCustName->cust_first_name ." ".  $sCustName->cust_last_name;
+            }
+
+            
     
             $sRest->createdon = date('Y-m-d H:i:s');
             $sRest->updatedon = date('Y-m-d H:i:s');
@@ -325,6 +374,9 @@ class RestaurantManagement extends Controller
                             }
                         }
                     }
+                    session(['msg' => config('workflow.S2')]);
+                    return redirect()->back() ;
+                    
                 }
      
      

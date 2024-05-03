@@ -1,20 +1,5 @@
 @extends('include.main_container')
 
- <style>
-        /* Custom CSS for additional styling */
-        #datePickers input[type="text"] {
-            background-color: #f2f2f2;
-            border: 1px solid #ced4da;
-            padding: 8px;
-            margin-right: 5px;
-            width: 150px; /* Adjust width as needed */
-        }
-        #datePickers label {
-            margin-right: 10px;
-        }
-
-    </style>
-
 @section('main_panel_container')
 <div class="page-body">
           <div class="container-fluid">
@@ -41,19 +26,28 @@
 
           
          <div class="container mb-4">
-            <nav class="navbar navbar-expand-lg navbar-light  p-4" style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <div class="container-fluid">
-                    <div id="datePickers" class="d-flex align-items-center">
-                        <label for="fromDate" class="text-dark">Date</label>
-                        <label for="fromDate" class="text-dark">From </label>
-                        <input class="form-control" type="text" id="fromDate">
-                        <label for="toDate" class="text-dark">To </label>
-                        <input class="form-control" type="text" id="toDate">
-                        <button class="btn btn-info text-white"  id='searchBtnBookList'>Search</button>
+            <div class="card">
+                <div class="card-body">
+				<div class="row">
+				<div class="col-md-8">
+                    <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+						<div class="input-group flatpicker-calender me-3">
+						<label class="input-group-text mb-0" for="fromDate">Date From</label>
+                        <input class="form-control" type="date" id="fromDate" readonly>
+						</div>
+						<div class="input-group flatpicker-calender mb-3">
+						<label class="input-group-text mb-0" for="toDate">To</label>
+                        <input class="form-control" type="date" id="toDate" readonly>
+						<button class="btn btn-info" id='searchBtnBookList'>Search</button>
+						</div> 
                     </div>
-                    <button class="btn  text-white ml-auto" id="exportBookingsData" style="background:#228B22;">Export</button>
+					</div>
+					<div class="col-md-4 text-end">
+					<button class="btn btn-success" id="exportBookingsData">Export</button>
+					</div>
+                    </div>
                 </div>
-            </nav>
+            </div>
         </div>
 
 
@@ -63,7 +57,7 @@
                   <div class="card-body">
                  
                     <div class="table-responsive">
-                      <table class="display" id="basic-1">
+                      <table class="display"  id='viewBookingListTable'>
                         <thead>
                           <tr>
                             <th>Sr No</th>
@@ -74,11 +68,10 @@
                             <th>Restaurant</th>
                             <th>Day </th>
                             <th>Booked Slot </th>
-                          {{-- occupied --}}
-							          <th>Actions</th>
+  							            <th>Actions</th>
                           </tr>
                         </thead>
-                        <tbody   id='viewBookingListTable'>
+                        <tbody   '>
 
 						            </tbody>
                       </table>
@@ -102,61 +95,47 @@
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
 
 <script>
-
   $(document).ready(() => {
 
     //! set datepicker and to picker
     const SetTheDatePicker = () =>{
 
-              $('#fromDate').datepicker({
-                 changeMonth: true,
-                dateFormat: "dd-mm-yy", 
-                changeYear: true
-                 
-             });
+              
+			    flatpickr("#fromDate", {
+				dateFormat: "d-m-Y",
+				defaultDate: "today",
+				});
 
-          $('#toDate').datepicker({
-               changeMonth: true,
-            dateFormat: "dd-mm-yy", 
-            changeYear: true
-          });
+			 
+			 flatpickr("#toDate", {
+				dateFormat: "d-m-Y",
+				defaultDate: "today",
+				});
+
+       //   $('#toDate').datepicker({
+        //       changeMonth: true,
+         //   dateFormat: "dd-mm-yy", 
+         //   changeYear: true
+        //  });
          
-          let today = new Date();
-
-     
-          let currentMonth = today.getMonth();
-          let currentYear = today.getFullYear();
-
-          
-          let oneMonthAgoMonth = (currentMonth === 0) ? 11 : currentMonth - 1; 
-          let oneMonthAgoYear = (oneMonthAgoMonth === 11) ? currentYear - 1 : currentYear;
-
-      
-          let oneMonthAgoDate = new Date(oneMonthAgoYear, oneMonthAgoMonth, today.getDate());
-
-          let formattedDate = $.datepicker.formatDate('dd-mm-yy', oneMonthAgoDate);
-
-
-          $('#fromDate').val(formattedDate);
-
-
-          //! set todays date
-          let currDate = new Date();
-          let formattedToDate = $.datepicker.formatDate('dd-mm-yy', currDate);
-          console.log("Test ", formattedToDate);
-          $('#toDate').val(formattedToDate);
-
+         
     }
 
     SetTheDatePicker() ;
 
 
-  window.onload = function() {
 
     const fetchAllBookingList = () => {
+
+        const restaurantTable = $('#viewBookingListTable') ;
          
          let fromDate  = $('#fromDate').val() ;
          let toDate = $('#toDate').val() ;
+                    
+                         if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
+         
              $.ajax({
                     url: "{{ route('book.fetch_booking_list_details')}}",
                     type: 'GET',
@@ -164,41 +143,44 @@
                     data:{fromdate: fromDate , todate:toDate , $response:false  },
                     success: function(data) {
                        // console.log("Res " , data)
-                        const restaurantTable = $('#viewBookingListTable') ;
-                         console.log("Test " ,data)
-                       
-                         restaurantTable.empty();
+                        
+                        // console.log("Test " ,data)
 
-                             // Loop through each object in the data array
-                        $.each(data.book, function(index, item) {
-                            // Create a new table row
-                            var row = $('<tr>');
-
-                            // Append table cells for each property of the object
-                              row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.reg_user_fname +" " + item.reg_user_lname));
-                              row.append($('<td>').text(item.reg_user_phone));
-                              row.append($('<td>').text(item.reg_user_email));
-                              row.append($('<td>').text(item.no_of_guests));
-                              row.append($('<td>').text(item.restName));
-                              row.append($('<td>').text(item.bussiness_hour_day));
-                              row.append($('<td>').text(item.bussiness_hour_time));
-
-
-                              let actionTemplate = `<ul class="action justify-content-center"> 
-                                            <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.id}></i>
+                           restaurantTable.DataTable({
+                               data: data.book,
+                        columns: [
+                            { data: null }, 
+                            { data: 'reg_user_fname'}, 
+                            { data: 'reg_user_phone' },
+                            { data: 'reg_user_email' },
+                            { data: 'no_of_guests' },
+                            { data: 'restName' },
+                            { data: 'bussiness_hour_day' },
+                            { data: 'bussiness_hour_time' },
+                            { 
+                                data: 'reg_user_id',
+                                render: function (data, type, row) {
+                                    return `<ul class="action justify-content-center"> 
+                                            <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
-                                    
-                                    </ul>
-                             ` ;
-                              
+                                    </ul>` ;
+                                } 
+                            }
+                        ],
+                        "paging": true,
+                        "info": true,
+                        "language": {
+                            "emptyTable": "No data available"
+                        },
+                        "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                            // Dynamically generate Sr No
+                            $("td:first", nRow).html(iDisplayIndex + 1);
+                            return nRow;
+                        },
+                          })
 
-                            row.append($('<td>').html(actionTemplate));
-                             restaurantTable.append(row);
-                         });
-                                
                             //! delete or remove restuarnt from list
-                            $('.removeTabList').click((e)=>{
+                            $('#viewBookingListTable').on('click','.removeTabList' , (e)=>{
                                const getId = e.target.dataset.id ;
                               
                                $.ajax({
@@ -222,22 +204,18 @@
                                })
                             })
 
-                            //!  updateRestList  restuarnt from list
-                            $('.updateTabList').click((e)=>{
-                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                              var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId ;
-                              // Redirect the user to the constructed URL
-                              window.location.href = url;
 
-                            })
 
                     }
             })
     }
 
 
-    //! function  call here
-    fetchAllBookingList() ;
+    setTimeout(() => {
+          //! function  call here
+          fetchAllBookingList() ;
+    } , 2000) ;
+
 
     $('#searchBtnBookList').click(()=>{
       fetchAllBookingList() ;
@@ -252,7 +230,6 @@
             window.location.href = "{{ route('excel.exportBookingListData') }}?fromDate=" + encodeURIComponent(fromDate) + "&toDate=" + encodeURIComponent(toDate) ;
      })
 
-  };
 
   })
 

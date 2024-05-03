@@ -93,13 +93,40 @@ class TableManagement extends Controller
     public function fetchTableList(){
         
         try{
-         $sTab = DB::table('restaurant_tables as tab')
-            ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
-            ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id') 
-             ->where('tab.added_by', '=', session('customer_id'))
-             ->where('tab.deleted', '=', '1')
-             ->select('tab.*', 'res.name as restauratn_name' , 'otb.is_occupied as occupied')
-             ->get();
+            $sTab = '' ;
+
+            if(session('parent_id') !== null && session('parent_id')){
+                $sTab = DB::table('restaurant_tables as tab')
+                ->leftJoin('restaurants as res', 'tab.rest_id', '=', 'res.id') 
+                ->leftJoin('restaurant_tables_occupied_status as otb', 'otb.table_id', '=', 'tab.id') 
+                ->leftJoin('fuud_restaurant_users as users', function($join) {
+                    $join->on(DB::raw("FIND_IN_SET(res.id, users.user_rest_mapping)"), '>', DB::raw("0"));
+                })
+                ->where(function($query) {
+                    $query->where('tab.added_by', session('customer_id'))
+                        ->orWhere('tab.added_by', session('parent_id'));
+                })
+                ->where('tab.deleted', '=', '1')
+                ->where('users.id' , session('customer_id'))
+                ->whereNotNull('users.user_rest_mapping') // Add this condition to filter only tables associated with mapped users
+                ->select('tab.*', 'res.name as restauratn_name', 'otb.is_occupied as occupied', 'users.*')
+                ->distinct()
+                ->get();
+            
+
+        }else {
+                $sTab = DB::table('restaurant_tables as tab')
+                ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
+                ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id') 
+                ->where(function($query) {
+                                    $query->where('tab.added_by', session('customer_id'))
+                                    ->orWhere('tab.added_by', session('parent_id'));
+                            })
+                ->where('tab.deleted', '=', '1')
+                ->select('tab.*', 'res.name as restauratn_name' , 'otb.is_occupied as occupied')
+                ->get();
+                // dd( $sTab ) ;
+        }
 
         return $sTab ; 
 

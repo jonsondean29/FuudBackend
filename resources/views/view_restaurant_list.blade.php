@@ -65,21 +65,6 @@
                         </thead>
                         <tbody   id='viewRestuarantListTable'>
 
-                          {{-- <tr>
-                            <td>1</td>
-                            <td>32</td>
-                            <td>Lorem Ipsum</td>
-                            <td>Lorem Ipsum</td>
-                            <td>Lorem Ipsum</td>
-                            <td> 
-                              <ul class="action justify-content-center"> 
-                                <li class="edit"> <a href="#"><i class="icon-pencil-alt"></i></a></li>
-                                <li class="delete"><a href="#"><i class="icon-trash"></i></a></li>
-                              </ul>
-                            </td>
-                          </tr>
-					
-					 --}}
 						   </tbody>
                       </table>
                     </div>

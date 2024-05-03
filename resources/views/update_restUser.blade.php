@@ -113,6 +113,13 @@
                                                         </select>
                                                     </div>
 
+                                                    
+                                                    <div class="form-group mt-3">
+                                                        <label for="user_bio">User Bio (Optional)</label>
+                                                        <textarea class="form-control" row="4" id="user_bio" name="user_bio"  >{{$val['user_bio'] ? $val['user_bio'] :"N/A"}}</textarea>
+                                                    </div>
+
+
                                             <div class="row mt-2">
                                                 <div class="col">
                                                     <div class="text-end"><button type="submit" id="updateRestUserBtn"

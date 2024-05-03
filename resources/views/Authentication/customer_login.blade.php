@@ -14,6 +14,10 @@
                                     src="assets/images/logo.png"
                                     alt="looginpage"></a></div>
                         <div class="login-main">
+
+                            {{-- {{ dd(session()->all()) ; }} --}}
+                            {{-- {{ dd(Session::get('error'))  }} --}}
+                            
                             <form class="theme-form" method="post" action="{{route('customer.login_with_credentails')}}">
                             @csrf
                                 <h4>Sign in to account</h4>
@@ -111,8 +115,7 @@
     <script src="{{ asset('assets/custom-js/auth_common.js') }}"></script>
     <script>
 
-        //redirect on authenticated
-    // success
+    //redirect on authenticated
     const getAuthMessage = @json(session('success'));
     if(getAuthMessage && getAuthMessage !== ''){
         setTimeout(()=>{

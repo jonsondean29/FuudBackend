@@ -56,8 +56,11 @@ class RestaurantUserController extends Controller
                 'user_rest_mapping.*' => 'integer',
                 'user_type' => 'required|integer',
                 'parent_id' =>  'required|integer',
+                'user_bio'  => 'nullable|string' ,
             ]);
         
+            $sValidatedData['user_bio'] =  $sValidatedData['user_bio']  ?  $sValidatedData['user_bio']  : "N/A" ;
+
             $sValidatedData['user_password'] = Hash::make($sValidatedData['user_password']);
             $sValidatedData['user_rest_mapping'] = implode(',' , $sValidatedData['user_rest_mapping']) ;
 
@@ -140,7 +143,7 @@ class RestaurantUserController extends Controller
                                     ->select('fuud_restaurant_users.*'  , 'role.type')
                                     ->get() ;
 
-                     
+                  
                 return view('update_restUser' ,['data' => $sUser]) ;
 
                 
@@ -170,10 +173,12 @@ class RestaurantUserController extends Controller
                 'user_rest_mapping.*' => 'integer',
                 'user_type' => 'required|integer',
                 'parent_id' =>  'required|integer',
+                'user_bio' => 'nullable|string' ,
 
             ]);
-        
             
+            $sValidatedData['user_bio'] =  $sValidatedData['user_bio']  ?  $sValidatedData['user_bio']  : "N/A" ;
+           
             $sValidatedData['user_rest_mapping'] = implode(',' , $sValidatedData['user_rest_mapping']) ;
 
             $sRestNames = explode(',',$sValidatedData['user_rest_mapping'] ) ;
@@ -195,6 +200,7 @@ class RestaurantUserController extends Controller
             $sRestUsers->user_rest_name  =  $sValidatedData['user_rest_name']  ;
             $sRestUsers->user_type  =  $sValidatedData['user_type']  ;
             $sRestUsers->parent_id =  $sValidatedData['parent_id']  ;
+            $sRestUsers->user_bio =  $sValidatedData['user_bio']  ;
             $Result = $sRestUsers->update() ;
 
             }
@@ -216,5 +222,153 @@ class RestaurantUserController extends Controller
             return redirect()->back() ;
         }
     }
+
+
+    //! updation of the account for user starts here
+
+    //! open the account
+    public function openUserAccountDetails(Request $req){
+        try{
+            $sCustUser = RestaurantUserModel::where('id' ,session('customer_id'))->get();
+
+            
+            return view('user_account_details' , ['data' =>  $sCustUser]) ;
+          }catch(Exception $e){
+              session(['errorRegistraion' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return redirect()->back() ;
+         }
+
+    }
+
+
+    //! update self profile
+    public function modifyRestUserSelfDetails(Request $req){
+        try{
+
+            $sUserId = session('customer_id') ;
+            $sCust =  RestaurantUserModel::where('id' , $sUserId )->first();
+
+            $sCust->user_first_name = $req->user_first_name ;
+            $sCust->user_last_name = $req->user_last_name ;
+            $sCust->user_phone = $req->user_phone ;
+            $sCust->user_bio = $req->user_bio ;
+            $sResult = $sCust->update() ;
+
+            if( $sResult ){
+                session(['msg' => config('workflow.S2')]) ;
+                return redirect()->back() ;
+             }else{
+                session(['msg' => config('workflow.E1')]) ;
+                return redirect()->back() ;
+             }
+            
+        }catch(Exception $e){
+            session(['errorRegistraion' => config('workflow.E2')]) ;
+           ErrorLogger::logError($e->getMessage());
+           return redirect()->back() ;
+       }
+    }
+
+
+        //! validate old cust password
+
+        public function validateUserOldPassword(Request $req){
+
+            try{
+                $sPass = $req->oldpass ;
+                $sEncrypotedPass = base64_decode($sPass) ;
+             
+    
+                $sUser =  RestaurantUserModel::where('id',session('customer_id'))->first() ;
+    
+              
+                if(Hash::check(trim($sEncrypotedPass) ,$sUser->user_password)){
+                    
+                    return response()->json(['status' => true , 'isverified' => true]) ; 
+                    
+                }else{
+                    return response()->json(['status' => true , 'isverified' =>false  ]) ; 
+                }
+    
+            }catch(Exception $e){
+    
+               session(['errorRegistraion' => config('workflow.E2')]) ;
+               ErrorLogger::logError($e->getMessage());
+               return response()->json(['status' => false , 'isverified' =>false , 'error' => config('workflow.E2')]) ; 
+           }
+        
+        }
+        //! change old cust password
+    
+        public function changeUserpasswordRequest(Request $req){
+    
+            try{
+                $sPass = $req->passchange ;
+                $sEncrypotedPass = base64_decode($sPass) ;
+    
+    
+                $sUser =  RestaurantUserModel::where('id',session('customer_id'))->update([
+                    'user_password' => Hash::make($sEncrypotedPass), 
+                ]);
+    
+              
+                if($sUser){
+                
+                    return response()->json(['status' => true , 'ischanged' => true]) ; 
+                    
+                }else{
+                    return response()->json(['status' => true , 'ischanged' =>false  ]) ; 
+                }
+    
+            }catch(Exception $e){
+    
+               session(['errorRegistraion' => config('workflow.E2')]) ;
+               ErrorLogger::logError($e->getMessage());
+               return response()->json(['status' => false , 'ischanged' =>false , 'error' => config('workflow.E2')]) ; 
+           }
+        
+        }
+
+
+            //! change profile image
+    public function changeUserProfileImage(Request $req){
+
+        try{
+                        $sUser =  RestaurantUserModel::where('id' ,session('customer_id'))->first();
+                        
+                        $imageName = '' ;
+                        
+                        if ($req->file('profileImage')) {
+                            
+                            $imageName = time()."_". $req->file('profileImage')->getClientOriginalName() ;
+                            
+                            $sUploaded = $req->profileImage->move(base_path('profileImages'), $imageName);
+                            
+                            if( $sUploaded){
+                                $sUser->user_profile_pic = $imageName;
+                            }
+                            
+                        }else{
+                            dd("Firest ") ;
+                        }
+
+                        $sResult  = $sUser->update() ;
+
+                        if($sResult ){
+                            session(['customer_profile_pic' =>  $imageName ]) ;
+                            return response()->json(['status'=> true]) ;
+                        }else{
+                            return response()->json(['status'=> true]) ;
+                        }
+
+                    }catch(Exception $e){
+                        session(['errorRegistraion' => config('workflow.E2')]) ;
+                       ErrorLogger::logError($e->getMessage());
+                       return redirect()->back() ;
+                   }
+    }
+
+
 
 }

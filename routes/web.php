@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\CategoryManagement;
+use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\RestaurantUserController;
@@ -197,6 +198,13 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::post('remove-rest-users-list' ,'removeRestUSerData')->name('user.remove_rest_user_data') ;
     Route::get('update-restaurant-user' ,'updateRestaurantUser')->name('user.update_restaurant_user_data') ;
     Route::post('modify-restaurant-user' ,'modifyRestaurantUser')->name('user.modify_restaurant_user_data') ;
+    Route::get('open-user-account' ,'openUserAccountDetails')->name('user.open_restuser_account_details') ;
+    Route::post('update-rest-user-details' ,'modifyRestUserSelfDetails')->name('user.update_restuser_details_fields') ;
+
+    Route::get('validate-old-password', 'validateUserOldPassword')->name('user.validate_old_password');
+    Route::post('change-user-password-request', 'changeUserpasswordRequest')->name('user.change_user_password_request');
+    
+    Route::post('change-user-profile-image', 'changeUserProfileImage')->name('user.change_user_profile_image');
     
    })->middleware(SanitizeInput::class) ;
 
@@ -217,3 +225,22 @@ Route::controller(ExcelSheetController::class)->group(function(){
 
 
 // *=============== excel management configuration  end here=============================
+
+// *=============== End user booking configuration  starts here==========================
+
+
+Route::controller(EndUserBookingController::class)->group(function(){
+
+    Route::get('/reservations/{dynamicSegment}',  'endUserOpenBookingPage')->name('reserv.reservstions_for_restslug');
+    Route::post('fetch-reserv-with-slug',  'fetchReservDataWithSlug')->name('reserv.fetch_reserve_details_with_slug');
+    Route::get('reservations-booking-successful',  'showEndUserSuccessfullPage')->name('reserv.booking_successfull_end_user');
+    // http://localhost:8000/fuud-admin-panel/reservations/orm
+})->middleware(SanitizeInput::class);
+
+// add the booking controller here
+
+Route::post('book-end-user-guest',[BookingManagemnet::class , 'bookTableUserGuests' ])->name('reserv.book_enduser_guest') ;
+
+
+
+// *=============== End user booking configuration  end here=============================

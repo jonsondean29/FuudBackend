@@ -100,6 +100,24 @@
                                                         </select>
                                                     </div>
 
+                                                    <div class="form-group mt-3">
+                                                        <label for="user_bio">User Bio (Optional)</label>
+                                                        <textarea class="form-control" row="4" id="user_bio" name="user_bio" ></textarea>
+                                                    </div>
+
+                                                    
+                                                    {{-- <div class="form-group">
+                                                        <label class="col-form-label">Profile Pic (Optional)</label>
+                                                        <div class="form-input position-relative">
+                                                    <div class="upload-btn-wrapper">
+                                                        <button type="button" class="btn btn-outline-primary">Pick an image </button>
+                                                        <input type="file" name="user_profile_pic" id="user_profile_pic" class="user_profile_pic" class="form-control" accept="image/*">
+                                                    
+                                                        </div>
+                                                        </div>
+                                                    </div> --}}
+
+
                                             <div class="row mt-2">
                                                 <div class="col">
                                                     <div class="text-end"><button type="submit" id="saveRestUserBtn"

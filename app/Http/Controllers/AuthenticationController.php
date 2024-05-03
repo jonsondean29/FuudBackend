@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\ErrorLogger ;
 use App\Models\GetOtpModel;
+use App\Models\RestaurantUserModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -141,22 +142,49 @@ class AuthenticationController extends Controller
         $sPassword = $req->cust_password ;
         try{
         // fetch the user details according to the email id 
-        $sVerifyCustomer = AuthenticationCustModel::where('cust_email_id',  "{$sEmailId}")->first();
+        $sVerifyCustomer = AuthenticationCustModel::leftJoin("fuud_user_roles as role" ,'role.id' , '=' , 'fuud_customer_details.type')
+                            ->select('fuud_customer_details.*' ,'role.type as typeName')
+                            ->where('cust_email_id',  "{$sEmailId}")->first();
 
         if($sVerifyCustomer){
             
             if( Hash::check(trim($sPassword) , $sVerifyCustomer->cust_password) ){
 
                 //! creating customer session here on auth
-                // customer id , customer name , customer email
                 $sCustFullName = $sVerifyCustomer->cust_first_name ." ".  $sVerifyCustomer->cust_last_name  ;
                 session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
-                 'customer_mail' => $sVerifyCustomer->cust_email_id , 'customer_profile_pic' =>  $sVerifyCustomer->cust_profile_pic  ]) ;
+                 'customer_mail' => $sVerifyCustomer->cust_email_id , 'customer_profile_pic' =>  $sVerifyCustomer->cust_profile_pic ,
+                 'customer_type' => $sVerifyCustomer->type ,  'customer_type_name' => $sVerifyCustomer->typeName ]) ;
 
                 //! redirection after auth
                 return  redirect()->route('customer.admin_panel') ;
             }else   return redirect()->back()->with('error', 'Incorrect Password' ) ;
         }else{
+
+            //! check for the restaurant user 
+
+            // fetch the user details according to the email id 
+            $sVerifyCustomerUser = RestaurantUserModel::leftJoin("fuud_user_roles as role" ,'role.id' , '=' , 'fuud_restaurant_users.user_type')
+                                    ->select('fuud_restaurant_users.*' ,'role.type as typeName')
+                                    ->where('user_email',  "{$sEmailId}")->first();
+        
+            if($sVerifyCustomerUser){
+        
+                if( Hash::check(trim($sPassword) , $sVerifyCustomerUser->user_password) ){
+                
+                    //! creating customer session here on auth
+                    $sCustUserFullName = $sVerifyCustomerUser->user_first_name ." ".  $sVerifyCustomerUser->user_last_name  ;
+                    
+                        session(['customer_id'=> $sVerifyCustomerUser->id , 'customer_name' => $sCustUserFullName ,
+                            'customer_mail' => $sVerifyCustomerUser->cust_email_id , 'customer_profile_pic' =>  '' , 
+                            'parent_id' =>   $sVerifyCustomerUser->parent_id   , 'customer_type' =>(int) $sVerifyCustomerUser->user_type ,
+                            'customer_type_name' => $sVerifyCustomerUser->typeName ]) ;
+
+                    //! redirection after auth
+                    return  redirect()->route('customer.admin_panel') ;
+                }else   return redirect()->back()->with('error', 'Incorrect Password' ) ;
+            }
+            
             // return response()->json(['error' => 'Incorrect Email Id']) ;
             return redirect()->back()->with('error', 'Incorrect Email Id' ) ;
         }

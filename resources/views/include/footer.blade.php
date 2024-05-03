@@ -32,6 +32,7 @@
 <script src="{{ asset('assets/js/slick/slick.min.js') }}"></script>
 <script src="{{ asset('assets/js/slick/slick.js') }}"></script>
 <script src="{{ asset('assets/js/header-slick.js') }}"></script>
+<script src="{{ asset('assets/js/flat-pickr/flatpickr.js') }}"></script>
 <script src="{{ asset('assets/js/chart/apex-chart/apex-chart.js') }}"></script>
 <script src="{{ asset('assets/js/chart/apex-chart/stock-prices.js') }}"></script>
 <script src="{{ asset('assets/js/chart/apex-chart/moment.min.js') }}"></script>
@@ -55,16 +56,9 @@
 
 {{--!======================= select2 js here============================== --}}
 
-        <!--These jQuery libraries for  
-           chosen need to be included-->
-        <script src= 
-                "https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"> 
-        </script>  
   
-        <!--These jQuery libraries for select2  
-            need to be included-->
-        <script src= 
-                "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/js/select2.min.js"> 
+        <!--These jQuery libraries for select2   need to be included-->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/js/select2.min.js"> 
        </script> 
 
     {{--! jQuery Timepicker   --}}
@@ -194,4 +188,3 @@
 </body>
 
 </html>
-`

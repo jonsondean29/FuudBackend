@@ -317,11 +317,12 @@
         // Function to fetch categories via AJAX
         function functionToAppendCategory() {
             $.ajax({
-                url:"{{ route('rest.fetch_restaurant_category')}}",
+                url:"{{ route('catg.fetch_category_list')}}",
                 type: 'GET',
                 success: function(response) {
+                  const categoryData = response.data ;
                     // Append new categories that are not already in the dropdown
-                    response.forEach(function(category) {
+                    categoryData.forEach(function(category) {
                         if ($('#category_name option[value="' + category.id + '"]').length === 0) {
                             $('#category_name').append('<option value="' + category.id + '">' + category.name + '</option>');
                         }

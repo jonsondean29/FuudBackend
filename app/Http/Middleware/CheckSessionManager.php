@@ -24,6 +24,11 @@ class CheckSessionManager
                 'customer.registration_otp' ,
                 'customer.verify_registration_otp' ,
                 'sess.remove-session-messages' ,
+                'reserv.reservstions_for_restslug',
+                'reserv.fetch_reserve_details_with_slug',
+                'reserv.booking_successfull_end_user' ,
+                'reserv.book_enduser_guest' ,
+               // 'sess.remove-session-messages'
             ];
             
             $sCurrentRouteName = $this->getCurrentRouteName($request);

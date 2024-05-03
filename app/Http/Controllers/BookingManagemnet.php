@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Mail\BookingSuccessMail;
 use App\Models\BookingManagemnetModel;
 use App\Models\RegistrationUserModel;
 use DateTime;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class BookingManagemnet extends Controller
 {
@@ -71,19 +73,19 @@ class BookingManagemnet extends Controller
             $sRegUser->reg_user_phone = $req->guest_phone ;
             $sRegUser->no_of_guests = (int)$req->no_of_guests ;
             $sRegUser->rest_id = (int)$req->rest_id ;
-            $sRegUser->added_by = session('customer_id') ;
+            $sRegUser->is_reg  = $req->is_reg ? $req->is_reg  : '0' ;
+            $sRegUser->added_by = session('customer_id') !== null ?  session('customer_id') : 0 ;
 
             $sUserId = $sRegUser->save() ;
             
-
             if($sRegUser->reg_user_id){
-
                 $sBook = new BookingManagemnetModel() ;
                 $sBook->user_id = $sRegUser->reg_user_id ;
                 $sBook->time_slot = $req->time_slot ;
                 $sBook->bussiness_hour_day = $req->bussiness_hour_day ;
                 $sBook->bussiness_hour_time = $req->bussiness_hour_time ;
-                $sBook->added_by = session('customer_id') ;
+                $sBook->booked_date = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
+                $sBook->added_by = session('customer_id') !== null ?  session('customer_id') : 0  ;
                 $sBook->deleted = '0' ;
                 
     
@@ -94,6 +96,20 @@ class BookingManagemnet extends Controller
                 $sBookingId = $sBook->save() ;
     
                 if($sBookingId){
+                    
+                    $sMsg = "Your Booking Has been Successfull  on  {$req->bussiness_hour_time} {$req->bussiness_hour_day}" ;
+                    Mail::to($sRegUser->reg_user_email)->send(new BookingSuccessMail($sMsg)) ;
+
+                    $sFetchOwnermail = DB::table('restaurants as rest')
+                                        ->leftJoin('fuud_customer_details as cust' , 'cust.cust_id','=' , 'rest.added_by') 
+                                        ->where('rest.id' ,'='  ,(int)$req->rest_id ) 
+                                        ->select('cust.cust_email_id' , 'rest.name as restName')
+                                        ->first();
+                                        
+                    $sOwnerMsg = "Booking Confirm for {$req->guest_fname} {$req->guest_lname} on {$req->bussiness_hour_time} {$req->bussiness_hour_day}  at {$sFetchOwnermail->restName}" ;
+                    Mail::to($sFetchOwnermail->cust_email_id)->send(new BookingSuccessMail($sOwnerMsg , true)) ;
+                    
+                    
                     return response()->json(['status' => true]) ;
                 }else{
                     return response()->json(['status' => false]) ;
@@ -104,7 +120,7 @@ class BookingManagemnet extends Controller
             
 
         }catch(Exception $e){
-            echo $e->getMessage() ;
+            
             // session(['msg' => config('workflow.E2')]) ;
              ErrorLogger::logError($e->getMessage());
              return response()->json(['status' => false ,  'error' => $e->getMessage()]) ;
@@ -129,21 +145,60 @@ class BookingManagemnet extends Controller
             $sResponse = isset($req->response)  ? $req->response : false  ;
          
 
+        
 
+            if(session('parent_id') !== null && session('parent_id')){
+
+                        $sSql = DB::table("{$this->sBookingTable} as bok")
+                        ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                        ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
+                        ->where('bok.added_by',session('customer_id'))
+                        ->where('bok.deleted', '0') ;
+                    
+
+                        if($fromDate != '' && $todate !=''){
+                        //  dd( $fromDate , $todate ) ;
+                        $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
+                        }
+
+                
+                    $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
+                                ->get() ;
+
+                
+                if($sResults){
+                    if($sResponse){
+                        return json_decode($sResults) ;
+                    }
+                    return response()->json(['status' => true , 'book' => $sResults ]) ;
+                    
+                }else{
+                    if($sResponse){
+                        
+                        return "Error Occured";
+                    }
+                    return response()->json(['status' => true , 'book' => $sResults ]) ;
+                }
+                
+            }else{
+                
             $sSql = DB::table("{$this->sBookingTable} as bok")
                     ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
                     ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
-                    ->where('bok.added_by',session('customer_id'))
+                    // ->leftJoin('fuud_restaurant_users as resUser', function($join) {
+                    //     $join->on(DB::raw("FIND_IN_SET(res.id, resUser.user_rest_mapping)"), '>', DB::raw("0"));
+                    // })
+                    ->where('res.added_by',session('customer_id'))
                     ->where('bok.deleted', '0') ;
-                  
 
+                   
                     if($fromDate != '' && $todate !=''){
                       //  dd( $fromDate , $todate ) ;
                        $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
                     }
 
             
-                $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
+                $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName' ) 
                             ->get() ;
 
               
@@ -160,6 +215,7 @@ class BookingManagemnet extends Controller
                 }
                 return response()->json(['status' => true , 'book' => $sResults ]) ;
             }
+        }
             
         }catch(Exception $e){
             // session(['msg' => config('workflow.E2')]) ;

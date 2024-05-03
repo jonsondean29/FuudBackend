@@ -325,7 +325,7 @@
         type: 'GET',
         dataType: 'json',
         success: function(response) {
-     
+    
           let data = response.data
           
           //! Iterate over the received data and append options to select box

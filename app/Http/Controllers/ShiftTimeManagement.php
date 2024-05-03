@@ -314,7 +314,14 @@ class ShiftTimeManagement extends Controller
                         ->leftJoin("{$this->sTimeTable} as slot" , 'shift.id' , '=' , 'slot.schedule_id' )
                         ->where("shift.restaurant_id" , $sRestId)
                         ->where("shift.deleted" , '1')
-                        ->where('shift.added_by' ,session('customer_id'))->get() ;
+                        // ->where('shift.added_by' ,session('customer_id'))
+                        ->where(function($query) {
+                            $query->where('shift.added_by', session('customer_id'))
+                            ->orWhere('shift.added_by', session('parent_id'));
+                })
+                
+                        
+                        ->get() ;
                         
                     
                         

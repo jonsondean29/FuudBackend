@@ -200,13 +200,26 @@
                                                 $('#addSlot').attr('disabled',false) ;
                                                 $('#clearInput').attr('disabled',false) ;
                                             }
+                                
+                                    let starthour , startminute ,endhour , endminute ;
+                                          if(openingHourObj.start_time != null){
+                                             [starthour, startminute] =   openingHourObj.start_time.split(':') ;
+                                          }
+
+                                            if(openingHourObj.start_time != null){
+                                              [endhour, endminute] =  openingHourObj.end_time.split(':');
+                                            }
+                                            
+
+                                            let startTime = starthour +":"+ startminute ; 
+                                            let endTime = endhour +":"+ endminute ; 
                                                 //openingClosingHours
                                               let template   = `<div class="row">
                                                                 <div class="col">
-                                                                  Opening Hour : ${openingHourObj.start_time ? openingHourObj.start_time : "N/A"}
+                                                                  Opening Hour : ${openingHourObj.start_time ? startTime: "N/A"}
                                                                 </div>
                                                                   <div class="col">
-                                                                  Opening Hour : ${openingHourObj.end_time ? openingHourObj.end_time : "N/A"}
+                                                                  Opening Hour : ${openingHourObj.end_time ? endTime : "N/A"}
                                                                 </div>
                                                                 </div>` ;
 
@@ -358,17 +371,24 @@
                                       return $(this).val();
                                   }).get();
                           
-
+                     
                            // Loop through each start time
-                            for (let i = 0; i < startTimes.length; i++) {
-                                let startTime = startTimes[i];
+                         for (let i = 0; i < startTimes.length; i++) {
+                          let startTime = startTimes[i] + ":00" ;
+                           console.log(startTime);
 
-                                // Validate selected time within open hours
-                                if (compareTimes(startTime, openHour) < 0 || compareTimes(startTime, closingHour) >= 0) {
-                                     NotifyMsg(`  Slot be within Added Day's Time ( ${openHour }  to  ${closingHour} ) . ` , 5000) ;
-                                    return;
-                                }
+                         
+                              // Validate selected time within open hours
+                              // Validate selected time within open hours
+                            if (compareTimes(startTime, openHour) < 0 || (compareTimes(startTime, closingHour) >= 0 && closingHour !== '00:00:00')) {
+                                NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
+                                return;
+                            } else if (closingHour === '00:00:00' && compareTimes(startTime, openHour) < 0) {
+                                NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
+                                return;
                             }
+                      }
+
                             
                               let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
                                let shift_name  = $('#shift_name') ;
@@ -438,9 +458,9 @@
 
                         })
 
-                       $('#timeSlots').show() ;
+                      $('#timeSlots').show() ;
                         //! remove the added time slots here
-                           $('.timeSlot').on('click', '.removeButton', function(e) {
+                          $('.timeSlot').on('click', '.removeButton', function(e) {
                               e.preventDefault() ;
 
                                   const restId = $(this).data('rest-id');

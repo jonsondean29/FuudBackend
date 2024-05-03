@@ -11,7 +11,7 @@ class BookingManagemnetModel extends Model
     protected $table = 'fuud_booking_management' ;
     protected $primayKey = 'id' ;
     protected $fillable =  [ 'user_id' ,'time_slot' ,'table_id' , 'bussiness_hour_day' ,'bussiness_hour_time'  ,'total_price',
-    'added_by' , 'deleted' 
+    'added_by' , 'deleted'  ,'booked_date'
     
     ] ;
     use HasFactory;

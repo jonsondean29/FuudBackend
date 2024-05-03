@@ -68,54 +68,18 @@
                                     <div class="form-group">
                                     <label for="guests" class="col-form-label">No Of Guests</label>
 									<div class="touchspin-wrapper">
-                        <button class="decrement-touchspin btn-touchspin touchspin-secondary" id="counter_minus_guests"><i class="fa fa-minus"> </i></button>
-                        <input class="input-touchspin spin-outline-secondary" type="number" value="1" name="no_of_guests" id="no_of_guests" readonly>
-                        <button class="increment-touchspin btn-touchspin touchspin-secondary" id="counter_plus_guests"><i class="fa fa-plus"> </i></button>
-                      </div>
-                                   <!-- <div class="row">
-                                        <div class="col-lg">
-                                        <div class="d-flex w-25 justify-content-between">
-                                            <span class="counter-minus-guests btn btn-outline-secondary" id="counter_minus_guests">-</span>
-                                                <input type="text" class="counter-input form-control" value="1" name="no_of_guests" id="no_of_guests" readonly>
-                                                <span class="counter-plus-guests btn btn-outline-secondary" id="counter_plus_guests">+</span>
-                                        </div>
-                                        </div>
-                                    </div>-->
+                                        <button class="decrement-touchspin btn-touchspin touchspin-secondary" id="counter_minus_guests"><i class="fa fa-minus"> </i></button>
+                                        <input class="input-touchspin spin-outline-secondary" type="number" value="1" name="no_of_guests" id="no_of_guests" readonly>
+                                        <button class="increment-touchspin btn-touchspin touchspin-secondary" id="counter_plus_guests"><i class="fa fa-plus"> </i></button>
+                                    </div>
+
                                     
                                     </div>
 
 
                                 </form>
                                 
-                                {{--! -------------------------Registered User Reservation Form -------------------------- --}}
-                                    {{-- <form id="registeredForm" style="display: none;" id='registeredCustomerForm' >
-                                            <h4>Please Enter Below to Check User </h4>
-                                            <div class="form-group">
-                                                <label for="userFirstName">Full Name</label>
-                                                <input type="text" class="form-control" id="userFirstName" placeholder="Enter first name" required>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="userEmail">Email</label>
-                                                <input type="email" class="form-control" id="userEmail" placeholder="Enter email" required>
-                                            </div>
-
-                                                   <div class="form-group">
-                                                        <label for="guests" class="col-12 col-form-label">No Of Guests</label>
-                                                    </div>
-                                                    <div class="form-group card  mt-4">
-                                                    <div class="card-body">
-                                                    <div class="row">
-                                                        <div class="col-lg">
-                                                        <div class="custom-slider">
-                                                            <input type="range" name="no_of_guests" class="form-range" id="guests" min="1" max="20" value="1">
-                                                            <div class="slider-value">1</div>
-                                                        </div>
-                                                        </div>
-                                                    </div>
-                                                    </div>
-                                                    </div>
-
-                                    </form> --}}
+                                
 
 
                                     </div>

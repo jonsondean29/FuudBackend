@@ -30,18 +30,18 @@
                       <table class="display" id="viewRestuserList">
                         <thead>
                           <tr>
-							<th>Sr No</th>
-							<th>UserName</th>
-							<th>Phone</th>
-							<th>Email</th>
-							<th>Restaurant Mapped</th>
-							<th>Type</th>
-							<th>Actions</th>
+                              <th>Sr No</th>
+                              <th>UserName</th>
+                              <th>Phone</th>
+                              <th>Email</th>
+                              <th>Restaurant Mapped</th>
+                              <th>Type</th>
+                              <th>Actions</th>
                             </td>
                           </tr>
                         </thead>
                         <tbody >
-						   </tbody>
+						      </tbody>
                       </table>
                     </div>
                   </div>
