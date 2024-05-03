@@ -1,6 +1,8 @@
 @extends('include.main_container')
 
 @section('main_panel_container')
+
+{{-- {{dd(session('customer_id'))}} --}}
 <div class="page-body">
         <div class="container-fluid">
         <div class="page-title">
@@ -76,40 +78,17 @@
 
      {{-- @foreach($item as $key => $value) --}}
         @php
-            $totalRest = $panelData[0]['totalRest'] ?? null;
-            $overallBooking = $panelData[1]['overallBooking'] ?? null;
-            $totalBooktoday = $panelData[2]['totalBooktoday'] ?? null;
-            $overallGuests = $panelData[3]['overallGuests'] ?? null;
-            $totalGuestToday = $panelData[4]['totalGuestToday'] ?? null;
+           // $totalRest = $panelData[0]['totalRest'] ?? null;
+           // $overallBooking = $panelData[1]['overallBooking'] ?? null;
+            
+          //  $overallGuests = $panelData[3]['overallGuests'] ?? null;
+            $totalBooktoday = $panelData[0]['totalBooktoday'] ?? null;
+            $totalGuestToday = $panelData[1]['totalGuestToday'] ?? null;
         @endphp
 
 
     <div class="col-xxl-auto col-xl-3 col-sm-6 box-col-6">
             <div class="row">
-                    <div class="col-xl-12">
-                        <div class="card widget-1">
-                            <div class="card-body">
-                                <div class="widget-content">
-                                    <div class="widget-round secondary">
-                                        <div class="bg-round">
-                                            <svg class="svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#cart') }}"></use>
-                                            </svg>
-                                            <svg class="half-circle svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#halfcircle') }}"></use>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4>{{$totalRest}} </h4><span class="f-light">Total Restaurants</span>
-                                    </div>
-                                </div>
-                                <div class="font-secondary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+50%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="col-xl-12">
                         <div class="card widget-1">
                             <div class="card-body">
@@ -133,6 +112,29 @@
                             </div>
                         </div>
                     </div>
+                    {{-- <div class="col-xl-12">
+                        <div class="card widget-1">
+                            <div class="card-body">
+                                <div class="widget-content">
+                                    <div class="widget-round primary">
+                                        <div class="bg-round">
+                                            <svg class="svg-fill">
+                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#tag') }}"></use>
+                                            </svg>
+                                            <svg class="half-circle svg-fill">
+                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#halfcircle') }}"></use>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
+                                    </div>
+                                </div>
+                                <div class="font-primary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div> --}}
                 </div>
             </div>
             
@@ -162,7 +164,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-xl-12">
+                    {{-- <div class="col-xl-12">
                         <div class="card widget-1">
                             <div class="card-body">
                                 <div class="widget-content">
@@ -184,18 +186,13 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
 
                 </div>
             </div>
 
 
-                    
-
-            
-         
-
-             <div class="col-xxl-auto col-xl-12 col-sm-6 box-col-6">
+             {{-- <div class="col-xxl-auto col-xl-12 col-sm-6 box-col-6">
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="card widget-1">
@@ -219,12 +216,13 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
+
                     {{-- <div class="col-xxl-12 col-xl-6 box-col-12">
                         <div class="card widget-1 widget-with-chart">
                             <div class="card-body">
                                 <div>
-                                   <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
+                                   <h4>TEST </h4><span class="f-light">TEST</span>
                                 </div>
                                 <div class="profit-chart">
                                     <div id="profitchart"></div>
@@ -775,63 +773,64 @@
 
                    // const pastMonthVisits = response.data.PastMonthVists;
                    // const currentMonthVisits = response.data.CurrMonthVists ;
-                   console.log(response.data.currMonthDayWise) ;
+                   console.log("ob " ,response.data) ;
+
 
                    let visitsData =  response.data.currMonthDayWise ;
 
-
                     // Get current month and year
-                        const currentDate = new Date();
-                        const currentMonth = currentDate.getMonth() + 1;
-                        const currentYear = currentDate.getFullYear();
+                    const currentDate = new Date();
+                    const currentMonth = currentDate.getMonth() + 1;
+                    const currentYear = currentDate.getFullYear();
 
-                        // Get number of days in the current month
-                        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+                    // Get number of days in the current month
+                    const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
 
-                        // Formatting data for Chart.js
-                        const days = [];
-                        const visits = [];
+                    // Formatting data for Chart.js
+                    const days = [];
+                    const visits = [];
 
+                    //! Loop through days of the month
+                    for (let i = 1; i <= daysInMonth; i++) {
+                        const visitCount = visitsData[i.toString()] || 0; 
+                        days.push(i.toString());
+                        visits.push(visitCount);
+                    }
 
-                        for (let i = 1; i <= daysInMonth; i++) {
-                            const day = i < 10 ? '0' + i : '' + i; 
-                            
-                            days.push(day); 
-                            visits.push(visitsData[day] || 0); 
-                        }
-
-                        // Data for Chart.js
-                        const data = {
-                            labels: days,
-                            datasets: [
-                                {
-                                    label: 'Daily Visits',
-                                    data: visits,
-                                    backgroundColor: 'rgba(54, 162, 235, 0.5)', 
-                                    borderColor: 'rgba(54, 162, 235, 1)',
-                                    borderWidth: 1
-                                }
-                            ]
-                        };
-
-                        const ctx = document.getElementById('monthDaysVisitCharts').getContext('2d');
-
-                        const visitsChart = new Chart(ctx, {
-                            type: 'bar',
-                            data: data,
-                            options: {
-                                scales: {
-                                    yAxes: [{
-                                        ticks: {
-                                            beginAtZero: true
-                                        }
-                                    }]
-                                },
-                                barPercentage: 0.3, // Adjust the width of the bars
-                                categoryPercentage: 0.9 // Adjust the space between bars
+                    // Data for Chart.js
+                    const data = {
+                        labels: days,
+                        datasets: [
+                            {
+                                label: 'Daily Visits',
+                                data: visits,
+                                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
                             }
-                        });
-              })
+                        ]
+                    };
+
+                    // Chart.js configuration
+                    const ctx = document.getElementById('monthDaysVisitCharts').getContext('2d');
+                    const visitsChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: data,
+                        options: {
+                            scales: {
+                                yAxes: [{
+                                    ticks: {
+                                        beginAtZero: true
+                                    }
+                                }]
+                            },
+                            barPercentage: 0.3,
+                            categoryPercentage: 0.9
+                        }
+                    });
+
+
+            })
               .catch(error => {
                 console.error('Error:', error);
               });

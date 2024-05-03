@@ -6,7 +6,7 @@
             <div class="page-title">
               <div class="row">
                 <div class="col-6">
-                  <h4>Restaurants List</h4>
+                  <h4>Table List</h4>
                 </div>
                 <div class="col-6">
                   <ol class="breadcrumb">
@@ -14,7 +14,7 @@
                         <svg class="stroke-icon">
                           <use href="assets/svg/icon-sprite.svg#stroke-home"></use>
                         </svg></a></li>
-                    <li class="breadcrumb-item">Restaurants List</li>
+                    <li class="breadcrumb-item">Table List</li>
                   </ol>
                 </div>
               </div>
@@ -27,7 +27,7 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id="basic-1">
+                      <table class="display" id="viewTableListTable">
                         <thead>
                           <tr>
                             <th>Sr No</th>
@@ -38,12 +38,11 @@
                             <th>Restaurant</th>
                             <th>Online Status</th>
                             <th>Occupied</th>
-                          {{-- occupied --}}
 							              <th>Actions</th>
 
                           </tr>
                         </thead>
-                        <tbody   id='viewTableListTable'>
+                        <tbody   >
 
 						</tbody>
                       </table>
@@ -71,6 +70,12 @@
   $(document).ready(() => {
 
     const fetchAllTableList = () => {
+
+        const restaurantTable = $('#viewTableListTable') ;
+        if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
+         
          
              $.ajax({
                     url: "{{ route('tab.fetch_table_list')}}",
@@ -78,41 +83,46 @@
                     dataType: 'json',
                     success: function(data) {
                        // console.log("Res " , data)
-                        const restaurantTable = $('#viewTableListTable') ;
+                        
                          console.log("Test " ,data)
-                       
-                         restaurantTable.empty();
-
-                             // Loop through each object in the data array
-                        $.each(data, function(index, item) {
-                                              // Create a new table row
-                            var row = $('<tr>');
-
-                            // Append table cells for each property of the object
-                              row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.table_unique_id));
-                              row.append($('<td>').text(item.table_no));
-                              row.append($('<td>').text(item.min_cover));
-                              row.append($('<td>').text(item.max_cover));
-                              row.append($('<td>').text(item.restauratn_name));
-                              row.append($('<td>').text(item.online_status == 1 ? "Yes" : "No" ));
-                              row.append($('<td>').text(item.occupied == 1 ? "Yes" : "No" ));
-
-
-                              let actionTemplate = `<ul class="action justify-content-center"> 
-                                      <li class="edit" ><i data-id=${item.id}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
+                      
+                        
+                        restaurantTable.DataTable({
+                               data: data,
+                        columns: [
+                            { data: null }, 
+                            { data: 'table_unique_id'}, 
+                            { data: 'table_no' },
+                            { data: 'min_cover' },
+                            { data: 'max_cover' },
+                            { data: 'restauratn_name' },
+                            { data: 'online_status' },
+                            { data: 'occupied' },
+                            { 
+                                data: 'id',
+                                render: function (data, type, row) {
+                                    return `<ul class="action justify-content-center"> 
+                                            <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
-                                      <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.id}></i>
-                                      </li>
-                                    </ul>
-                             ` ;
+                                    </ul>` ;
+                                } 
+                            }
+                        ],
+                        "paging": true,
+                        "info": true,
+                        "language": {
+                            "emptyTable": "No data available"
+                        },
+                        "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                            // Dynamically generate Sr No
+                            $("td:first", nRow).html(iDisplayIndex + 1);
+                            return nRow;
+                        },
+                          })
 
-                            row.append($('<td>').html(actionTemplate));
-                             restaurantTable.append(row);
-                         });
-                                
-                            //! delete or remove restuarnt from list
-                            $('.removeTabList').click((e)=>{
+
+
+                              restaurantTable.on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
                               
                                $.ajax({
@@ -137,7 +147,8 @@
                             })
 
                             //!  updateRestList  restuarnt from list
-                            $('.updateTabList').click((e)=>{
+
+                            restaurantTable.on('click' ,'.updateTabList',(e)=>{
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
                               var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId;
                               // Redirect the user to the constructed URL

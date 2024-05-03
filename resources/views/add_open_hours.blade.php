@@ -53,7 +53,7 @@ input:disabled {
                         ======================================================================= --}}
 
                         
-                                <form action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
+                                <form onsubmit="return validateForm()" action="{{route('time.register_shiftTiming_data')}}" method="post" id="addShiftTiming">
                                     @csrf
                                     <div class="form-group">
                                         <label for="restaurant_id">Restaurant <span class="required-indicator">*</span></label>
@@ -63,10 +63,7 @@ input:disabled {
                                         </select>
                                     </div>
 
-                               {{-- <div class="form-group">
-                                 <label for="shiftName">Shift Name  <span class="required-indicator">*</span></label>
-                                  <input type="text" class="form-control" id="shiftName" name="shiftName" placeholder="Enter shift name" required>
-                                </div> --}}
+
 
                                   <div class="form-group">
                                   <p class="alert alert-warning">Turn on the button to mark day leave .</p>
@@ -228,9 +225,9 @@ input:disabled {
  {{--!! script added for toggle --}}
   <script>
     function toggleTimes(day) {
-      var toggleButton = document.getElementById("flexSwitchCheckDefault" + day.charAt(0).toUpperCase() + day.slice(1));
-      var startTimeInput = document.getElementById(day + "_startTime");
-      var endTimeInput = document.getElementById(day + "_endTime");
+      let toggleButton = document.getElementById("flexSwitchCheckDefault" + day.charAt(0).toUpperCase() + day.slice(1));
+      let startTimeInput = document.getElementById(day + "_startTime");
+      let endTimeInput = document.getElementById(day + "_endTime");
 
       if (toggleButton.checked) {
         startTimeInput.setAttribute("disabled", true); //
@@ -246,7 +243,43 @@ input:disabled {
 
 
 <script>
+
+
+        function validateForm() {
+                    // Array to store days and their corresponding start and end time inputs
+                    let days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+                    // Iterate through each day
+                    for (let i = 0; i < days.length; i++) {
+                        // Get the start and end time input elements for the current day
+                        let startTimeInput = document.getElementById(days[i] + '_startTime');
+                        let endTimeInput = document.getElementById(days[i] + '_endTime');
+
+                        // Get the values of the start and end time inputs
+                        let startTimeValue = startTimeInput.value;
+                        let endTimeValue = endTimeInput.value;
+
+                        // Split the time values to get hours and minutes
+                        let startComponents = startTimeValue.split(':');
+                        let endComponents = endTimeValue.split(':');
+                        let startHours = parseInt(startComponents[0]);
+                        let endHours = parseInt(endComponents[0]);
+                        let startMinutes = parseInt(startComponents[1]);
+                        let endMinutes = parseInt(endComponents[1]);
+
+                        // Check if end time is after midnight and start time is in the morning
+                        if ((endHours < startHours || (endHours === startHours && endMinutes < startMinutes)) && (endHours !== 0 || endMinutes !== 0)) {
+
+                            NotifyMsg("End time for " + days[i] + " cannot be before start time"  , 2500) ;
+                            return false; // Prevent form submission
+                        }
+                    }
+                    return true; 
+                }
+
+
   $(document).ready(()=>{
+
 
       $('#restaurant_id').select2();
 
@@ -283,11 +316,11 @@ input:disabled {
 
         const changeRestaurant = (id='') =>{
                     if(id == '' || id  <= 0){
-                        var inputs = $("#addShiftTiming input");
+                        let inputs = $("#addShiftTiming input");
                         inputs.prop("disabled", true);
                         inputs.css("background-color", "#d3d3d3");
                      }else{
-                        var inputs = $("#addShiftTiming input");
+                        let inputs = $("#addShiftTiming input");
                         inputs.prop("disabled", false);
                         inputs.css("background-color", "#fff");
                             $('.timepicker').timepicker({
@@ -316,11 +349,11 @@ input:disabled {
 
     //! add the shifttiming
    $('.add-time-btn').click(function(){
-        var day = $(this).data('day');
-        var existingRow = $('.day-checkbox-input[value="' + day + '"]').closest('.row');
+        let day = $(this).data('day');
+        let existingRow = $('.day-checkbox-input[value="' + day + '"]').closest('.row');
         
         // Create a new time input box
-        var newTimeInput = document.createElement('div');
+        let newTimeInput = document.createElement('div');
         newTimeInput.className = 'col-3 time-input';
         newTimeInput.innerHTML = '<input type="time" class="form-control" name="' + day + '_startTimes[]" required>';
         

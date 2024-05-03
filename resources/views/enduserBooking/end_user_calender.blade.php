@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Fuud">
+    <meta name="keywords" content="Fuud">
+    <meta name="author" content="pixelstrap">
+    <link rel="icon" href="{{asset('assets/images/favicon.png')}}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{asset('assets/images/favicon.png')}}" type="image/x-icon">
+    <title>Fuud</title>
+    <!-- Google font-->
+    <link href="https://fonts.googleapis.com/css?family=Rubik:400,400i,500,500i,700,700i&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i,900&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/font-awesome.css') }}">
+    <!-- ico-font-->
+    <link rel="stylesheet" type="text/css"  href="{{asset('assets/css/vendors/icofont.css') }}">
+    <!-- Themify icon-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/themify.css')}}">
+    <!-- Flag icon-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/flag-icon.css')}}">
+    <!-- Feather icon-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/feather-icon.css')}}">
+    <!-- Plugins css start-->
+    <!-- Plugins css Ends-->
+	<link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/flatpickr/flatpickr.min.css')}}">
+    <!-- Bootstrap css-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/bootstrap.css')}}">
+    <!-- App css-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/style.css')}}">
+
+    <link id="color" rel="stylesheet" href="{{asset('assets/css/color-1.css')}}" media="screen">
+    <!-- Responsive css-->
+    <link rel="stylesheet" type="text/css" href="{{asset('assets/css/responsive.css')}}">
+
+    {{--  customer styles --}}
+     <style>
+	  .card .card-header {
+	  padding: 15px;}
+	  
+	  .card .card-header .card-header-right {
+	  top: 15px;}
+	  
+	  .card {
+	  margin-bottom: 10px;}
+	  .card .card-body {
+            padding: 15px;
+        }
+            
+	  .widget-1 { margin-bottom: 10px;}
+	  .col-md-2{width:20%}
+	  
+	  @media (max-width: 575px) {
+        .col-md-2{width:50%}
+        .col-6{width:100%}
+    }
+    .selectedReservAvalContainer {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
+            border: 0.1rem solid rgba(0, 0, 0, 0.3);  ;
+    }
+    .reservAvailTimeSlot{
+         cursor: pointer;
+    }
+
+     .widget-1 {
+            transition: box-shadow 0.3s; 
+        }
+        .widget-1:hover:not(.selected) {
+
+        }
+
+	  </style>
+  </head>
+  <body>
+    <!-- login page start-->
+    <div class="container-fluid p-0" id="reservCalenderContainer">
+      <div class="row m-0">
+        <div class="col-12 p-0">    
+          <div class="login-card login-dark">
+            <div>
+              <div>
+                <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+            
+                </div>
+              <div class="login-main" style="width:550px;"> 
+                
+                    <div class="row g-4">
+                      <div class="col-12">
+                        <div class="input-group main-inline-calender">
+                          <input class="form-control mb-2" id="inline-calender"   type="date">
+                        </div>
+                      </div>
+					  
+					  <div class="col-12">
+					  <label>Guests</label>
+					  <div class="touchspin-wrapper">
+                        <button class="decrement-touchspin btn-touchspin btn-dark touchspin-secondary"><i class="fa fa-minus"> </i></button>
+                        <input class="input-touchspin spin-outline-dark" id="no_of_guest" type="number" min="1"  value="1" style="width:84.5%;" readonly>
+                        <button class="increment-touchspin btn-touchspin btn-dark touchspin-secondary"><i class="fa fa-plus"> </i></button>
+                      </div>
+					  </div>
+					  <div class="col-12">
+					  <label>Time</label>
+					  <div class="input-group">
+                            <input class="form-control flatpickr-input active" id="preloading-time" type="text" readonly="readonly">
+                            </div>
+					  </div>
+					  
+					  <div class="col-12">
+                          <div class="text-end"><button id='checkAvailForRestaurant' class="btn w-100 btn-dark ">Check Availibility</button></div>
+                        </div>
+					  
+                    </div>
+				</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="container-fluid p-0" id='reservAvalSlugTimeSlots' style="display:none;">
+            <div class="row m-0">
+                <div class="col-md-12 p-0">
+                    <div class="login-card login-dark">
+                        <div class="col-md-6 mx-auto">
+                            <div>
+                                 <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                        <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <button class="btn" id="goBackReservSlot"><i class="fa fa-long-arrow-left fa-2x"></i></button>
+
+                                    {{--! append the card header data   --}}
+                                    <div class="card-header-right" id="slotHeaderForTheDays">
+                                        Wed, 15 May · 2 Guests · 19:00
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- data for the the timeslots show here  -->
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row  g-4" id="reservMainSlotContainer">
+
+                                        <div class="col-12">
+                                            <h5 id ='reservAvailDayName'>Saturday, 4 May</h5>
+                                        </div>
+
+                                    <div class="row  g-4" id='reservAvailTimeSlotContainer'>
+                                        <div class="col-md-6">
+                                            <div class="card widget-1">
+                                                <div class="card-body">
+                                                    <div
+                                                        class="widget-content text-center mx-auto">
+                                                        <div>
+                                                            <h6>18:00</h6><span
+                                                                class="f-light">Dining
+                                                                Room</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            
+
+                        {{--! add the other cards for the time slots here  --}}
+                            {{-- <div class="card">
+                                <div class="card-header">
+                                    Other dates with availability at OMA
+                                </div>
+
+                            </div> --}}
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+    </div>
+
+        {{--! avaialble slug guest Container  --}}
+        <div class="container-fluid p-0" id='reservAvalSlugGuestContainer' style="display:none;">
+            <div class="row m-0">
+                <div class="col-md-12 p-0">
+                    <div class="login-card login-dark">
+                        <div class="col-md-6 mx-auto">
+                            <div>
+                                <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                                <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <button class="btn" id="goBackReservSlotTimes"><i class="fa fa-long-arrow-left fa-2x"></i></button>
+
+                                    {{--! append the card header data   --}}
+                                    <div class="card-header-right" id="slotHeaderForTheDays">
+                                        Wed, 15 May · 2 Guests · 19:00
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- data for the the timeslots show here  -->
+                            <div class="card">
+                                <div class="card-body">
+
+                                        <div class="d-flex justify-content-center text-center" id='reservGuestContainer' style="display:none;">
+                                                <button type="button" class="btn btn-outline-dark mb-3 continueUserBookings" data-type="guest" 
+                                                    id="continueUserBookings">Continue as Guest</button>
+                                        </div>
+                                                                
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        {{--! guest form here  --}}
+
+        <div class="container-fluid p-0" id='reservAvalSlugGuestDetailsForm' style="display:none;">
+            <div class="row m-0">
+                <div class="col-md-12 p-0">
+                    <div class="login-card login-dark">
+                        <div class="col-md-6 mx-auto">
+                            <div>
+                                 <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                        <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <button class="btn" id="goBackReservGuestDetails"><i class="fa fa-long-arrow-left fa-2x"></i></button>
+
+                                    {{--! append the card header data   --}}
+                                    <div class="card-header-right" id="slotHeaderForTheDays">
+                                        Wed, 15 May · 2 Guests · 19:00
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- data for the the timeslots show here  -->
+                            <div class="card">
+                                <div class="card-body p-4">
+                                    <div class="row  g-4" ">
+                     
+                                                <form id="guestFormData"  class="form bookingCustomerForm">
+                                                        <h5 id="formHeaderTag">Guest mandatory Details</h5>
+                                                        <div class="form-group mt-3">
+                                                            <label for="guestFirstName">First Name <span class="required-indicator">*</span></label>
+                                                            <input type="text" class="form-control" id="guestFirstName" name="guest_fname" placeholder="Enter first name" required>
+                                                        </div>
+                                                        
+                                                        <div class="form-group mt-3">
+                                                            <label for="guestlastName">last Name <span class="required-indicator">*</span></label>
+                                                            <input type="text" class="form-control" id="guestLasttName" name="guest_lname" placeholder="Enter last name" required>
+                                                        </div>
+                                                        
+                                                        <div class="form-group mt-3">
+                                                            <p class="alert alert-warning mt-3" id="emailRegUserStrict" style="display:none;">Email can't be Changed...</p>
+                                                            <label for="guestEmail">Email </label>
+                                                            <input type="email" class="form-control" id="guestEmail" name="guest_email" placeholder="Enter email" required>
+                                                        </div>
+
+                                                        <div class="form-group mt-3">
+                                                        <p class="alert " id="phonenoValidationMSg" style='display:none;'></p>
+                                                            <label for="guestPhone">Phone <span class="required-indicator">*</span></label>
+                                                            <input type="tel" class="form-control" id="guestPhone" name="guest_phone" placeholder="Enter phone number" required>
+                                                        </div>
+                                                        
+                                                        </div>
+                                                        <div class="row mt-2">
+                                                            <div class="col">
+                                                            <div class="text-end">
+                                                                <button class="btn btn-outline-dark" id="saveGuestInfoBook">Save</button>
+                                                            </div>
+                                                        </div>
+                                                </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        {{--! add the final booking page --}}
+                {{-- <div class="container-fluid p-0" id='reservAvalSlugGuestContainer' style="display:none;">
+                    <div class="row m-0">
+                        <div class="col-md-12 p-0">
+                            <div class="login-card login-dark">
+                                <div class="col-md-6 mx-auto">
+                                    <div>
+                                        <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                                        <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+                                    </div>
+                                    <!-- data for the the timeslots show here  -->
+                                    <div class="card">
+                                        <div class="card-body">
+                                                <div class="d-flex justify-content-center text-center" id='reservGuestContainer' style="display:none;">
+                                                        <h4>Your Booking has been successful</h4>
+                                                </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        </div> --}}
+
+
+            <!-- latest jquery-->
+            <script src="{{asset('assets/js/jquery.min.js')}}"></script>
+            <!-- Bootstrap js-->
+            <script src="{{asset('assets/js/bootstrap/bootstrap.bundle.min.js')}}"></script>
+            <!-- feather icon js-->
+            <script src="{{asset('assets/js/icons/feather-icon/feather.min.js')}}"></script>
+            <script src="{{asset('assets/js/icons/feather-icon/feather-icon.js')}}"></script>
+            <!-- scrollbar js-->
+            <script src="{{asset('assets/js/flat-pickr/flatpickr.js')}}"></script>
+            <script src="{{asset('assets/js/flat-pickr/custom-flatpickr.js')}}"></script>
+            <script src="{{asset('assets/js/touchspin_2/custom_touchspin.js')}}"></script>
+            <!-- Sidebar jquery-->
+            <script src="{{asset('assets/js/config.js')}}"></script>
+            <!-- Plugins JS start-->
+            <!-- Plugins JS Ends-->
+            <!-- Theme js-->
+            <script src="{{asset('assets/js/script.js')}}"></script>
+            <script src="{{ asset('assets/js/notify/index.js') }}"></script>
+            <script src="{{ asset('assets/js/notify/bootstrap-notify.min.js') }}"></script>
+
+
+        {{--! custom script here  --}}
+        <script>
+            //! disabled the past dates for the calender
+            //! Initialize Flatpickr
+            $(document).ready(() => {
+
+                const NotifyMsgPop = (msg , time = false) => {
+
+                        //! if session message not set dont call the notify
+                        let delay = 1000 ;
+
+                        if(time != false){
+                            delay = time ;
+                        }
+                            if(msg != 0){
+                            (function ($) {
+                                "use strict";
+                                var notify = $.notify(
+                                    `<i class="fa fa-bell-o"></i><strong>${ msg}</strong>`,
+                                    {
+                                        type: "theme",
+                                        allow_dismiss: true,
+                                        delay: delay,
+                                        showProgressbar: true,
+                                        timer: 300,
+                                        animate: {
+                                            enter: "animated fadeInDown",
+                                            exit: "animated fadeOutUp",
+                                        },
+                                    }
+                                );
+                            })(jQuery);
+                        };
+                    }
+
+                const hideUnhideContainer  = (flag = true) =>{
+                    if(flag){
+                        $('#reservAvalSlugTimeSlots').show() ;
+                        $('#reservCalenderContainer').hide() ;
+                    }else{
+                         $('#reservAvalSlugTimeSlots').hide() ;
+                        $('#reservCalenderContainer').show() ;
+                    }
+                          
+                }
+
+
+            // Set up Flatpickr and handle date selection
+            flatpickr("#inline-calender", {
+                inline: true,
+                minDate: "today",
+                dateFormat: "d-m-Y",
+                defaultDate: "today",
+        
+            });
+
+            //! set the flatpicker and handle time
+            flatpickr("#preloading-time", {
+                enableTime: true, 
+                noCalendar: true ,
+                dateFormat: "H:i", 
+                defaultDate: "12:00" 
+                
+            });
+
+
+        function renderReservationActions()
+        {
+            $('#checkAvailForRestaurant').click((e)=>{
+                e.preventDefault() ;
+                console.log("check ") ;
+                const getReservSlug = $.trim(@json($reservSlug)) ;
+                let getSelectedDate = $('.flatpickr-input').val() ;
+                const getSelectedTime = $('#preloading-time').val() ;
+                const noOfGuests = $('#no_of_guest').val() ;
+
+
+                //! get the day with selected date
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const getWeekofDay =  days[new Date(getSelectedDate.split('-').reverse().join('-')).getDay()];
+                let today = new Date();
+                const  getCurrTime = today.getHours() + ":" + today.getMinutes() + ":00" ;
+
+                //! get month dayname and the year of it from selected            
+                function getMonthNameAndDate(dateString) {
+                    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                    const [day, monthIndex, year] = dateString.split('-').map(Number); // Destructuring and mapping to convert to numbers
+                    const monthName = months[monthIndex - 1]; 
+                    return { monthName, date: day  , year}; 
+                }
+
+                // Example usage
+                //const date = '02-04-2024';
+                const { monthName, date: day  , year} = getMonthNameAndDate(getSelectedDate);
+                console.log('Month Name:', monthName , year); 
+
+                //! make the data here
+                const makeSlugRequestData = {
+                        getReservSlug:getReservSlug ,
+                        getSelectedDate:getSelectedDate ,
+                        getWeekofDay: getWeekofDay ,
+                        getSelectedTime:getSelectedTime ,
+                        noOfGuests :noOfGuests  ,
+                        getCurrTime :getCurrTime ,
+                        _token:"{{csrf_token()}}"
+                };
+                
+                    if(noOfGuests < 1 ){
+                        NotifyMsgPop("No of Guests Can't be Zero" , 2000) ;
+                        
+                        return  ;
+                    }
+
+
+                $.ajax({
+                    type:"POST" ,
+                    url:"{{route('reserv.fetch_reserve_details_with_slug')}}" ,
+                    data: makeSlugRequestData ,
+                    success:(response)=>{
+                        console.log("slug" , response) ;
+
+                        if(response.status){
+                            const reserverSlugTimeSlotsShow = $('#reservAvailTimeSlotContainer') ;
+                            const getTheSlotHeaderTime = $('#slotHeaderForTheDays') ;
+                            const reservAvailDayName = $('#reservAvailDayName') ;
+
+                            reservAvailDayName.empty() ;
+                            reservAvailDayName.text(`${getWeekofDay}, ${day} ${monthName}`)
+
+                            getTheSlotHeaderTime.empty() ;
+                            getTheSlotHeaderTime.append(`${getWeekofDay.slice(0,3)} ,  ${day} ${monthName} · ${noOfGuests} Guests ${getSelectedTime}`) ;
+
+                        
+                            let slotArr = response.data ;
+                           
+
+                            hideUnhideContainer(true) ;
+                            if(slotArr.length > 0){
+                        
+                            reserverSlugTimeSlotsShow.empty() ;
+                            reserverSlugTimeSlotsShow.show() ;
+                            slotArr.forEach((item) =>{
+                                console.log(item)
+                                    let [hour, minute] = item.slot_time.split(':');
+                                    let actualTime = `${hour}:${minute}`;
+
+                                    let createSlotTemplateHere = `
+                                        <div class="col-md-6 reservAvailTimeSlot" data-reserv-date=${getSelectedDate} data-day=${item.day_of_week} data-slot-time=${item.slot_time} data-rest-id=${item.rest_id}
+                                                                    data-shiftname=${item.shift_name}>
+                                                            <div class="card widget-1">
+                                                                <div class="card-body">
+                                                                    <div
+                                                                        class="widget-content text-center mx-auto">
+                                                                        <div>
+                                                                            <h6>${actualTime}</h6><span
+                                                                                class="f-light">
+                                                                                ${item.shift_name} 
+                                                                                </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                            ` ;
+                                    
+                                    
+                                            reserverSlugTimeSlotsShow.append(createSlotTemplateHere) ;
+                            })
+                                    console.log(reserverSlugTimeSlotsShow)
+                                    reserverSlugTimeSlotsShow.on('click', '.reservAvailTimeSlot', function(){
+                                                $('.widget-1').removeClass('selectedReservAvalContainer');
+                                                $(this).find('.widget-1').addClass('selectedReservAvalContainer');
+
+                                                //! Get data attributes of the clicked box
+                                                let  sSelectedDay = $(this).data('day');
+                                                let  sSelectedTime = $(this).data('slot-time');
+                                                let  sSelectedRestId = $(this).data('rest-id');
+                                                let  sSelectedShiftName = $(this).data('shiftname');
+                                                let  sSelectedReserveDate = $(this).data('reserv-date');
+
+                                                $('#reservGuestContainer').show();
+                                                 reserverSlugTimeSlotsShow.hide() ;
+
+                                                //! fucntion here to hide and unhide previous
+                                                 const mainContainerSlot  = $('#reservAvalSlugTimeSlots') ;
+                                                 const guestContainerButton  = $('#reservAvalSlugGuestContainer') ;
+
+                                                 mainContainerSlot.hide()  ;
+                                                 guestContainerButton.show() ;
+
+
+                                                 //! get the form for the guest
+                                                //! click the guest button and open the guest form 
+                                                $('#continueUserBookings').click((e) =>{
+                                                    e.preventDefault() ;
+                                                    
+                                                    const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
+                                                    console.log("here " , getGuestSlugContiainerForm) ;
+                                                    guestContainerButton.hide() ;
+                                                    getGuestSlugContiainerForm.show() ;
+
+                                                    //! book the guest data here and register
+
+                                                    $('#saveGuestInfoBook').click((e)=>{
+                                                        e.preventDefault() ;
+
+                                                        const formDataGuest = new FormData(document.getElementById('guestFormData'));
+                                                        formDataGuest.append('rest_id' , sSelectedRestId ) ;
+                                                        formDataGuest.append('time_slot' , sSelectedDay ) ;
+                                                        formDataGuest.append('bussiness_hour_day' , sSelectedDay ) ;
+                                                        formDataGuest.append('bussiness_hour_time' , sSelectedTime)
+                                                        formDataGuest.append('no_of_guests' , noOfGuests)
+                                                        formDataGuest.append('booked_date' , getSelectedDate)
+                                                        formDataGuest.append('_token' , "{{csrf_token()}}")
+
+                                                   
+                                                      
+                                                        
+                                                        console.log(formDataGuest) ;
+
+                                                        $('#saveGuestInfoBook').prop('disabled', true) ;
+
+                                                            //! add the all selected data for the booking
+                                                            $.ajax({
+                                                                type:"POST" ,
+                                                                url : "{{route('reserv.book_enduser_guest')}}",
+                                                                data : formDataGuest ,
+                                                                contentType: false, 
+                                                                processData: false,
+                                                                success:(data) => {
+                                                                        if(data.status){
+                                                                            window.location.href = "{{route('reserv.booking_successfull_end_user')}}" ;
+                                                                        }
+                                                                    if(data.status === false ){
+                                                                                NotifyMsgPop("{{config('workflow.E5')}}") ;
+                                                                                
+                                                                                setTimeout(() => {
+                                                                                    window.location.reload() ;
+                                                                                } , 3000) ;
+                                                                                
+                                                                        }
+                                                                }
+                                                            })
+                                                    })
+                                                
+                                                })
+                                    });
+                           
+                        
+                         }else{
+
+                                 let emptyTemplate = `
+                                        <div class="col" >
+                                                                    <div class="row p-4">
+                                                                        <div class="col">
+                                                                        <h6>No Time Slot Available . !! Please Choose Another Date</h6>
+                                                                        </div>
+                                                                    
+                                                                    </div>
+                                                        </div>
+                                                            ` ;
+                                    
+                                            reserverSlugTimeSlotsShow.empty();
+                                            reserverSlugTimeSlotsShow.show() ;
+                                            reserverSlugTimeSlotsShow.append(emptyTemplate) ;
+                            hideUnhideContainer(true) ;
+                         }
+                        }
+                        
+                    }
+                })
+            })
+        }
+
+        renderReservationActions() ;
+
+                //! got back add on the slots
+                $('#goBackReservSlot').click((e)=>{
+                    e.preventDefault() ;
+                    hideUnhideContainer(false) ;
+
+                })
+
+                $('#goBackReservSlotTimes').click((e)=>{
+                    e.preventDefault() ;
+                    hideUnhideContainer(false) ;
+                
+                    $('#reservAvalSlugGuestContainer').hide() ;
+                    renderReservationActions() ;
+
+                    $('#reservAvalSlugTimeSlots').removeClass('.widget-1').addClass('selectedReservAvalContainer');
+                    $('#reservAvalSlugTimeSlots').find('.widget-1').addClass('selectedReservAvalContainer');
+
+
+                })
+
+                $('#goBackReservGuestDetails').click((e)=>{
+                    e.preventDefault() ;
+                    hideUnhideContainer(false) ;
+
+                      document.getElementById("guestFormData").reset();
+                    $('#reservAvalSlugGuestDetailsForm').hide() ;
+                    renderReservationActions() ;
+
+
+
+                })
+
+            })
+            
+        </script>
+  </body>
+</html>

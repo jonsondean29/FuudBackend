@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('restaurants', function (Blueprint $table) {
-            $table->integer('use_third_party_check')->after('subregion')->default(0) ;
-            $table->string('use_third_party_book_url')->after('use_third_party_check')->nullable(true);
+        Schema::table('fuud_customer_details', function (Blueprint $table) {
+            $table->integer('type')-> after('cust_postal')->default(2)->nullable(false);
         });
     }
 
@@ -22,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('restaurants', function (Blueprint $table) {
+        Schema::table('fuud_customer_details', function (Blueprint $table) {
             //
         });
     }
