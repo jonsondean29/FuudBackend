@@ -154,7 +154,7 @@ class AuthenticationController extends Controller
                 $sCustFullName = $sVerifyCustomer->cust_first_name ." ".  $sVerifyCustomer->cust_last_name  ;
                 session(['customer_id'=> $sVerifyCustomer->cust_id , 'customer_name' => $sCustFullName ,
                  'customer_mail' => $sVerifyCustomer->cust_email_id , 'customer_profile_pic' =>  $sVerifyCustomer->cust_profile_pic ,
-                 'customer_type' => $sVerifyCustomer->type ,  'customer_type_name' => $sVerifyCustomer->typeName ]) ;
+                 'customer_type' => (int)$sVerifyCustomer->type ,  'customer_type_name' => $sVerifyCustomer->typeName ]) ;
 
                 //! redirection after auth
                 return  redirect()->route('customer.admin_panel') ;

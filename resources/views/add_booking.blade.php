@@ -133,7 +133,7 @@
                                              $('#changeCustEmailModel').modal('hide') ;
 
                                             // Construct the URL
-                                            var url = "{{ route('book.add_user_bookings') }}?type=" + encodeURIComponent(getType) + "&email=" + encodeURIComponent(EmailUser);
+                                            let url = "{{ route('book.add_user_bookings') }}?type=" + encodeURIComponent(getType) + "&email=" + encodeURIComponent(EmailUser);
 
                                             // Navigate to the URL
                                             window.location.href = url;

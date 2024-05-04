@@ -64,7 +64,7 @@ class BookingManagemnet extends Controller
 
 
         try{
-            // 'reg_user_fname' ,'reg_user_lname' , 'reg_user_email' ,'reg_user_phone' ,'no_of_guests' , 'rest_id' , 'added_by' ,'deleted'] ;
+
             //! add the user details here
             $sRegUser = new RegistrationUserModel() ;
             $sRegUser->reg_user_fname = $req->guest_fname ;
@@ -73,54 +73,69 @@ class BookingManagemnet extends Controller
             $sRegUser->reg_user_phone = $req->guest_phone ;
             $sRegUser->no_of_guests = (int)$req->no_of_guests ;
             $sRegUser->rest_id = (int)$req->rest_id ;
-            $sRegUser->is_reg  = $req->is_reg ? $req->is_reg  : '0' ;
+            $sRegUser->is_reg  = $req->is_reg != null ? $req->is_reg  : '0' ;
             $sRegUser->added_by = session('customer_id') !== null ?  session('customer_id') : 0 ;
 
             $sUserId = $sRegUser->save() ;
+
+            //! fetch the customer owner details
+            $sFetchOwnermail = DB::table('restaurants as rest')
+                                ->leftJoin('fuud_customer_details as cust' , 'cust.cust_id','=' , 'rest.added_by') 
+                                ->where('rest.id' ,'='  ,(int)$req->rest_id ) 
+                                ->select('cust.cust_email_id' , 'rest.name as restName')
+                                ->first();
+            
             
             if($sRegUser->reg_user_id){
+                
                 $sBook = new BookingManagemnetModel() ;
                 $sBook->user_id = $sRegUser->reg_user_id ;
                 $sBook->time_slot = $req->time_slot ;
                 $sBook->bussiness_hour_day = $req->bussiness_hour_day ;
                 $sBook->bussiness_hour_time = $req->bussiness_hour_time ;
-                $sBook->booked_date = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
+                $aBookedDate = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
+                $sBook->booked_date = $aBookedDate ;
                 $sBook->added_by = session('customer_id') !== null ?  session('customer_id') : 0  ;
                 $sBook->deleted = '0' ;
                 
-    
+
                 //! optional
                 $sBook->table_id = isset($req->table_id) ? $req->table_id : 0   ;
                 
                 $sBook->total_price = isset($req->total_price) ? $req->total_price : "N/A" ;
+
+                //! generate the uniques booking id and save 
+                $sGetBookingUniqueId = $this->generateBookingID($sFetchOwnermail->restName , $req->guest_fname  )  ;
+                $sBook->booking_unique_id = $sGetBookingUniqueId  ;
+
+                //! get the restaurant Map url 
+                $sUrl = $req->url_maps ;
+
                 $sBookingId = $sBook->save() ;
     
                 if($sBookingId){
+                    $sDayConvert = ucfirst($req->bussiness_hour_day) ;
+                    $aBookedDateConverted =  date('Y-m-d', strtotime($aBookedDate)) ;
                     
-                    $sMsg = "Your Booking Has been Successfull  on  {$req->bussiness_hour_time} {$req->bussiness_hour_day}" ;
-                    Mail::to($sRegUser->reg_user_email)->send(new BookingSuccessMail($sMsg)) ;
+                    //!mail to the user
+                    $sMsg = "Your booking has been successfully scheduled for {$req->bussiness_hour_time} on {$sDayConvert} {$aBookedDateConverted} {$sFetchOwnermail->restName}  . Your Booking ID is: {$sGetBookingUniqueId}." ;
+                   
+                    Mail::to($sRegUser->reg_user_email)->send(new BookingSuccessMail($sMsg , $sUrl , false )) ;
 
-                    $sFetchOwnermail = DB::table('restaurants as rest')
-                                        ->leftJoin('fuud_customer_details as cust' , 'cust.cust_id','=' , 'rest.added_by') 
-                                        ->where('rest.id' ,'='  ,(int)$req->rest_id ) 
-                                        ->select('cust.cust_email_id' , 'rest.name as restName')
-                                        ->first();
-                                        
-                    $sOwnerMsg = "Booking Confirm for {$req->guest_fname} {$req->guest_lname} on {$req->bussiness_hour_time} {$req->bussiness_hour_day}  at {$sFetchOwnermail->restName}" ;
-                    Mail::to($sFetchOwnermail->cust_email_id)->send(new BookingSuccessMail($sOwnerMsg , true)) ;
+
+                    $sOwnerMsg =  "Booking confirmed for {$req->guest_fname} {$req->guest_lname} on {$sDayConvert} {$aBookedDateConverted} {$sFetchOwnermail->restName}  with  Booking ID : {$sGetBookingUniqueId}.";
+                    Mail::to($sFetchOwnermail->cust_email_id)->send(new BookingSuccessMail($sOwnerMsg ,'' , true)) ;
                     
                     
-                    return response()->json(['status' => true]) ;
+                    return response()->json(['status' => true ,'bookingId' => $sGetBookingUniqueId ]) ;
                 }else{
                     return response()->json(['status' => false]) ;
                 }
 
             }
 
-            
-
         }catch(Exception $e){
-            
+                echo $e->getMessage();die;
             // session(['msg' => config('workflow.E2')]) ;
              ErrorLogger::logError($e->getMessage());
              return response()->json(['status' => false ,  'error' => $e->getMessage()]) ;
@@ -128,6 +143,30 @@ class BookingManagemnet extends Controller
      }
     }
 
+    //! generate uniques booking unique id
+    private function generateBookingID($restaurantName, $customerName) {
+        // Validate input
+        if (empty($restaurantName) || empty($customerName)) {
+            return false;
+        }
+    
+        $restaurantPrefix = substr(strtoupper($restaurantName), 0, 3);
+        $customerPrefix = substr(strtoupper($customerName), 0, 3);
+        $timestamp = time();
+        $randomString = $this->generateRandomString();
+        $bookingID = $restaurantPrefix . $customerPrefix . $timestamp . $randomString;
+    
+        return $bookingID;
+    }
+    
+    private function generateRandomString($length = 6) {
+        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $randomString = '';
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[rand(0, strlen($characters) - 1)];
+        }
+        return $randomString;
+    }
     //! view the booking list
 
     public function viewBookingList(){
@@ -143,9 +182,6 @@ class BookingManagemnet extends Controller
             $fromDate  = isset($req->fromdate) ? date('Y-m-d 00:00:00' ,  strtotime($req->fromdate)) : ""  ;
             $todate  = isset($req->todate) ?  date('Y-m-d 23:59:59' ,  strtotime($req->todate)) : ""  ;
             $sResponse = isset($req->response)  ? $req->response : false  ;
-         
-
-        
 
             if(session('parent_id') !== null && session('parent_id')){
 
@@ -272,7 +308,7 @@ class BookingManagemnet extends Controller
                 // session(['msg' => config('workflow.E2')]) ;
                  ErrorLogger::logError($e->getMessage());
                  return response()->json(['status' => false , 'verified' => false ]) ;  
-                     
+            
          }
         } 
     

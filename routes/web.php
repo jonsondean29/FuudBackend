@@ -234,12 +234,15 @@ Route::controller(EndUserBookingController::class)->group(function(){
     Route::get('/reservations/{dynamicSegment}',  'endUserOpenBookingPage')->name('reserv.reservstions_for_restslug');
     Route::post('fetch-reserv-with-slug',  'fetchReservDataWithSlug')->name('reserv.fetch_reserve_details_with_slug');
     Route::get('reservations-booking-successful',  'showEndUserSuccessfullPage')->name('reserv.booking_successfull_end_user');
+    Route::get('fetch-restaurant-using-slug',  'fetchRestaurantDataUsingSlug')->name('reserv.fetch_rest_using_slug');
+    Route::get('check-end-user-registration'  ,'checkRegisteredEndUserEmail')->name('reserv.check_end_user_registration') ;
     // http://localhost:8000/fuud-admin-panel/reservations/orm
 })->middleware(SanitizeInput::class);
 
 // add the booking controller here
 
 Route::post('book-end-user-guest',[BookingManagemnet::class , 'bookTableUserGuests' ])->name('reserv.book_enduser_guest') ;
+
 
 
 

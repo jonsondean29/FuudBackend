@@ -42,15 +42,20 @@
                     <div><a class="logo" href="index.php"><img class="img-fluid for-light" src="assets/images/logo.png" alt="looginpage">
                     <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a></div>
                     
-                    <div class="card">
-                    
-                        <div class="card-body">
-                            <div class="card text-center">
+                    <div class="card row">
+                        <div class="card-body col">
+                            <div class="card text-center p-4">
                                 <div class="rounded-circle bg-light d-flex justify-content-center align-items-center mx-auto" style="width: 200px; height: 200px;">
                                     <i class="checkmark text-success">✓</i>
                                 </div>
-                                <h1 class="text-success">Success</h1>
-                                <p class="text-dark">Your Booking has been completed . <br/> You can leave this page now . </p>
+                                <h1 class="text-success mt-2">Success</h1>
+
+                                <h6 class="text-dark mt-2">Your Booking has been completed .
+                                <br /> Booking ID :- {{ $id }} 
+                                </h6>
+
+                                  <p class="text-dark mt-4"> Please check you booking email .  </p>
+                                  <p class="text-dark mt-2">You can leave this page now  </p>
                             </div>
                         
                         </div>

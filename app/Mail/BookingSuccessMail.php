@@ -18,10 +18,12 @@ class BookingSuccessMail extends Mailable
      */
     protected $sMsg  ;
     protected $sOwner ;
-    public function __construct($sMsg , $sOwner = false )
+    protected $sUrl ;
+    public function __construct($sMsg ,$sUrl='' , $sOwner = false )
     {
         $this->sMsg = $sMsg  ;
         $this->sOwner = $sOwner  ;
+        $this->sUrl = $sUrl  ;
     }
 
     public function build(){
@@ -33,7 +35,7 @@ class BookingSuccessMail extends Mailable
         }else{
             return $this->view('Email.booking_success_template')
             ->subject('Booking Successful...')
-            ->with(array('bookingSuccessfull' => $this->sMsg)) ;
+            ->with(array('bookingSuccessfull' => $this->sMsg ,'url'=> $this->sUrl)) ;
         }
     }
 

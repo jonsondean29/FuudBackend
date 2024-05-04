@@ -8,6 +8,7 @@
 </td>
 <td align="center" style="background:#ebf0fb; width:80%;"> 
 <h2>{{ $bookingSuccessfull }}</h2>
+<h4><a href="{{ $url }}"></a> Location Url :-  {{ $url }}</h4>
 </td>
 </tr>
 </tbody>

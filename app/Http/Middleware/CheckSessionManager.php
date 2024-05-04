@@ -28,6 +28,8 @@ class CheckSessionManager
                 'reserv.fetch_reserve_details_with_slug',
                 'reserv.booking_successfull_end_user' ,
                 'reserv.book_enduser_guest' ,
+                'reserv.fetch_rest_using_slug' ,
+                'reserv.check_end_user_registration' ,
                // 'sess.remove-session-messages'
             ];
             

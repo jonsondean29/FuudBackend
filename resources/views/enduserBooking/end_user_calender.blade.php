@@ -48,7 +48,7 @@
             padding: 15px;
         }
             
-	  .widget-1 { margin-bottom: 10px;}
+	  .widget_1 { margin-bottom: 10px;}
 	  .col-md-2{width:20%}
 	  
 	  @media (max-width: 575px) {
@@ -63,66 +63,130 @@
          cursor: pointer;
     }
 
-     .widget-1 {
+     .widget_1 {
             transition: box-shadow 0.3s; 
         }
-        .widget-1:hover:not(.selected) {
+        .widget_1:hover:not(.selected) {
 
         }
+
+        .non-clickable-slots {
+                pointer-events: none; 
+            }
+
+        .non-clickable-sub-slots {
+                pointer-events: none; 
+                background-color: rgba(0, 0, 0, 0.5); 
+            }
 
 	  </style>
   </head>
   <body>
-    <!-- login page start-->
-    <div class="container-fluid p-0" id="reservCalenderContainer">
-      <div class="row m-0">
-        <div class="col-12 p-0">    
-          <div class="login-card login-dark">
-            <div>
-              <div>
-                <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
-                <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
-            
-                </div>
-              <div class="login-main" style="width:550px;"> 
-                
-                    <div class="row g-4">
-                      <div class="col-12">
-                        <div class="input-group main-inline-calender">
-                          <input class="form-control mb-2" id="inline-calender"   type="date">
-                        </div>
-                      </div>
-					  
-					  <div class="col-12">
-					  <label>Guests</label>
-					  <div class="touchspin-wrapper">
-                        <button class="decrement-touchspin btn-touchspin btn-dark touchspin-secondary"><i class="fa fa-minus"> </i></button>
-                        <input class="input-touchspin spin-outline-dark" id="no_of_guest" type="number" min="1"  value="1" style="width:84.5%;" readonly>
-                        <button class="increment-touchspin btn-touchspin btn-dark touchspin-secondary"><i class="fa fa-plus"> </i></button>
-                      </div>
-					  </div>
-					  <div class="col-12">
-					  <label>Time</label>
-					  <div class="input-group">
-                            <input class="form-control flatpickr-input active" id="preloading-time" type="text" readonly="readonly">
+
+     <div class="container-fluid p-0" id="reservCalenderContainer">
+        <div class="row m-0">
+            <div class="col-12 p-0">
+                <div class="login-card login-dark">
+                    <div>
+                        <div>
+                            <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
+                            <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
+                        
                             </div>
-					  </div>
-					  
-					  <div class="col-12">
-                          <div class="text-end"><button id='checkAvailForRestaurant' class="btn w-100 btn-dark ">Check Availibility</button></div>
+    
+                        <div class="col-md-8 mx-auto">
+                            <div class="row">
+
+                                <div class="col-md-6" id="slugRestaurantDataContainer">
+                                    {{-- <div class="card papernote-wrap">
+                                        <div class="card-header card-no-border">
+                                            <div class="header-top">
+                                                <h5>Restaurants Name</h5>
+                                            </div>
+                                        </div>
+                                        <div class="card-body pt-0"> <img
+                                                class="banner-img img-fluid"
+                                                src="assets/images/big-masonry/15.jpg"
+                                                alt="multicolor background">
+                                            <div
+                                                class="note-content mt-sm-4 mt-2">
+                                                <p>Amet minim mollit non
+                                                    deserunt ullamco est sit
+                                                    aliqua dolor do amet sint.
+                                                    Velit officia consequat duis
+                                                    enim velit mollit.</p>
+                                                <div class="note-labels">
+                                                    <ul>
+                                                        <li> <span
+                                                                class="badge badge-light-light">location</span>
+                                                        </li>
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div> --}}
+                                </div>
+
+                            {{--! start of calender contianer  --}}
+
+                                <div class="col-md-6">
+                                    <div class="login-main">
+
+                                        <div class="row g-4">
+                                            <div class="col-12">
+                                                    <div class="input-group main-inline-calender">
+                                                    <input class="form-control mb-2" id="inline-calender"   type="date">
+                                                    </div>
+                                                </div>
+                                            <div class="col-12">
+                                                <label>Guests</label>
+                                                <div class="touchspin-wrapper">
+                                                    <button
+                                                        class="decrement-touchspin btn-touchspin  btn-dark touchspin-dark"><i
+                                                            class="fa fa-minus">
+                                                        </i></button>
+                                                    <input
+                                                        class="input-touchspin spin-outline-dark"
+                                                        type="number" value="1"
+                                                        style="width:80.5%;" id="no_of_guest"  readonly >
+                                                    <button
+                                                        class="increment-touchspin btn-touchspin  btn-dark touchspin-dark"><i
+                                                            class="fa fa-plus">
+                                                        </i></button>
+                                                </div>
+                                            </div>
+
+                                                <div class="col-12" style="display:none;">
+                                                <label>Time</label>
+                                                <div class="input-group">
+                                                        <input class="form-control flatpickr-input active"  id="preloading-time" type="hidden" readonly="readonly">
+                                                        </div>
+                                                </div>
+                                                
+                                                <div class="col-12">
+                                                    <div class="text-end"><button id='checkAvailForRestaurant' class="btn w-100 btn-dark ">Check Availibility</button></div>
+                                                </div>
+                                                
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
                         </div>
-					  
                     </div>
-				</div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
     </div>
 
 
-    <div class="container-fluid p-0" id='reservAvalSlugTimeSlots' style="display:none;">
-            <div class="row m-0">
+    <div class="container-fluid" id='reservAvalSlugTimeSlots' style="display:none; margin: 0 -3rem 0 0;">
+            <div class="row ">
                 <div class="col-md-12 p-0">
                     <div class="login-card login-dark">
                         <div class="col-md-6 mx-auto">
@@ -131,7 +195,7 @@
                         <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
                             </div>
 
-                            <div class="card">
+                            <div class="card ">
                                 <div class="card-header">
                                     <button class="btn" id="goBackReservSlot"><i class="fa fa-long-arrow-left fa-2x"></i></button>
 
@@ -154,7 +218,7 @@
 
                                     <div class="row  g-4" id='reservAvailTimeSlotContainer'>
                                         <div class="col-md-6">
-                                            <div class="card widget-1">
+                                            <div class="card">
                                                 <div class="card-body">
                                                     <div
                                                         class="widget-content text-center mx-auto">
@@ -174,16 +238,41 @@
 
                             </div>
 
-
-                            
-
                         {{--! add the other cards for the time slots here  --}}
-                            {{-- <div class="card">
+                            <div class="card">
                                 <div class="card-header">
-                                    Other dates with availability at OMA
+                                    Other dates with available Time
                                 </div>
 
-                            </div> --}}
+                            </div>
+                        
+                        {{--! to fetch and predict the future 7  dates   --}}
+                        <div id="predictionArrayContainer">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row  g-4">
+                                        <div class="col-12">
+                                            <h5 id=predictionArrayDayHeader>Saturday, 4 May</h5>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="card alert-dark">
+                                                <div class="card-body">
+                                                    <div
+                                                        class="widget-content text-center mx-auto">
+                                                        <div>
+                                                            <h6>18:00</h6><span
+                                                                class="text-white">Dining
+                                                                Room</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
 
                         </div>
@@ -193,12 +282,14 @@
         
     </div>
 
+
         {{--! avaialble slug guest Container  --}}
-        <div class="container-fluid p-0" id='reservAvalSlugGuestContainer' style="display:none;">
-            <div class="row m-0">
-                <div class="col-md-12 p-0">
-                    <div class="login-card login-dark">
-                        <div class="col-md-6 mx-auto">
+
+    <div class="container-fluid p-0" id='reservAvalSlugGuestContainer' style="display:none;">
+        <div class="row m-0">
+            <div class="col-md-12 p-0">
+                <div class="login-card login-dark">
+                    <div class="col-md-6 mx-auto">
                             <div>
                                 <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
                                 <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
@@ -210,7 +301,7 @@
 
                                     {{--! append the card header data   --}}
                                     <div class="card-header-right" id="slotHeaderForTheDays">
-                                        Wed, 15 May · 2 Guests · 19:00
+                                        {{-- Wed, 15 May · 2 Guests · 19:00 --}}
                                     </div>
                                 </div>
                             </div>
@@ -218,6 +309,15 @@
                             <!-- data for the the timeslots show here  -->
                             <div class="card">
                                 <div class="card-body">
+
+                                    <div class="d-flex justify-content-center text-center" id='reservRegisteredContainer' style="display:none;">
+                                                <button type="button" class="btn btn-outline-dark mb-3  continueUserBookings" data-type="registered" 
+                                                    id="continueEndUserAsRegister" >Continue as Registered</button>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-center text-center" style="display:none;">
+                                            <h6>Or</h6>
+                                        </div>
 
                                         <div class="d-flex justify-content-center text-center" id='reservGuestContainer' style="display:none;">
                                                 <button type="button" class="btn btn-outline-dark mb-3 continueUserBookings" data-type="guest" 
@@ -235,7 +335,6 @@
 
 
         {{--! guest form here  --}}
-
         <div class="container-fluid p-0" id='reservAvalSlugGuestDetailsForm' style="display:none;">
             <div class="row m-0">
                 <div class="col-md-12 p-0">
@@ -252,18 +351,17 @@
 
                                     {{--! append the card header data   --}}
                                     <div class="card-header-right" id="slotHeaderForTheDays">
-                                        Wed, 15 May · 2 Guests · 19:00
+                                        {{-- Wed, 15 May · 2 Guests · 19:00 --}}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- data for the the timeslots show here  -->
-                            <div class="card">
+                        <div class="card">
                                 <div class="card-body p-4">
-                                    <div class="row  g-4" ">
-                     
-                                                <form id="guestFormData"  class="form bookingCustomerForm">
-                                                        <h5 id="formHeaderTag">Guest mandatory Details</h5>
+                                    <div class="row  g-4" >
+                                                <form id="guestFormData"  class="form bookingEndUserCustomerForm">
+                                                        <h5 id="formHeaderTag">Mandatory Details</h5>
                                                         <div class="form-group mt-3">
                                                             <label for="guestFirstName">First Name <span class="required-indicator">*</span></label>
                                                             <input type="text" class="form-control" id="guestFirstName" name="guest_fname" placeholder="Enter first name" required>
@@ -287,46 +385,59 @@
                                                         </div>
                                                         
                                                         </div>
-                                                        <div class="row mt-2">
+                                                        <div class="row mt-4">
                                                             <div class="col">
                                                             <div class="text-end">
-                                                                <button class="btn btn-outline-dark" id="saveGuestInfoBook">Save</button>
+                                                                <button class="btn btn-outline-dark" id="saveGuestInfoBook">Book</button>
                                                             </div>
                                                         </div>
                                                 </form>
                                 </div>
                             </div>
                         </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+
+
+        
+        {{--! model for check registered customer  --}}
+         <div class="modal " id="changeEndUserEmailModel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                   <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Registered User</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                         <p class="alert  alert-warning">Note :- Please entere your email to check previous registrations</p>
+                         <p class="alert" id='emailCheckErrorBox' style="display:none ;"></p>
+                        <!-- Image preview -->
+                          <div class="row justify-content-center ">
+                          <div class="col">
+                           <label for="reg_user_email">Enter Email</label>
+                        <div class="col-md-8 registeredEmailCheck">
+                            <input type="email" class="form-control mt-3" name="reg_user_email" id="regEmailId">
+                        </div>
+
+                    </div> </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <input type="button" class="btn btn-dark" id="checkUserRegistrationEmail" value="Continue" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     </div>
                 </div>
             </div>
         </div>
 
 
-
-        {{--! add the final booking page --}}
-                {{-- <div class="container-fluid p-0" id='reservAvalSlugGuestContainer' style="display:none;">
-                    <div class="row m-0">
-                        <div class="col-md-12 p-0">
-                            <div class="login-card login-dark">
-                                <div class="col-md-6 mx-auto">
-                                    <div>
-                                        <a class="logo" ><img class="img-fluid for-light" src="{{asset('assets/images/logo.png')}}" alt="looginpage">
-                                        <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a>
-                                    </div>
-                                    <!-- data for the the timeslots show here  -->
-                                    <div class="card">
-                                        <div class="card-body">
-                                                <div class="d-flex justify-content-center text-center" id='reservGuestContainer' style="display:none;">
-                                                        <h4>Your Booking has been successful</h4>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-        </div> --}}
 
 
             <!-- latest jquery-->
@@ -348,7 +459,71 @@
             <script src="{{asset('assets/js/script.js')}}"></script>
             <script src="{{ asset('assets/js/notify/index.js') }}"></script>
             <script src="{{ asset('assets/js/notify/bootstrap-notify.min.js') }}"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
+
+    <script>
+
+            $(document).ready(() =>{
+                //! fetch the restaurant details based on the slug
+                const fetchRestbasedonSlug = () =>{
+                    const getReservSlug = $.trim(@json($reservSlug)) ;
+
+                    $.ajax({
+                        type:"GET" ,
+                        url : "{{ route('reserv.fetch_rest_using_slug')}}" ,
+                        data : {slug: getReservSlug} ,
+                        success:(response)=>{
+                                const restData = response.data ;
+                              
+                               // console.log(restData)
+                                const slugRestaurantDataContainer = $('#slugRestaurantDataContainer') ;
+                                slugRestaurantDataContainer.empty() ;
+
+                                $.each(restData , (index , item) =>{
+                                    console.log(item)
+
+                                    let template = `<div class="card papernote-wrap">
+                                        <div class="card-header card-no-border">
+                                            <div class="header-top">
+                                                <h4>${item.name}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="card-body pt-0"> <img
+                                                class="banner-img img-fluid"
+                                                src="{{asset('restaurantImages/${item.mainimg}')}}"
+                                                alt="multicolor background">
+                                            <div
+                                                class="note-content mt-sm-4 mt-2">
+                                                <p>${item.description}</p>
+                                                <div class="note-labels">
+                                                    <ul>
+                                                        <li> <span
+                                                                class="badge badge-light-light">${item.address_1} , ${item.location}</span>
+                                                        </li>
+                                                        
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div` ;
+
+                                slugRestaurantDataContainer.append(template) ;
+                                })
+
+                            
+                        }
+                    })
+                }
+
+            fetchRestbasedonSlug() ;
+
+            })
+    
+    
+    </script>
 
         {{--! custom script here  --}}
         <script>
@@ -368,7 +543,7 @@
                             (function ($) {
                                 "use strict";
                                 var notify = $.notify(
-                                    `<i class="fa fa-bell-o"></i><strong>${ msg}</strong>`,
+                                    `<i class="fa fa-bell-o"></i><strong>${msg}</strong>`,
                                     {
                                         type: "theme",
                                         allow_dismiss: true,
@@ -397,6 +572,14 @@
                 }
 
 
+                //! campare times
+                function compareTimes(time, openHour) {
+                    let timeFormat = 'HH:mm';
+                    return moment(time, timeFormat).diff(moment(openHour, timeFormat));
+                }
+
+
+
             // Set up Flatpickr and handle date selection
             flatpickr("#inline-calender", {
                 inline: true,
@@ -414,6 +597,14 @@
                 defaultDate: "12:00" 
                 
             });
+
+                //! get month dayname and the year of it from selected            
+                function getMonthNameAndDate(dateString) {
+                    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                    const [day, monthIndex, year] = dateString.split('-').map(Number); // Destructuring and mapping to convert to numbers
+                    const monthName = months[monthIndex - 1]; 
+                    return { monthName, date: day  , year}; 
+                }
 
 
         function renderReservationActions()
@@ -433,13 +624,7 @@
                 let today = new Date();
                 const  getCurrTime = today.getHours() + ":" + today.getMinutes() + ":00" ;
 
-                //! get month dayname and the year of it from selected            
-                function getMonthNameAndDate(dateString) {
-                    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-                    const [day, monthIndex, year] = dateString.split('-').map(Number); // Destructuring and mapping to convert to numbers
-                    const monthName = months[monthIndex - 1]; 
-                    return { monthName, date: day  , year}; 
-                }
+
 
                 // Example usage
                 //const date = '02-04-2024';
@@ -469,9 +654,10 @@
                     url:"{{route('reserv.fetch_reserve_details_with_slug')}}" ,
                     data: makeSlugRequestData ,
                     success:(response)=>{
-                        console.log("slug" , response) ;
-
+                      
+                          const getLatandLng =  response.data ;
                         if(response.status){
+                         
                             const reserverSlugTimeSlotsShow = $('#reservAvailTimeSlotContainer') ;
                             const getTheSlotHeaderTime = $('#slotHeaderForTheDays') ;
                             const reservAvailDayName = $('#reservAvailDayName') ;
@@ -480,33 +666,67 @@
                             reservAvailDayName.text(`${getWeekofDay}, ${day} ${monthName}`)
 
                             getTheSlotHeaderTime.empty() ;
-                            getTheSlotHeaderTime.append(`${getWeekofDay.slice(0,3)} ,  ${day} ${monthName} · ${noOfGuests} Guests ${getSelectedTime}`) ;
+                            getTheSlotHeaderTime.append(`${getWeekofDay.slice(0,3)} ,  ${day} ${monthName} · ${noOfGuests} Guests `) ;
 
                         
                             let slotArr = response.data ;
+                            console.log(response)
+                            let predictionArray = response.predictedData ;
                            
 
                             hideUnhideContainer(true) ;
+
+                            //! slot arry starts here
                             if(slotArr.length > 0){
                         
                             reserverSlugTimeSlotsShow.empty() ;
                             reserverSlugTimeSlotsShow.show() ;
+                            
+
+                            //! loop to slot array
                             slotArr.forEach((item) =>{
-                                console.log(item)
+                              //  console.log(item)
                                     let [hour, minute] = item.slot_time.split(':');
                                     let actualTime = `${hour}:${minute}`;
+                                    const getShiftName = item.shift_name  ? item.shift_name : 'Room' ;
+                                
+
+                                    // create a new Date object
+                                    let now = new Date();
+                                    let nowCurrTime = now.getHours() + ":" + now.getMinutes();
+                                    
+
+                                   // console.log('cur ' , nowCurrTime);
+                                   // console.log("actual " , actualTime) ;
+                                    let nonClickableClass ='' ;
+                                    let nonClickableSubClass ='' ;
+
+                                    // Compare actualTime with nowCurrTime
+                                    let difference = compareTimes(actualTime, nowCurrTime);
+
+                                    if(difference < 0){
+                                    //    nonClickableClass = 'non-clickable-slots' ;
+                                    //    nonClickableSubClass = 'non-clickable-sub-slots' ;
+
+                                    }else{
+                                     nonClickableClass = '' ;
+                                     nonClickableSubClass = '';
+
+                                    }
+                                    
+
 
                                     let createSlotTemplateHere = `
-                                        <div class="col-md-6 reservAvailTimeSlot" data-reserv-date=${getSelectedDate} data-day=${item.day_of_week} data-slot-time=${item.slot_time} data-rest-id=${item.rest_id}
-                                                                    data-shiftname=${item.shift_name}>
-                                                            <div class="card widget-1">
+                                        <div class="col-md-4 reservAvailTimeSlot ${nonClickableClass}" data-reserv-date=${getSelectedDate} data-day=${item.day_of_week} data-slot-time=${item.slot_time} data-rest-id=${item.rest_id}
+                                                                    data-shiftname=${item.shift_name} data-lat=${item.lat} data-lng=${item.lng}>
+                                                            <div class="card widget_1 alert-dark ${nonClickableSubClass}">
                                                                 <div class="card-body">
                                                                     <div
                                                                         class="widget-content text-center mx-auto">
                                                                         <div>
                                                                             <h6>${actualTime}</h6><span
-                                                                                class="f-light">
-                                                                                ${item.shift_name} 
+                                                                                class="f-dark">
+                                                                                ${getShiftName} 
                                                                                 </span>
                                                                         </div>
                                                                     </div>
@@ -518,10 +738,100 @@
                                     
                                             reserverSlugTimeSlotsShow.append(createSlotTemplateHere) ;
                             })
-                                    console.log(reserverSlugTimeSlotsShow)
-                                    reserverSlugTimeSlotsShow.on('click', '.reservAvailTimeSlot', function(){
-                                                $('.widget-1').removeClass('selectedReservAvalContainer');
-                                                $(this).find('.widget-1').addClass('selectedReservAvalContainer');
+
+                            //! ============================================
+                            //! ============================================
+
+
+                        }else{
+
+                                let emptyTemplate = `
+                                        <div class="col" >
+                                                <div class="row p-4">
+                                                    <div class="col">
+                                                    <h6>No Time Slot Available . !! Please Choose Another Date</h6>
+                                                    </div>
+                                                
+                                                </div>
+                                        </div>
+                                                            ` ;
+                                    
+                                            reserverSlugTimeSlotsShow.empty();
+                                            reserverSlugTimeSlotsShow.show() ;
+                                            reserverSlugTimeSlotsShow.append(emptyTemplate) ;
+                            hideUnhideContainer(true) ;
+                         }
+
+                                //! render the prediction array  here 
+                                const predictionArrayContainer  = $('#predictionArrayContainer')  ;
+                                predictionArrayContainer.empty() ;
+
+                                predictionArray.forEach((item) => {
+                                console.log(item);
+                                const { monthName, date: day, year } = getMonthNameAndDate(item.date);
+                                let predictionTemplate = `
+                                    <div class="card" id="predictionSlotArrayMainParent">
+                                        <div class="card-body">
+                                            <div class="row g-4">
+                                                <div class="col-12">
+                                                    <h5 id="predictionArrayDayHeader">${item.weekday.charAt(0).toUpperCase() + item.weekday.slice(1)} , ${day} ${monthName}</h5>
+                                                </div>`;
+
+
+                                    // Append slots for each day
+                                    if(item.slots.length > 0){
+                                        item.slots.forEach((slot) => {
+                                            const getPredictShiftName  = slot.shift_name  ? slot.shift_name : 'Room' ;
+                                            let [phour, pminute] = slot.slot_time.split(':');
+                                            let actualPredictionTime = `${phour}:${pminute}`;
+
+                                            let slotPredictionOfEachDay = `
+
+                                                <div class="col-md-2 reservAvailTimeSlot" data-reserv-date=${item.date} data-day=${item.weekday} 
+                                                    data-slot-time=${slot.slot_time} data-rest-id=${slot.rest_id} data-shiftname=${slot.shift_name}  
+                                                    data-lat=${slot.lat} data-lng=${slot.lng}>
+
+                                                    <div class="card alert-dark">
+                                                        <div class="card-body">
+                                                            <div class="widget-content text-center mx-auto">
+                                                                <div>
+                                                                    <h6>${actualPredictionTime}</h6>
+                                                                    <span class="text-white">${getPredictShiftName}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>`;
+                                            predictionTemplate += slotPredictionOfEachDay;
+                                        });
+                                    }else{
+                                        let slotPredictionOfEachDay = `
+                                                <div class="col">
+                                                
+                                                            <div class="widget-content text-center">
+                                                                <p>No Time Slot Avaiable for the Day </p>
+                                                            </div>
+                                                    
+                                                </div>`;
+                                            predictionTemplate += slotPredictionOfEachDay;
+                                    }
+
+                                    // Close card-body, row, and card divs
+                                    predictionTemplate += `
+                                                </div>
+                                            </div>
+                                        </div>`;
+
+                                    // Append the generated template to the container
+                                    predictionArrayContainer.append(predictionTemplate);
+                                });
+
+
+                            
+                                   // console.log(reserverSlugTimeSlotsShow)
+                                    $(document).on('click', '.reservAvailTimeSlot', function(){
+                                                $('.widget_1').removeClass('selectedReservAvalContainer');
+                                                $(this).find('.widget_1').addClass('selectedReservAvalContainer');
 
                                                 //! Get data attributes of the clicked box
                                                 let  sSelectedDay = $(this).data('day');
@@ -529,13 +839,21 @@
                                                 let  sSelectedRestId = $(this).data('rest-id');
                                                 let  sSelectedShiftName = $(this).data('shiftname');
                                                 let  sSelectedReserveDate = $(this).data('reserv-date');
+                                                console.log("here " ,getLatandLng)
+                                                
+
+                                                let restLat = $(this).data('lat');
+                                                let restLng = $(this).data('lng') ;
+
+                                                // console.log("loca " ,restLat,restLng , response) ;
+                        
 
                                                 $('#reservGuestContainer').show();
-                                                 reserverSlugTimeSlotsShow.hide() ;
+                                                reserverSlugTimeSlotsShow.hide() ;
 
                                                 //! fucntion here to hide and unhide previous
-                                                 const mainContainerSlot  = $('#reservAvalSlugTimeSlots') ;
-                                                 const guestContainerButton  = $('#reservAvalSlugGuestContainer') ;
+                                                const mainContainerSlot  = $('#reservAvalSlugTimeSlots') ;
+                                                const guestContainerButton  = $('#reservAvalSlugGuestContainer') ;
 
                                                  mainContainerSlot.hide()  ;
                                                  guestContainerButton.show() ;
@@ -551,10 +869,92 @@
                                                     guestContainerButton.hide() ;
                                                     getGuestSlugContiainerForm.show() ;
 
+                                                    
+
+                                                    bookEndUserData(sSelectedRestId , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , '0' ,
+                                                        restLat , restLng 
+                                                    ) ;
+
                                                     //! book the guest data here and register
 
+                                                
+                                                })
+
+
+                                                //! continue as register model check 
+                                                $('#continueEndUserAsRegister').click((e)=>{
+                                                    e.preventDefault() ;
+                                                    let getType = e.target.dataset.type ;
+                                                    console.log(getType)
+                                                    
+                                                    $('#changeEndUserEmailModel').modal('show') ;
+                                                    
+                                                    if(getType === 'registered'){
+
+                                                        //! check if the user registered before
+                                                        $('#checkUserRegistrationEmail').click(()=>{
+                                                            let EmailUser  = $('#regEmailId').val() ;
+                                                            $.ajax({
+                                                                type:"GET" ,
+                                                                url : "{{route('reserv.check_end_user_registration')}}" ,
+                                                                data:{email:EmailUser} ,
+                                                                success:(data)=>{
+                                                                    if(data.status ){
+                                                                        $('#emailCheckErrorBox').show() ;
+                                                                        $('#emailCheckErrorBox').html('') ;
+
+                                                                        if(data.verified){
+                                                                            
+                                                                            $('#emailCheckErrorBox').text('User Found ...') ;
+                                                                            $('#emailCheckErrorBox').removeClass('alert-danger');
+                                                                            $('#emailCheckErrorBox').addClass('alert-success');
+                                                                            
+                                                                            //! append user data here 
+                                                                            $('#guestFirstName').val(data.data.reg_user_fname) ;
+                                                                            $('#guestLasttName').val(data.data.reg_user_lname) ;
+                                                                            $('#guestEmail').val(data.data.reg_user_email) ;
+                                                                            $('#guestPhone').val(data.data.reg_user_phone) ;
+
+                                                                                const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
+                                                                                console.log("here " , getGuestSlugContiainerForm) ;
+                                                                                guestContainerButton.hide() ;
+                                                                                getGuestSlugContiainerForm.show() ;
+
+                                                    
+                                                                             $('#changeEndUserEmailModel').modal('hide') ;
+                                                                            bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests ,
+                                                                                getSelectedDate , '1' ,     restLat , restLng  ) ;
+                                                                            
+
+                                                                        }else{
+                                                                            $('#emailCheckErrorBox').removeClass('alert-success');
+                                                                            $('#emailCheckErrorBox').addClass('alert-danger');
+                                                                            $('#emailCheckErrorBox').text('No Previous Registration Found. Please Add Through Guest First...') ;
+                                                                            return  ;
+                                                                        }
+                                                                    }
+                                                                }
+                                                            })
+                                                        })
+                                                    }
+                                                })
+
+
+
+                                            //! booking end user data actions
+                                            function bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , 
+                                            isRegistered = '0' , latitude , longitude ){
+                                             
+                                                
                                                     $('#saveGuestInfoBook').click((e)=>{
                                                         e.preventDefault() ;
+                                                        
+
+                                                        let latitudes = latitude ;
+                                                        let  longitudes = longitude ;
+
+                                                        let url = "https://www.google.com/maps?q=" + latitudes + "," + longitudes;
+                                                    
 
                                                         const formDataGuest = new FormData(document.getElementById('guestFormData'));
                                                         formDataGuest.append('rest_id' , sSelectedRestId ) ;
@@ -563,10 +963,10 @@
                                                         formDataGuest.append('bussiness_hour_time' , sSelectedTime)
                                                         formDataGuest.append('no_of_guests' , noOfGuests)
                                                         formDataGuest.append('booked_date' , getSelectedDate)
+                                                        formDataGuest.append('is_reg' , isRegistered)
+                                                        formDataGuest.append('url_maps' , url)
                                                         formDataGuest.append('_token' , "{{csrf_token()}}")
 
-                                                   
-                                                      
                                                         
                                                         console.log(formDataGuest) ;
 
@@ -581,7 +981,8 @@
                                                                 processData: false,
                                                                 success:(data) => {
                                                                         if(data.status){
-                                                                            window.location.href = "{{route('reserv.booking_successfull_end_user')}}" ;
+                                                                            window.location.href = "{{route('reserv.booking_successfull_end_user')}}?bookId=" + encodeURIComponent(data.bookingId) ;
+                                                                           
                                                                         }
                                                                     if(data.status === false ){
                                                                                 NotifyMsgPop("{{config('workflow.E5')}}") ;
@@ -594,29 +995,8 @@
                                                                 }
                                                             })
                                                     })
-                                                
-                                                })
+                                            }
                                     });
-                           
-                        
-                         }else{
-
-                                 let emptyTemplate = `
-                                        <div class="col" >
-                                                                    <div class="row p-4">
-                                                                        <div class="col">
-                                                                        <h6>No Time Slot Available . !! Please Choose Another Date</h6>
-                                                                        </div>
-                                                                    
-                                                                    </div>
-                                                        </div>
-                                                            ` ;
-                                    
-                                            reserverSlugTimeSlotsShow.empty();
-                                            reserverSlugTimeSlotsShow.show() ;
-                                            reserverSlugTimeSlotsShow.append(emptyTemplate) ;
-                            hideUnhideContainer(true) ;
-                         }
                         }
                         
                     }
@@ -640,8 +1020,8 @@
                     $('#reservAvalSlugGuestContainer').hide() ;
                     renderReservationActions() ;
 
-                    $('#reservAvalSlugTimeSlots').removeClass('.widget-1').addClass('selectedReservAvalContainer');
-                    $('#reservAvalSlugTimeSlots').find('.widget-1').addClass('selectedReservAvalContainer');
+                    $('#reservAvalSlugTimeSlots').removeClass('.widget_1').addClass('selectedReservAvalContainer');
+                    $('#reservAvalSlugTimeSlots').find('.widget_1').addClass('selectedReservAvalContainer');
 
 
                 })
@@ -653,6 +1033,13 @@
                       document.getElementById("guestFormData").reset();
                     $('#reservAvalSlugGuestDetailsForm').hide() ;
                     renderReservationActions() ;
+
+                    $('#regEmailId').val('');
+
+                    $('#emailCheckErrorBox').empty();
+                    $('#emailCheckErrorBox').hide();
+                    $('#emailCheckErrorBox').removeClass('alert-danger');
+                    $('#emailCheckErrorBox').removeClass('alert-success');
 
 
 
