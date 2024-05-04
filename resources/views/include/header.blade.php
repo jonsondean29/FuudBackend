@@ -62,6 +62,10 @@ need to be included-->
 <link id="color" rel="stylesheet" href="{{ asset('assets/css/color-1.css') }}" media="screen">
 <!-- Responsive css-->
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/responsive.css') }}">
+
+
+{{--! flat picker   --}}
+<link rel="stylesheet" type="text/css" href="{{asset('assets/css/vendors/flatpickr/flatpickr.min.css')}}">     
 </head>
 
 
@@ -350,7 +354,8 @@ alt=""></a>
 
 <ul class="sidebar-submenu">
 <li><a href="{{route('tab.add_tables')}}" style="text-decoration: none;">Add Tables </a></li>
-<li><a href="{{route('tab.view_table_list')}}" style="text-decoration: none;">Table Configuration</a></li>
+<li><a href="{{route('tab.view_table_list')}}" style="text-decoration: none;">Table List</a></li>
+<li><a href="{{route('tab.open_table_space_management')}}" style="text-decoration: none;">Table Space Manage</a></li>
 </ul>
 </li>
 

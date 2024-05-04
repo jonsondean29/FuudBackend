@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
 use App\Mail\BookingSuccessMail;
+use App\Models\BookingLogsModel;
 use App\Models\BookingManagemnetModel;
 use App\Models\RegistrationUserModel;
 use DateTime;
@@ -64,15 +65,35 @@ class BookingManagemnet extends Controller
 
 
         try{
+            $sTableAvailFlag = $req->availFlag ;
+            $sRestId = (int)$req->rest_id ;
+            $aBookedDate = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
+            $aNoOfGuests = (int)$req->no_of_guests ;
+            //   dd($sTableAvailFlag) ;
 
+            //! check if the seats are low than the guests
+            if($sTableAvailFlag !== null &&  $sTableAvailFlag){
+                $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $aBookedDate)
+                                    ->select('busy_seats' , 'avail_seats')->first() ;
+                            
+                if($sGetBookingsLogs ){
+                
+                    if($sGetBookingsLogs->avail_seats <  $aNoOfGuests ){
+                    
+                        return response()->json(['status' => false ,'availSeats' => 0  ]) ;
+                    }
+                }
+            }
+
+            
             //! add the user details here
             $sRegUser = new RegistrationUserModel() ;
             $sRegUser->reg_user_fname = $req->guest_fname ;
             $sRegUser->reg_user_lname = $req->guest_lname ;
             $sRegUser->reg_user_email = $req->guest_email ;
             $sRegUser->reg_user_phone = $req->guest_phone ;
-            $sRegUser->no_of_guests = (int)$req->no_of_guests ;
-            $sRegUser->rest_id = (int)$req->rest_id ;
+            $sRegUser->no_of_guests =  $aNoOfGuests ;
+            $sRegUser->rest_id = $sRestId ;
             $sRegUser->is_reg  = $req->is_reg != null ? $req->is_reg  : '0' ;
             $sRegUser->added_by = session('customer_id') !== null ?  session('customer_id') : 0 ;
 
@@ -81,7 +102,7 @@ class BookingManagemnet extends Controller
             //! fetch the customer owner details
             $sFetchOwnermail = DB::table('restaurants as rest')
                                 ->leftJoin('fuud_customer_details as cust' , 'cust.cust_id','=' , 'rest.added_by') 
-                                ->where('rest.id' ,'='  ,(int)$req->rest_id ) 
+                                ->where('rest.id' ,'='  ,  $sRestId ) 
                                 ->select('cust.cust_email_id' , 'rest.name as restName')
                                 ->first();
             
@@ -93,7 +114,7 @@ class BookingManagemnet extends Controller
                 $sBook->time_slot = $req->time_slot ;
                 $sBook->bussiness_hour_day = $req->bussiness_hour_day ;
                 $sBook->bussiness_hour_time = $req->bussiness_hour_time ;
-                $aBookedDate = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
+                
                 $sBook->booked_date = $aBookedDate ;
                 $sBook->added_by = session('customer_id') !== null ?  session('customer_id') : 0  ;
                 $sBook->deleted = '0' ;
@@ -114,6 +135,46 @@ class BookingManagemnet extends Controller
                 $sBookingId = $sBook->save() ;
     
                 if($sBookingId){
+
+                    //! add the booking logs for the user
+                    $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $aBookedDate)->first() ;
+                            
+                                        
+                    if( $sGetBookingsLogs ){
+                        // $sGetBookingsLogs->avail_seats = 
+
+                           $availSeats = $sGetBookingsLogs->avail_seats - $aNoOfGuests;
+                            $busySeats = $sGetBookingsLogs->busy_seats + $aNoOfGuests;
+
+                            // Ensure availSeats does not go below 0
+                            $availSeats = max(0, $availSeats);
+
+                            $sGetBookingsLogs->avail_seats = $availSeats;
+                            $sGetBookingsLogs->busy_seats = $busySeats;
+
+                            $sGetBookingsLogs->save();
+
+                    }else{
+                        $sGetAvalTable = DB::table('restaurant_tables as resTab')
+                                        ->where('rest_id' ,  $sRestId )->sum('max_cover') ;
+
+                        $sBokLog  =  new BookingLogsModel() ;
+                        $sBokLog->rest_id = $sRestId ;
+                        $sBokLog->no_of_guests = $aNoOfGuests ;
+                        $sBokLog->book_date = $aBookedDate ;
+                        $sBokLog->slot_day = $req->bussiness_hour_day ;
+                        $sBokLog->total_seats = (int)$sGetAvalTable  ;
+                        
+                        $sBokLog->busy_seats =    $aNoOfGuests  ;
+                        $sBokLog->avail_seats =  (int)$sGetAvalTable - $aNoOfGuests ;
+                        $sBokLog->added_by =     session('customer_id') ;
+                        $sBokLog->updated_by =   session('customer_id')  ;
+                        $sBokLog->updated_ip =   $req->ip()  ;
+                        $sBokLog->Save() ;
+
+                    }
+                    
+
                     $sDayConvert = ucfirst($req->bussiness_hour_day) ;
                     $aBookedDateConverted =  date('Y-m-d', strtotime($aBookedDate)) ;
                     

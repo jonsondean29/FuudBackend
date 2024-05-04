@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Models\BookingLogsModel;
 use App\Models\TableManagementModel;
 use Exception;
 use Illuminate\Http\Request;
@@ -225,29 +226,126 @@ class TableManagement extends Controller
 
     public function fetchAvailableTableForBooking(Request $req){
         $sRestId =  $req->rest_id ;
-        $sDay    =     $req->day ;
-        $sStart  =  $req->start ;
-        $sEnd    =  $req->end ;
+
+        $sDateSelected    =  $req->selectedDate ? date('Y-m-d', strtotime($req->selectedDate)) : date('Y-m-d') ;
+        $sDayName    =  $req->dayName ;
+       
+        $sFetchAll = $req->fetch_all ;
+
+        $sTotalAvailableSeats = 0 ;
+        $sGetBusySeats = 0 ; 
+
+        
         
         try{
-            $sGetTimeSlot = DB::table('restaurant_tables as resTab')
-                            ->where('rest_id' ,  $sRestId )->get() ; 
+            $sGetAvalTable = DB::table('restaurant_tables as resTab')
+                            ->where('rest_id' ,  $sRestId )->sum('max_cover') ;
             
+                $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $sDateSelected)
+                    ->select('busy_seats' , 'avail_seats')->first() ;
+
+
+                
+                if($sGetBookingsLogs){
+                    $sTotalAvailableSeats = $sGetBookingsLogs->avail_seats ;
+                    $sGetBusySeats = $sGetBookingsLogs->busy_seats ;
                     
+                }else{
+                    $sTotalAvailableSeats = (int)$sGetAvalTable ;
+                }
+                
+                    if(  $sTotalAvailableSeats < 0){
+                        $sTotalAvailableSeats = 0 ;
+                    }
+                    if($sGetAvalTable){
+                        return response()->json(['status' => true , 'availTable' => $sTotalAvailableSeats ,'busy_seats' => $sGetBusySeats ]) ;
+                    }
                     
-                    // if($sGetTimeSlot->count() !== 0)
-                    if($sGetTimeSlot)
-                        return response()->json(['status' => true , 'table' => $sGetTimeSlot]) ;
-                    
-                    else return response()->json(['status' => false , 'table' => []]) ;
+                    else return response()->json(['status' => false , 'table' => 0 ]) ;
                     
         }catch(Exception $e){
                // session(['msg' => config('workflow.E2')]) ;
                 ErrorLogger::logError($e->getMessage());
                 return response()->json(['status' => false ,  'table' => $e->getMessage()]) ;
-                    
+                
         }
         
     }
 
+
+    //! table spaces
+    public function openTableSpaceManagement(Request $req){
+        try{
+
+            return view('table_space_manage') ;
+
+        }catch(Exception $e){
+            // session(['msg' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return response()->json(['status' => false ,  'table' => $e->getMessage()]) ;
+             
+     }
+    }
+
+
+    public function updateRestBusySeats(Request $req){
+        try{
+
+            $sRestId= $req->rest_id ;
+            $sChosenDate = $req->choosenDate   ?  date('Y-m-d', strtotime($req->choosenDate))  : date('Y-m-d') ;
+            $sFreeCount = (int)$req->freeSpaceCount ;
+
+            $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $sChosenDate)->first() ;
+
+
+            if($sGetBookingsLogs){
+                   
+                    $sTotalSeats = $sGetBookingsLogs->total_seats ;
+
+                    $sBusySeats = $sGetBookingsLogs->busy_seats ;
+                    $sAvailSeats = $sGetBookingsLogs->avail_seats ;
+
+                    if($sFreeCount > (int)$sTotalSeats){
+                        return response()->json(['status' => false ,  'msg' => 'Free up count more than total seats']) ;
+                    }
+
+                    if($sBusySeats < 1 ){
+                        return response()->json(['status' => false ,  'msg' => 'No Busy Seats Found !!']) ;
+                    }
+
+                    
+                    $sBusySeatsCount =  $sGetBookingsLogs->busy_seats -   $sFreeCount ;
+                    $sAvailSeatsCount =  $sGetBookingsLogs->avail_seats +   $sFreeCount ;
+
+                    // Ensure availSeats does not go below 0
+                    $sAvailSeatsCountCheck  = max(0, $sAvailSeatsCount);
+
+                    
+                    $sGetBookingsLogs->busy_seats =  $sBusySeatsCount ;
+                    $sGetBookingsLogs->avail_seats =  $sAvailSeatsCountCheck ;
+
+                    $sResult = $sGetBookingsLogs->save() ;
+
+                    if($sResult){
+                        return response()->json(['status' => true ,  'msg' => "Seats Freed Successful..." ]) ;
+                    }else{
+                        return response()->json(['status' => false ,  'msg' => config('workflow.E5')]) ;
+                    }
+                    
+
+            }else{
+                return response()->json(['status' => true ,  'msg' => 'No Seats Left to be Freed !!']) ;
+                
+            }
+
+            
+
+        }catch(Exception $e){
+            // session(['msg' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return response()->json(['status' => false ,  'msg' => config('workflow.E5')]) ;
+             
+     }
+
+    }
 }

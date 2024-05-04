@@ -64,6 +64,12 @@
     {{--! jQuery Timepicker   --}}
     <script src="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.js"></script>
 
+
+    {{--! flatpicker cdn added  --}}
+    <script src="{{asset('assets/js/flat-pickr/flatpickr.js')}}"></script>
+    <script src="{{asset('assets/js/flat-pickr/custom-flatpickr.js')}}"></script>
+
+
 <script>
     new WOW().init();
 </script>

@@ -185,6 +185,8 @@
     </div>
 
 
+
+    {{--! time slots for selected restaurant here  --}}
     <div class="container-fluid" id='reservAvalSlugTimeSlots' style="display:none; margin: 0 -3rem 0 0;">
             <div class="row ">
                 <div class="col-md-12 p-0">
@@ -334,7 +336,7 @@
         </div>
 
 
-        {{--! guest form here  --}}
+        {{--! guest and registration  form here  --}}
         <div class="container-fluid p-0" id='reservAvalSlugGuestDetailsForm' style="display:none;">
             <div class="row m-0">
                 <div class="col-md-12 p-0">
@@ -401,7 +403,7 @@
                 </div>
             </div>
         </div>
-    </div>
+        </div>
     
     
 
@@ -655,7 +657,7 @@
                     data: makeSlugRequestData ,
                     success:(response)=>{
                       
-                          const getLatandLng =  response.data ;
+                        const getLatandLng =  response.data ;
                         if(response.status){
                          
                             const reserverSlugTimeSlotsShow = $('#reservAvailTimeSlotContainer') ;
@@ -696,26 +698,35 @@
                                     let nowCurrTime = now.getHours() + ":" + now.getMinutes();
                                     
 
-                                   // console.log('cur ' , nowCurrTime);
-                                   // console.log("actual " , actualTime) ;
+
                                     let nonClickableClass ='' ;
                                     let nonClickableSubClass ='' ;
 
                                     // Compare actualTime with nowCurrTime
                                     let difference = compareTimes(actualTime, nowCurrTime);
+                                    let currentDate = new Date();
 
+                                    // Format the date as "DD-MM-YYYY" with leading zeros
+                                    let formattedDate = currentDate.toLocaleDateString('en-GB');
+
+                                    if(formattedDate == getSelectedDate){
+                                        console.log("current date") ;
                                     if(difference < 0){
-                                    //    nonClickableClass = 'non-clickable-slots' ;
-                                    //    nonClickableSubClass = 'non-clickable-sub-slots' ;
+                                        nonClickableClass = 'non-clickable-slots' ;
+                                        nonClickableSubClass = 'non-clickable-sub-slots' ;
 
                                     }else{
-                                     nonClickableClass = '' ;
-                                     nonClickableSubClass = '';
-
+                                         nonClickableClass = '' ;
+                                        nonClickableSubClass = '';
                                     }
+                                    }else{
+                                         nonClickableClass = '' ;
+                                        nonClickableSubClass = '';
+                                    }
+
+
                                     
-
-
+                                            console.log("DAt " , getSelectedDate)
                                     let createSlotTemplateHere = `
                                         <div class="col-md-4 reservAvailTimeSlot ${nonClickableClass}" data-reserv-date=${getSelectedDate} data-day=${item.day_of_week} data-slot-time=${item.slot_time} data-rest-id=${item.rest_id}
                                                                     data-shiftname=${item.shift_name} data-lat=${item.lat} data-lng=${item.lng}>
@@ -869,9 +880,9 @@
                                                     guestContainerButton.hide() ;
                                                     getGuestSlugContiainerForm.show() ;
 
-                                                    
+                                                    console.log( "location " ,restLat , restLng ) ;
 
-                                                    bookEndUserData(sSelectedRestId , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , '0' ,
+                                                    bookEndUserData(sSelectedRestId , sSelectedDay , sSelectedTime , noOfGuests , sSelectedReserveDate , '0' ,
                                                         restLat , restLng 
                                                     ) ;
 
@@ -966,6 +977,7 @@
                                                         formDataGuest.append('is_reg' , isRegistered)
                                                         formDataGuest.append('url_maps' , url)
                                                         formDataGuest.append('_token' , "{{csrf_token()}}")
+                                                        formDataGuest.append('availFlag' , true )
 
                                                         
                                                         console.log(formDataGuest) ;
@@ -985,6 +997,13 @@
                                                                            
                                                                         }
                                                                     if(data.status === false ){
+                                                                            if(data.availSeats === 0){
+                                                                                $('#saveGuestInfoBook').prop('disabled', false) ;
+                                                                                NotifyMsgPop("No Seats Avaialable . " , 3000) ;
+                                                                                return ;
+                                                                            }
+
+
                                                                                 NotifyMsgPop("{{config('workflow.E5')}}") ;
                                                                                 
                                                                                 setTimeout(() => {
@@ -1030,7 +1049,7 @@
                     e.preventDefault() ;
                     hideUnhideContainer(false) ;
 
-                      document.getElementById("guestFormData").reset();
+                    document.getElementById("guestFormData").reset();
                     $('#reservAvalSlugGuestDetailsForm').hide() ;
                     renderReservationActions() ;
 

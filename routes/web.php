@@ -119,6 +119,9 @@ Route::get('update-table', 'updateTable')->name('tab.update_tables');
 Route::post('modify-restaurant-data', 'modileTableData')->name('tab.modify_table_data');
 Route::get('fetch-available-tables', 'fetchAvailableTableForBooking')->name('tab.fetch_available_tables_rest');
 
+Route::get('open-table-space-management', 'openTableSpaceManagement')->name('tab.open_table_space_management');
+Route::post('update-restaurant-busy-seats', 'updateRestBusySeats')->name('tab.update_restaurant_busy_seats');
+
 })->middleware(SanitizeInput::class);
 
 
@@ -145,6 +148,7 @@ Route::controller(ShiftTimeManagement::class)->group(function(){
     Route::get('fetch-bussiness-horus', 'fetchBussinessHorus')->name('time.fetch_added_bussiness_horus');
     Route::post('remove-bussiness-hours-day', 'removeBussinessHoursForDay')->name('time.remove_bussiness_hour_for_day');
 
+    Route::get('fetch-rest-booking-dateslot',  'fetchReservDataWithSlug' )->name('time.fetch_rest_booking_dateslot');
     // time.remove_slot_time_for_day
 
 })->middleware(SanitizeInput::class);
@@ -236,11 +240,13 @@ Route::controller(EndUserBookingController::class)->group(function(){
     Route::get('reservations-booking-successful',  'showEndUserSuccessfullPage')->name('reserv.booking_successfull_end_user');
     Route::get('fetch-restaurant-using-slug',  'fetchRestaurantDataUsingSlug')->name('reserv.fetch_rest_using_slug');
     Route::get('check-end-user-registration'  ,'checkRegisteredEndUserEmail')->name('reserv.check_end_user_registration') ;
+    Route::get('fetch-available-eats-end-user', 'fetchAvailableTableForBooking')->name('tab.fetch_available_seats_end_user');
+
     // http://localhost:8000/fuud-admin-panel/reservations/orm
 })->middleware(SanitizeInput::class);
 
-// add the booking controller here
-
+//! extra fucntions called  add the booking controller here
+Route::get('fetch-available-eats-end-user', [TableManagement::class ,'fetchAvailableTableForBooking' ])->name('tab.fetch_available_seats_end_user');
 Route::post('book-end-user-guest',[BookingManagemnet::class , 'bookTableUserGuests' ])->name('reserv.book_enduser_guest') ;
 
 

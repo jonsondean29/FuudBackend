@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ErrorLogger;
 use App\Models\ShiftScheduleModel;
 use App\Models\ShiftTimingModel;
+use DateTime;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -473,4 +474,79 @@ class ShiftTimeManagement extends Controller
     
      }
     }
+
+    //! fetch avaibale restaurant Time Mapping 
+    public function fetchReservDataWithSlug(Request $req){
+        try{
+
+            // dd($req->all()) ;
+            $getReservSlug = $req->rest_id ;
+            $getSelectedDate = $req->getSelectedDate ;
+            $getWeekofDay = $req->getWeekofDay ;
+
+
+
+            $sGetAvailableTimeSlots =  DB::table('restaurants as rest') 
+                                        ->leftJoin("{$this->sBusinnessHours} as buss" ,'rest.id' ,'=' , 'buss.restaurant_id')
+                                        ->select('rest.id as rest_id' , 'rest.name as rest_name' , 'rest.lat' ,'rest.lng' , 'buss.*')
+                                        ->where('rest.id' ,'=' , $getReservSlug)
+                                        ->where('buss.day_of_week' ,'=' , $getWeekofDay)
+                                        ->orderByRaw("DATE_FORMAT(buss.slot_time, '%Y-%m-%d %H:%i:%s')")
+                                        ->get() ;
+
+          
+                    //!get next 7 days date and weekday
+                    $selectedDateTime = new DateTime($getSelectedDate);
+
+
+
+                    $predictedDates = array();
+                    
+                                        
+                    $selectedDateTime->modify("+1 day");
+
+                    for ($i = 1; $i <= 7 ; $i++) {
+                        $predictedDates[] = array(
+                            'date' => $selectedDateTime->format('d-m-Y'),
+                            'weekday' => $selectedDateTime->format('l')
+                        );
+                        $selectedDateTime->modify("+1 day");
+                    }
+         
+                    $sPredicdateDate = [] ;
+                    foreach ($predictedDates as $predictedDate) {
+                        // Get the predicted date and weekday
+                        $predictedDateString = $predictedDate['date'];
+                        $predictedWeekday = strtolower($predictedDate['weekday']);
+                    
+                        // Get the data from the query corresponding to the predicted date
+                        $sGetNextAvailableSlots = DB::table('restaurants as rest')
+                            ->leftJoin("{$this->sBusinnessHours} as buss", 'rest.id', '=', 'buss.restaurant_id')
+                            ->select('rest.id as rest_id', 'rest.name as rest_name', 'rest.lat', 'rest.lng', 'buss.*')
+                            ->where('rest.id', '=', $getReservSlug)
+                            ->where('buss.day_of_week', '=', $predictedWeekday)
+                          //  ->whereDate('buss.slot_time', '=', $predictedDateString) // Filter by predicted date
+                            ->orderByRaw("DATE_FORMAT(buss.slot_time, '%Y-%m-%d %H:%i:%s')")
+                            ->get();
+                    
+                        // Store the predicted date, weekday, and corresponding data in an array
+                        $sPredicdateDate[] = array(
+                            'date' => $predictedDateString,
+                            'weekday' => $predictedWeekday,
+                            'slots' => $sGetNextAvailableSlots // Data from the query
+                        );
+                    }
+
+            if($sGetAvailableTimeSlots){
+                return response()->json(['status' => true  , 'data' => $sGetAvailableTimeSlots , 'predictedData' => $sPredicdateDate ]) ;
+            }else{
+                return response()->json(['status' => true  , 'msg' => config('workflow.E1') ]) ;
+            }
+
+        }catch(Exception $e){
+              ErrorLogger::logError($e->getMessage());
+              return response()->json(['status' => true  , 'msg' => config('workflow.E2') ]) ;
+           }
+     }
+
 }
