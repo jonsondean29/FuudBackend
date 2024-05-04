@@ -7,7 +7,7 @@
         <div class="page-title">
             <div class="row">
                 <div class="col-6">
-                    <h3>Add Restaurants</h3>
+                    <h3>Add Tables</h3>
                 </div>
                         <div class="col-6">
                                 <ol class="breadcrumb">
@@ -17,7 +17,7 @@
                                                href="assets/svg/icon-sprite.svg#stroke-home">
                                       </use>
                                        </svg></a></li>
-                                     <li class="breadcrumb-item active">Add Restaurants</li>
+                                     <li class="breadcrumb-item active">Add Tables</li>
                                 </ol>
                              </div>
                             </div>

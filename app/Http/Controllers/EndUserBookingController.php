@@ -89,8 +89,7 @@ class EndUserBookingController extends Controller
                         );
                     }
 
-                //    dd($sPredicdateDate) ;
-                
+
 
             if($sGetAvailableTimeSlots){
                 return response()->json(['status' => true  , 'data' => $sGetAvailableTimeSlots , 'predictedData' => $sPredicdateDate ]) ;
