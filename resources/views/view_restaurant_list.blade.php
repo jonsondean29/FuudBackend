@@ -27,45 +27,42 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id="basic-1">
+                      <table class="display" id='restaurantTable'>
                         <thead>
                           <tr>
-							<th>Sr No</th>
-							<th>Name</th>
-							<th>Phone</th>
-							<th>Category Name</th>
-							<th>Tags</th>
-							<th>Short Description</th>
-							<th>Description</th>
-              <th>Location</th>
-              <th>Address-1</th>
-              <th>Address-1</th>
-							<th>Country</th>
-              <th>State</th>
-  						<th>City</th>
-							<th>Pincode</th>
-							<th>Latitude</th>
-							<th>Longitide</th>
-							<th>Facebook</th>
-							<th>Instagram</th>
-							<th>Rating</th>
+                            <th>Sr No</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Category Name</th>
+                            <th>Tags</th>
+                            <th>Short Description</th>
+                            <th>Description</th>
+                            <th>Location</th>
+                            <th>Address-1</th>
+                            <th>Address-1</th>
+                            <th>Country</th>
+                            <th>State</th>
+                            <th>City</th>
+                            <th>Pincode</th>
+                            <th>Latitude</th>
+                            <th>Longitide</th>
+                            <th>Facebook</th>
+                            <th>Instagram</th>
+                            <th>Rating</th>
 
-							<th>Total Reviews</th>
-							<th>Barcode</th>
-							<th>Slug</th>
-							<th>Is Active</th>
-			
-							<th>Image</th>
-							<th>Actions</th>
-							
-                              
+                            <th>Total Reviews</th>
+                            <th>Barcode</th>
+                            <th>Slug</th>
+                            <th>Is Active</th>
+                            <th>Image</th>
+                            <th>Actions</th>
                             </td>
 
                           </tr>
                         </thead>
-                        <tbody   id='viewRestuarantListTable'>
+                        <tbody   >
 
-						   </tbody>
+						            </tbody>
                       </table>
                     </div>
                   </div>
@@ -91,74 +88,84 @@
   $(document).ready(() => {
 
     const fetchAllRestuarantList = () => {
+          const restaurantTable = $('#restaurantTable') ;
+          if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
          
              $.ajax({
                     url: "{{ route('rest.fetch_restaurant_list')}}",
                     type: 'GET',
                     dataType: 'json',
-                    success: function(data) {
+                      success: function(data) {
                        // console.log("Res " , data)
-                        const restaurantTable = $('#viewRestuarantListTable') ;
+                        
                          console.log("Test " ,data)
-                       
-                         restaurantTable.empty();
-
-                             // Loop through each object in the data array
-                        $.each(data, function(index, item) {
-                                              // Create a new table row
-                            var row = $('<tr>');
-
-                            // Append table cells for each property of the object
-                              row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.name));
-                              row.append($('<td>').text(item.phone ? item.phone : "N/A"));
-                              row.append($('<td>').text(item.categoryname));
-                              row.append($('<td>').text(item.tags));
-                              row.append($('<td>').text(item.shortdescription));
-                              row.append($('<td>').text(item.description))
-                              
-                              row.append($('<td>').text(item.location));
-                              row.append($('<td>').text(item.address_1  ? item.address_1 : "N/A"));
-                              row.append($('<td>').text(item.address_2));
-                              
-                              row.append($('<td>').text(item.docuntry));
-			                        row.append($('<td>').text(item.state));
-			                        row.append($('<td>').text(item.city));
-                              row.append($('<td>').text(item.pincode));
-                              row.append($('<td>').text(item.lat));
-                              row.append($('<td>').text(item.lng));
-                              row.append($('<td>').text(item.fblink));
-                              row.append($('<td>').text(item.instalink));
-                              row.append($('<td>').text(item.rating));
-                              row.append($('<td>').text(item.totreviews));
-                              row.append($('<td>').text(item.barcode));
-                              row.append($('<td>').text(item.slug));
-                              row.append($('<td>').text(item.isactive == 1 ? "Yes" : "No"));
-
-
-                               //! append the image here
-
-                              let restImageTemp = `<img src="{{ asset('restaurantImages/${item.mainimg}')}}" class="img-fluid">`;
-
-                              row.append($('<td>').html(restImageTemp));
-
-                              let actionTemplate = `<ul class="action justify-content-center"> 
-                                      <li class="edit" ><i data-id=${item.id}  style="cursor:pointer;" class="icon-pencil-alt updateRestList"></i>
+                      
+                        
+                        restaurantTable.DataTable({
+                            
+                              "scrollX": true,
+                              "pagingType": "full_numbers" ,
+                               data: data,
+                        columns: [
+                            { data: null }, 
+                            { data: 'name'}, 
+                            { data: `${'phone' ? 'phone' : "N/A"}` },
+                            { data: 'categoryname' },
+                            { data: 'tags' },
+                            { data: 'shortdescription' },
+                            { data: 'description' },
+                            { data: 'location' },
+                            { data: `${'address_1'  ? 'address_1' : "N/A"}` },
+                            { data: `${'address_2'  ? 'address_2' : "N/A"}` },
+                            { data: 'docuntry' },
+                            { data: 'state' },
+                            { data: 'city' },
+                            { data: 'pincode' },
+                            { data: 'lat' },
+                            { data: 'lng' },
+                            { data: 'fblink' },
+                            { data: 'instalink' },
+                            { data: 'rating' },
+                            { data: 'totreviews' },
+                            { data: 'barcode' },
+                            { data: 'slug' },
+                            // {data:`${'isactive' == 1 ? "Yes" : "No"}`},
+                            {data:'isactive'},
+                            {
+                                  data: 'mainimg',
+                                  name: 'mainimg',
+                                  render: function (data, type, full, meta) {
+                                      return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
+                                  }
+                              },
+                            { 
+                                data: 'id',
+                                render: function (data, type, row) {
+                                    return `<ul class="action justify-content-center"> 
+                                      <li class="edit" ><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt updateRestList"></i>
                                       </li>
-                                      <li class="delete"  ><i class="icon-trash removeRestList" style="cursor:pointer;"  data-id=${item.id}></i>
+                                      <li class="delete"  ><i class="icon-trash removeRestList" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
-                                    </ul>
-                             ` ;
+                                    </ul>` ;
+                                } 
+                            }
+                        ],
+                        "paging": true,
+                        "info": true,
+                        "language": {
+                            "emptyTable": "No data available"
+                        },
+                        "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                            // Dynamically generate Sr No
+                            $("td:first", nRow).html(iDisplayIndex + 1);
+                            return nRow;
+                        },
+                          })
 
-                            row.append($('<td>').html(actionTemplate));
-                            //  row.append($('<td>').text(item.subregion));
-                             // Append the new row to the table body
-                             restaurantTable.append(row);
-                         });
-                                
-                            //! delete or remove restuarnt from list
-                            $('.removeRestList').click((e)=>{
-                               const getId = e.target.dataset.id ;
+                              restaurantTable.on('click' ,'.removeRestList',(e)=>{
+                                const getId = e.target.dataset.id ;
                                console.log("idssss " , getId) ;
                                $.ajax({
                                 type:"POST" ,
@@ -182,13 +189,16 @@
                             })
 
                             //!  updateRestList  restuarnt from list
-                            $('.updateRestList').click((e)=>{
+
+                            restaurantTable.on('click' ,'.updateRestList',(e)=>{
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
                               var url = "{{ route('rest.update_restaurant', ['restId' => '']) }}" + getId;
                               // Redirect the user to the constructed URL
                               window.location.href = url;
 
                             })
+
+                    
 
                     }
             })

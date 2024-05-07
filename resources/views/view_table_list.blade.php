@@ -88,7 +88,10 @@
                       
                         
                         restaurantTable.DataTable({
-                               data: data,
+                          "scrollX": true,
+                          "pagingType": "full_numbers" ,
+                          data: data,
+                          
                         columns: [
                             { data: null }, 
                             { data: 'table_unique_id'}, 
@@ -119,8 +122,6 @@
                             return nRow;
                         },
                           })
-
-
 
                               restaurantTable.on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
