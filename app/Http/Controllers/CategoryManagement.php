@@ -21,11 +21,11 @@ class CategoryManagement extends Controller
     public function addCategoryByCustomer(Request $req){
         try{
            
-
+            $sCategoryDesc = $req->cat_desciption  ? $req->cat_desciption : NULL ;
             $sCategoryAdd = DB::table("$this->sCatTable")
                             ->insert([
                                 'name' => $req->categoryName ,
-                                'description' => $req->cat_desciption  ,
+                                'description' => $sCategoryDesc  ,
                                 'parentid' => session('customer_id'),
                                 'createdon' => now() ,
                                 'updatedon' => now()
@@ -101,7 +101,7 @@ class CategoryManagement extends Controller
         try{
             $sCatId = $req->id ;
             $sCatName = $req->name ;
-            $sCatDesc = $req->desc ;
+            $sCatDesc = $req->desc  ? $req->desc : NULL ;
 
             $sCat  = DB::table($this->sCatTable)->where('id',$sCatId)->where('parentid' , session('customer_id'))
             ->update([
@@ -124,5 +124,39 @@ class CategoryManagement extends Controller
             return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
            }
     }
+
+
+    public function checkDuplicateCategory(Request $req){
+        try{
+            $sCatname =  $req->catName ;
+            $sCatData = '' ;
+
+            $sCatId = $req->catid != null ? (int)$req->catid : 0;
+
+            $sCategory = CategoryManagementModel::where('name', $sCatname)->where('parentid', 22);
+
+            if ($sCatId > 0) {
+                 $sCategory->where('id', '<>', $sCatId);
+                            
+               
+            }
+
+            $sResult = $sCategory->first();
+
+
+            if(!is_null($sResult)){
+                return response()->json(['status' => true ,'is_duplicate' => true ]) ;
+
+            }else{
+                return response()->json(['status' => true ,'is_duplicate' => false ]) ;
+            }
+
+        }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
+           }        
+    
+        }
+    
 
 }

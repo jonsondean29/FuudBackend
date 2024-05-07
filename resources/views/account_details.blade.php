@@ -280,9 +280,9 @@
             <!-- Image preview -->
             <div class="row justify-content-center ">
             <div class="col" id="oldpasswordChangeContainer">
-                <label for="newEmailChangedId">Enter Current  Password</label>
+                <label for="oldPasswordChangedInput">Enter Current  Password</label>
                 <div class="col-md-8 newPasswordChangedIdContainer">
-                <input type="password" class="form-control mt-3" name="oldPasswordChangedId" id="oldPasswordChangedId">
+                <input type="password" class="form-control mt-3" name="oldPasswordChangedInput" id="oldPasswordChangedInput" autocomplete="off" >
                 </div>
             </div>
 
@@ -303,7 +303,7 @@
 
     
         <div class="modal-footer mt-2">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id='closePasswordChangeModel'>Close</button>
             <button type="button" class="btn btn-dark" id="continueChangeCustPassword">Continue</button>
             <button type="button" class="btn btn-dark" id="requestChangeCustPassword" style="display:none;">Change Request</button>
         </div>
@@ -402,25 +402,30 @@
      $('#changeCustPasswordModelBtn').click((e)=>{
             e.preventDefault() ;
             $('#changeCustPasswordModel').modal('show') ;
+            $('#oldPasswordChangedInput').val('') ;
 
             $('#continueChangeCustPassword').click((e)=>{
                 e.preventDefault() ;
 
-                let oldPass = $('#oldPasswordChangedId').val() ;
+
+                let oldPass = $('#oldPasswordChangedInput').val() ;
                 let passUploadErrorBox = $('#passUploadErrorBox') ;
 
                 // encrypt the password here .
-                oldPass = window.btoa(oldPass);
+                oldPass  = window.btoa(oldPass);
+
 
                 $.ajax({
-                    type:"GET" ,
+                    type:"POST" ,
                     url:"{{route('customer.validate_old_password')}}" ,
-                    data:{oldpass: oldPass} ,
+                    data:{oldpass: oldPass , _token:"{{csrf_token()}}"} ,
                     success:(data)=>{
                         $('#passUploadErrorBox').show() ;
                         if(data.status){
                             
                             if(data.isverified){
+                                  $('#continueChangeCustPassword').prop('disabled', true) ;
+                                  $('#continueChangeCustPassword').text('Wait...') ;
                                   $('#passUploadErrorBox').addClass('alert-success') ;
                                   $('#passUploadErrorBox').removeClass('alert-danger') ;
                                   $('#passUploadErrorBox').text('Password Verified...') ;
@@ -499,6 +504,14 @@
 
             })
 
+    })
+
+    $('#closePasswordChangeModel').click((e)=>{ 
+        
+        $('#passwordChangeContainer').hide() ;
+        $('#newPasswordChangedId').val('') ;
+        $('#newConfirmPasswordChangedId').val('') ;
+        $('#oldpasswordChangeContainer').show() ;
     })
 
 

@@ -30,7 +30,7 @@ Route::controller(AuthenticationController::class)->group(function(){
     Route::post('change-emial-id-customer', 'changeCustomerEmail')->name('customer.update_email_id_details');
     Route::post('change-emial-orp-verification', 'changeEmailCustOTP')->name('customer.change_email_otp_verification');
 
-    Route::get('validate-old-password', 'validateCustomerOldPassword')->name('customer.validate_old_password');
+    Route::post('validate-old-password', 'validateCustomerOldPassword')->name('customer.validate_old_password');
     Route::post('change-cust-password-request', 'changeCustomerpasswordRequest')->name('customer.change_cust_password_request');
 
 })->middleware(SanitizeInput::class);
@@ -184,6 +184,8 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::get('fetch-category-list' ,'fetchCategoryList')->name('catg.fetch_category_list') ;
     Route::get('remove-category-name' ,'removeCategoryName')->name('catg.remove_category_name') ;
     Route::post('modify-category-data' ,'modifyCategoryData')->name('catg.modify_category_data') ;
+    Route::get('check-duplicate-category' ,'checkDuplicateCategory')->name('catg.check_duplicate_category') ;
+
     
    })->middleware(SanitizeInput::class) ;
 

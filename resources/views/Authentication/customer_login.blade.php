@@ -74,7 +74,9 @@
                                             type="submit">Sign in</button>
                                     </div>
                                 </div>
-                                <h6 class="text-muted mt-4 or">Or Sign in with
+
+                                <!--! other related fields  -->
+                                <!-- <h6 class="text-muted mt-4 or">Or Sign in with
                                 </h6>
                                 <div class="social mt-4">
                                     <div class="btn-showcase"><a
@@ -98,7 +100,8 @@
                                 <p class="mt-4 mb-0 text-center">Don't have
                                     account?<a class="ms-2"
                                         href="{{ route('customer.new_registration') }}">Create Account</a>
-                                </p>
+                                </p> -->
+                                
                             </form>
                         </div>
                     </div>
