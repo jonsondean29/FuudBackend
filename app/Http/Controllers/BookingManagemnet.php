@@ -167,8 +167,8 @@ class BookingManagemnet extends Controller
                         
                         $sBokLog->busy_seats =    $aNoOfGuests  ;
                         $sBokLog->avail_seats =  (int)$sGetAvalTable - $aNoOfGuests ;
-                        $sBokLog->added_by =     session('customer_id') ;
-                        $sBokLog->updated_by =   session('customer_id')  ;
+                        $sBokLog->added_by =    session('customer_id') !== null ?  session('customer_id') : 0 ;
+                        $sBokLog->updated_by =  session('customer_id') !== null ?  session('customer_id') : 0 ;
                         $sBokLog->updated_ip =   $req->ip()  ;
                         $sBokLog->Save() ;
 

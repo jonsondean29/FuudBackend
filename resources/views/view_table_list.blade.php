@@ -105,6 +105,8 @@
                                 data: 'id',
                                 render: function (data, type, row) {
                                     return `<ul class="action justify-content-center"> 
+                                    <li class="edit" ><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
+                                      </li>
                                             <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
                                     </ul>` ;

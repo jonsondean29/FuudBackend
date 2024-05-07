@@ -43,7 +43,7 @@
                                                 </div>
 
                                                 <div class="mb-3">
-                                                    <label for="cat_desciption" class="form-label">Category Description  <span class="required-indicator">*</span></label>
+                                                    <label for="cat_desciption" class="form-label">Category Description  (Optional)</label>
                                                     <textarea class="form-control" rows="4"  placeholder="Enter category Description" name="cat_desciption"  
                                                     id='cat_desciption' ></textarea>
                                                 </div>
@@ -123,39 +123,60 @@
 <script>
         $(document).ready(() => {
 
+
             $('#addCategory').click((e) => {
                 e.preventDefault() ;
                 let categoryName =  $('#category_input').val() ;
                 let categoryDescrp =  $('#cat_desciption').val() ;
                 
                     if(categoryName == ''){
-                        NotifyMsg(`Category Name Cannot Be Empty`) ;
-                        return ;
-                    }
-                    if(categoryDescrp == ''){
-                        NotifyMsg(`Category Description Cannot Be Empty`) ;
+                        NotifyMsg(`Category Name Cannot Be Empty` , 3500) ;
                         return ;
                     }
 
-                    
-                    $.ajax({
-                        type: "POST" ,
-                        url: "{{route('catg.add_category_list')}}" ,
-                        data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
-                        success:(data) => {
-                            if(data.status){
-                                    $('#category_input').val('')  ;
-                                     $('#cat_desciption').val('');
-                                    NotifyMsg("Category Added Successfully" ) ;
-                                    fetchCategoryNameList() ;
-                                    
-                            }
+                   const params = {
+                        catName: categoryName ,
+                    };
 
-                            if(data.status == false ){
-                                NotifyMsg(data.msg) ;
-                            }
+                    axios.get("{{route('catg.check_duplicate_category')}}", { params })
+                    .then((response)=>{
+                        let Data = response.data ;
+                        let isDuplicate = Data.is_duplicate ;
+                        console.log(response.data)
+                        
+                        if(Data.status && isDuplicate){
+                            NotifyMsg('Duplicate Category Found . Please add Different' , 3500) ;
+                            return false ;
                         }
+
+                        if(Data.status && !isDuplicate ){
+                            $.ajax({
+                                type: "POST" ,
+                                url: "{{route('catg.add_category_list')}}" ,
+                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
+                                success:(data) => {
+                                    if(data.status){
+                                            $('#category_input').val('')  ;
+                                            $('#cat_desciption').val('');
+                                            NotifyMsg("Category Added Successfully" ) ;
+                                            fetchCategoryNameList() ;
+                                            
+                                    }
+
+                                    if(data.status == false ){
+                                        NotifyMsg(data.msg) ;
+                                    }
+                                }
+                            })
+                        }
+
+                        if(Data.status == false){
+                            NotifyMsg(data.msg , 3500) ;
+                            return false ;
+                        }
+
                     })
+
                 
             })
 
@@ -180,7 +201,13 @@
                         columns: [
                             { data: null }, 
                             { data: 'name' }, 
-                            { data: 'description' },
+                            {
+                                data: 'description',
+                                render: function(data, type, row) {
+                                    return data !== null ? data : "N/A";
+                                }
+                            },
+
                             { 
                                 data: 'id',
                                 render: function (data, type, row) {
@@ -246,12 +273,14 @@
                             catResdata =  catResdata.data[0] ;
 
                             let catName =  $('#category_input') ;
-                            let catDesc =  $('#cat_desciption') ;
+                            let catDesc =  $('#cat_desciption') != '' || $('#cat_desciption')  != null  ? $('#cat_desciption') : "N/A" ;
 
                             $('#addCategory').hide();
                             $('#updateCategory').show();
                             catName.val(catResdata.name) ;
                             catDesc.val(catResdata.description) ;
+
+                            console.log(response.data)
 
 
                             
@@ -269,39 +298,62 @@
                                     _token:"{{csrf_token()}}"
                                 };
                                         if(catName.val() == ''){
-                                                NotifyMsg(`Category Name Cannot Be Empty`) ;
-                                                return ;0
-                                            }
-
-                                            if(catDesc.val()  == ''){
-                                                NotifyMsg(`Category Description Cannot Be Empty`) ;
+                                                NotifyMsg(`Category Name Cannot Be Empty` , 3500) ;
                                                 return ;
                                             }
 
-                                 axios.post("{{route('catg.modify_category_data')}}",  paramsData )
-                                     .then(response => {
+                                            const params = {
+                                                catid: catResdata.id ,
+                                                catName: catName.val() ,
+                                            };
 
-                                          //  console.log(response.data)
-                                        if(response.data.status){
-                                            NotifyMsg("Category Updated Successfully") ;
+                                        axios.get("{{route('catg.check_duplicate_category')}}", { params })
+                                                            .then((response)=>{
+                                                                let Data = response.data ;
+                                                                let isDuplicate = Data.is_duplicate ;
+                                                                console.log(response.data)
+
+                                                                if(!Data.status){
+                                                                    NotifyMsg(Data.msg, 3500) ;
+                                                                    return false ;
+                                                                }
                                                                 
-                                                $('#addCategory').show();
-                                                $('#updateCategory').hide();
-                                                catName.val('') ;
-                                                catDesc.val('') ;
-                                           // fetchCategoryNameList() ;
+                                                                if(Data.status && isDuplicate){
+                                                                    NotifyMsg('Duplicate Category Found . Please add Different' , 3500) ;
+                                                                    return false ;
+                                                                } 
 
-                                           setTimeout(() => {
-                                                window.location.href = "{{route('catg.open_category_management')}}";
-                                           }, 2100 ) ;
-                                        }
+                                                                if(Data.status && !isDuplicate){
+                                                                    axios.post("{{route('catg.modify_category_data')}}",  paramsData )
+                                                                        .then(response => {
 
-                                        if(!response.data.status){
-                                            NotifyMsg(response.data.msg) ;
-                                            fetchCategoryNameList() ;
-                                        }
+                                                                            //  console.log(response.data)
+                                                                            if(response.data.status){
+                                                                                NotifyMsg("Category Updated Successfully" , 2000) ;
+                                                                                                    
+                                                                                    $('#addCategory').show();
+                                                                                    $('#updateCategory').hide();
+                                                                                    catName.val('') ;
+                                                                                    catDesc.val('') ;
+                                                                            // fetchCategoryNameList() ;
 
-                                 })
+                                                                            setTimeout(() => {
+                                                                                    window.location.href = "{{route('catg.open_category_management')}}";
+                                                                            }, 2100 ) ;
+                                                                            }
+
+                                                                            if(!response.data.status){
+                                                                                NotifyMsg(response.data.msg , 3000) ;
+                                                                                fetchCategoryNameList() ;
+                                                                            }
+
+                                                                    })
+                                                                }
+
+                                                                
+                                        })
+
+                             
                             });
 
                         

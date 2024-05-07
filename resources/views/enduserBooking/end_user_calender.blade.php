@@ -370,7 +370,7 @@
                                                         </div>
                                                         
                                                         <div class="form-group mt-3">
-                                                            <label for="guestlastName">last Name <span class="required-indicator">*</span></label>
+                                                            <label for="guestlastName">Last Name <span class="required-indicator">*</span></label>
                                                             <input type="text" class="form-control" id="guestLasttName" name="guest_lname" placeholder="Enter last name" required>
                                                         </div>
                                                         
@@ -674,6 +674,38 @@
                             let slotArr = response.data ;
                             console.log(response)
                             let predictionArray = response.predictedData ;
+                            console.log();
+
+                            if(slotArr.length == 0 ){
+                                let flag = true ;
+                                predictionArray.forEach((item)=>{
+                                    
+                                    if(item.slots.lenght > 0){
+                                        flag = false ;
+                                    }
+
+                                })
+                                if(flag){
+                                    reserverSlugTimeSlotsShow.hide() ;
+                                    $('#predictionArrayContainer').hide() ;
+                                    // reserverSlugTimeSlotsShow.append(`<div class="col-md-4>
+                                    //                         <div class="card  alert-dark ">
+                                    //                             <div class="card-body">
+                                    //                                 <div
+                                    //                                     class="widget-content text-center mx-auto">
+                                    //                                     <div>
+                                    //                                         <h6> No Added Time Available !!  </h6>
+                                    //                                     </div>
+                                    //                                 </div>
+                                    //                             </div>
+                                    //                         </div>
+                                    //                     </div>`) ;
+                                    NotifyMsgPop(" No Booking Slots Available for the selected Restaurant !! " , 3500) ;
+                                    return ;
+                                                        
+                                }
+                           
+                            }
                            
 
                             hideUnhideContainer(true) ;
@@ -726,7 +758,7 @@
 
 
                                     
-                                            console.log("DAt " , getSelectedDate)
+                                    console.log("DAt " , getSelectedDate)
                                     let createSlotTemplateHere = `
                                         <div class="col-md-4 reservAvailTimeSlot ${nonClickableClass}" data-reserv-date=${getSelectedDate} data-day=${item.day_of_week} data-slot-time=${item.slot_time} data-rest-id=${item.rest_id}
                                                                     data-shiftname=${item.shift_name} data-lat=${item.lat} data-lng=${item.lng}>
@@ -985,6 +1017,8 @@
                                                         $('#saveGuestInfoBook').prop('disabled', true) ;
 
                                                             //! add the all selected data for the booking
+                                                            $('#saveGuestInfoBook').prop('disabled', true);
+                                                            $('#saveGuestInfoBook').text('Wait...');
                                                             $.ajax({
                                                                 type:"POST" ,
                                                                 url : "{{route('reserv.book_enduser_guest')}}",
@@ -999,7 +1033,7 @@
                                                                     if(data.status === false ){
                                                                             if(data.availSeats === 0){
                                                                                 $('#saveGuestInfoBook').prop('disabled', false) ;
-                                                                                NotifyMsgPop("No Seats Avaialable . " , 3000) ;
+                                                                                NotifyMsgPop("No Seats Avaialable . " , 3500) ;
                                                                                 return ;
                                                                             }
 
@@ -1008,7 +1042,7 @@
                                                                                 
                                                                                 setTimeout(() => {
                                                                                     window.location.reload() ;
-                                                                                } , 3000) ;
+                                                                                } , 3500) ;
                                                                                 
                                                                         }
                                                                 }
