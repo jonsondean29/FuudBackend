@@ -31,13 +31,13 @@
     <div class="container-fluid">
     <div class="row widget-grid">
         <div class="col-xxl-4 col-sm-6 box-col-6">
-            <div class="card profile-box">
+            <div class="card bg-dark">
                 <div class="card-body">
                     <div class="media media-wrapper justify-content-between">
                         <div class="media-body">
                             <div class="greeting-user">
                                 <h4 class="f-w-600">Welcome to Fuud</h4>
-                                <p>Here what's happening in your account today</p>
+                                <p>Here what's happening in your restaurant today</p>
                                 {{-- <div class="whatsnew-btn"><a class="btn btn-outline-white">Whats New!</a></div> --}}
                             </div>
                         </div>
@@ -234,7 +234,37 @@
             </div>
             {{-- @endforeach     --}}
         {{-- @endforeach --}}
+        
+
         {{--!==========Boxes ends here ========================== --}}
+
+                <div class="col-xxl-auto col-xl-8 col-sm-6 ">
+                    <div class="row">
+                        <div class="col-xl-8">
+                            <div class="card">
+                                <div class="card-header">Search User</div>
+                                <div class="card-body text-start">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+                                                <div class="input-group flatpicker-calender me-3">
+                                                    <label class="input-group-text mb-0" for="fromDate">By OrderId</label>
+                                                    <input type="text" id="userorderId" class="form-control" placeholder="#EEEEE9999999" />
+                                                </div>
+                                                <div class="input-group flatpicker-calender mb-3">
+                                                    <label class="input-group-text mb-0" for="toDate">By EmailId</label>
+                                                    <input type="email" id="useremailId" class="form-control" placeholder="test@gmail.com" />
+                                                    <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
+                                                </div> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> 
+                    </div>
+                </div>
+
 
             {{--!================GRAPH STARTS HERE===================  --}}
             <div class="col-xxl-12 col-lg-12 box-col-12">
@@ -837,6 +867,42 @@
 
         }
         fetchCurrMonthVisits() ;
+    })
+
+
+    //! search by orderid and email
+
+    const searchEndUserOrderAndEmail = ()=>{
+
+        let userOrderIdInput = $('#userorderId').val();
+        let userEmailIdInput = $('#useremailId').val() ;
+        const params = {
+            userordreid: userOrderIdInput ,
+            useremailid: userEmailIdInput ,
+
+        };
+
+        if(userOrderIdInput == '' && userEmailIdInput == ''){
+            NotifyMsg('Please Enter Either OrderId or Email to Search ' , 3500) ;
+            return  ;
+        }
+
+        let urlSearch = "{{ route('book.search_user_by_order_id') }}?bookingId=" + encodeURIComponent(userOrderIdInput) + "&email=" + encodeURIComponent(userEmailIdInput);
+
+        // Navigate to the URL
+        window.location.href = urlSearch ;
+
+        // axios.get("{{route('book.search_user_by_order_id')}}" , {params}).then((response)=>{
+        //     let data = response.data ;
+
+        //     console.log(data) ;
+        // })
+    }
+
+    $('#searchEndUserDetails').click((e)=>{
+        e.preventDefault() ;
+        console.log('trs') ;
+        searchEndUserOrderAndEmail() ;
     })
   
     </script>

@@ -10,6 +10,6 @@ class RegistrationUserModel extends Model
 
     protected $table = 'fuud_registered_users' ;
     protected  $primaryKey = 'reg_user_id' ;
-    protected  $fillable = ['reg_user_fname' ,'reg_user_lname' , 'reg_user_email' ,'reg_user_phone' ,'no_of_guests' , 'rest_id' , 'added_by' ,'deleted'] ;
+    protected  $fillable = ['reg_user_fname' ,'reg_user_lname' , 'reg_user_email' ,'reg_user_phone' ,'no_of_guests' , 'rest_id' , 'added_by' ,'deleted' ,'is_reg'] ;
     use HasFactory;
 }

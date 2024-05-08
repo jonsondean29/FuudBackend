@@ -9,7 +9,7 @@
     <meta name="author" content="pixelstrap">
     <link rel="icon" href="assets/images/favicon.png" type="image/x-icon">
     <link rel="shortcut icon" href="assets/images/favicon.png" type="image/x-icon">
-    <title>Fuud</title>
+    <title>Thank You</title>
     <!-- Google font-->
     <link href="https://fonts.googleapis.com/css?family=Rubik:400,400i,500,500i,700,700i&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i,900&amp;display=swap" rel="stylesheet">
@@ -31,42 +31,139 @@
     <link id="color" rel="stylesheet" href="{{asset('assets/css/color-1.css')}}" media="screen">
     <!-- Responsive css-->
     <link rel="stylesheet" type="text/css" href="{{asset('assets/css/responsive.css')}}">
+
+    <style>
+      .card .card-header {
+      padding: 15px;}
+      
+      .card .card-header .card-header-right {
+      top: 15px;}
+      
+      .card {
+      margin-bottom: 10px;}
+      .card .card-body {
+      padding: 15px;
+  }
+      
+      .widget-1 { margin-bottom: 10px;}
+      .col-md-2{width:20%}
+      
+      @media (max-width: 575px) {
+          .col-md-2{width:50%}
+          .col-6{width:100%}
+      }
+
+      body{
+      text-align: center;
+      margin: 0 auto;
+      width: 650px;
+      font-family: work-Sans, sans-serif;
+      background-color: #f6f7fb;
+      display: block;
+      }
+      ul{
+      margin:0;
+      padding: 0;
+      }
+      li{
+      display: inline-block;
+      text-decoration: unset;
+      }
+      a{
+      text-decoration: none;
+      }
+      p{
+      margin: 15px 0;
+      }
+      h5{
+      color:#444;
+      text-align:left;
+      font-weight:400;
+      }
+      .text-center{
+      text-align: center
+      }
+      .main-bg-light{
+      background-color: #fafafa;
+      box-shadow: 0px 0px 14px -4px rgba(0, 0, 0, 0.2705882353);
+      }
+      .title{
+      color: #444444;
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 0;
+      text-transform: uppercase;
+      display: inline-block;
+      line-height: 1;
+      }
+      table{
+      margin-top:30px
+      }
+      table.top-0{
+      margin-top:0;
+      }
+      table.order-detail , .order-detail th , .order-detail td {
+      border: 1px solid #ddd;
+      border-collapse: collapse;
+      }
+      .order-detail th{
+      font-size:16px;
+      padding:15px;
+      text-align:center;
+      }
+      .footer-social-icon tr td img{
+      margin-left:5px;
+      margin-right:5px;
+      }
+  
+      </style>
   </head>
-  <body>
+  <body style="margin: 20px auto;">
+
     <!-- login page start-->
-    <div class="container-fluid p-0">
-      <div class="row m-0">
-                <div class="col-12 p-0">    
-                <div class="login-card login-dark">
-                    <div>
-                    <div><a class="logo" href="index.php"><img class="img-fluid for-light" src="assets/images/logo.png" alt="looginpage">
-                    <img class="img-fluid for-dark" src="{{asset('assets/images/logo.png')}}" alt="looginpage"></a></div>
+    <table align="center" border="0" cellpadding="0" cellspacing="0" style="padding: 0 30px;background-color: #fff; -webkit-box-shadow: 0px 0px 14px -4px rgba(0, 0, 0, 0.2705882353);box-shadow: 0px 0px 14px -4px rgba(0, 0, 0, 0.2705882353);width: 100%;">
+      <tbody>
+        <tr>
+          <td>
+            <table align="center" border="0" cellpadding="0" cellspacing="0">
+              <tbody>
+                <tr>
+                  <td><img src="{{asset('assets/images/success-restaurant.png') }}" alt="" style=";margin-bottom: 30px;"></td>
+                </tr>
+                <tr>
+                  <td><img src="assets/images/email-template/success.png" alt=""></td>
+                </tr>
+                <tr>
+                  <td>
+                    <h2 class="title">thank you</h2>
+            
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p>Your Booking Is  Successfully On {{ date('H:i'   ,strtotime($data->bussiness_hour_time)) }} {{  ucfirst($data->bussiness_hour_day) }}  ,
+                      {{ date('d-m-Y' , strtotime($data->booked_date ))}}
+                      
+                      at {{$data->restname}}</p>
                     
-                    <div class="card row">
-                        <div class="card-body col">
-                            <div class="card text-center p-4">
-                                <div class="rounded-circle bg-light d-flex justify-content-center align-items-center mx-auto" style="width: 200px; height: 200px;">
-                                    <i class="checkmark text-success">✓</i>
-                                </div>
-                                <h1 class="text-success mt-2">Success</h1>
+                    <p>Booking ID: {{ $data->booking_unique_id }}</p>
+                    <p>Map Location : <a  href="https://www.google.com/maps?q={{$data->lat }} , {{$data->lng }}" target="_blank">Click Here to Open Location</a> </p>
 
-                                <h6 class="text-dark mt-2">Your Booking has been completed .
-                                <br /> Booking ID :- {{ $id }} 
-                                </h6>
 
-                                  <p class="text-dark mt-4"> Please check you booking email .  </p>
-                                  <p class="text-dark mt-2">You can leave this page now  </p>
-                            </div>
-                        
-                        </div>
-                    </div>
-				</div>
-			</div>
-		   </div>
-          </div>
-        </div>
-   
-    
+					          <br/><br/>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+        
       <!-- latest jquery-->
       <script src="{{asset('assets/js/jquery.min.js')}}"></script>
       <!-- Bootstrap js-->
@@ -81,28 +178,5 @@
       <!-- Plugins JS Ends-->
       <!-- Theme js-->
       <script src="{{asset('assets/js/script.js')}}"></script>
-	  <style>
-	  .card .card-header {
-	  padding: 15px;}
-	  
-	  .card .card-header .card-header-right {
-	  top: 15px;}
-	  
-	  .card {
-	  margin-bottom: 10px;}
-	  .card .card-body {
-    padding: 15px;
-}
-	  
-	  .widget-1 { margin-bottom: 10px;}
-	  .col-md-2{width:20%}
-	  
-	  @media (max-width: 575px) {
-        .col-md-2{width:50%}
-        .col-6{width:100%}
-    }
-
-	  </style>
-    </div>
   </body>
 </html>

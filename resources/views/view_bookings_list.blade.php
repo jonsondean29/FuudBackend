@@ -28,23 +28,23 @@
          <div class="container mb-4">
             <div class="card">
                 <div class="card-body">
-				<div class="row">
-				<div class="col-md-8">
-                    <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
-						<div class="input-group flatpicker-calender me-3">
-						<label class="input-group-text mb-0" for="fromDate">Date From</label>
-                        <input class="form-control" type="date" id="fromDate" readonly>
-						</div>
-						<div class="input-group flatpicker-calender mb-3">
-						<label class="input-group-text mb-0" for="toDate">To</label>
-                        <input class="form-control" type="date" id="toDate" readonly>
-						<button class="btn btn-info" id='searchBtnBookList'>Search</button>
-						</div> 
-                    </div>
-					</div>
-					<div class="col-md-4 text-end">
-					<button class="btn btn-success" id="exportBookingsData">Export</button>
-					</div>
+                    <div class="row">
+                      <div class="col-md-8">
+                                  <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+                          <div class="input-group flatpicker-calender me-3">
+                          <label class="input-group-text mb-0" for="fromDate">Date From</label>
+                                      <input class="form-control" type="date" id="fromDate" readonly>
+                          </div>
+                          <div class="input-group flatpicker-calender mb-3">
+                          <label class="input-group-text mb-0" for="toDate">To</label>
+                                      <input class="form-control" type="date" id="toDate" readonly>
+                          <button class="btn btn-info" id='searchBtnBookList'>Search</button>
+                          </div> 
+                                  </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                        <button class="btn btn-success" id="exportBookingsData">Export</button>
+                        </div>
                     </div>
                 </div>
             </div>

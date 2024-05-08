@@ -111,7 +111,15 @@ class EndUserBookingController extends Controller
         if(!$sBookingId){
             return response('Page Not Found!!', 404);
         }
-        return view('enduserBooking.end_user_book_successs', ['id' => $sBookingId]) ;
+
+        $sGetuser = DB::table("fuud_registered_users as reg")->leftJoin("fuud_booking_management as book" , 'reg.reg_user_id','=','book.user_id')
+                    ->leftJoin('restaurants as rest' ,'rest.id','=','reg.rest_id')
+                    ->select('rest.name as restname' ,'rest.lat','rest.lng' , 'book.booking_unique_id' ,'book.bussiness_hour_time' ,'book.bussiness_hour_day' ,'book.booked_date')
+                    ->where('book.booking_unique_id' , $sBookingId)->first() ;
+
+
+
+        return view('enduserBooking.end_user_book_successs', ['data' => $sGetuser]) ;
     }
 
     //! fetch restaurant using the slug
