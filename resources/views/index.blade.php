@@ -248,11 +248,11 @@
                                         <div class="col-md-12">
                                             <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
                                                 <div class="input-group flatpicker-calender me-3">
-                                                    <label class="input-group-text mb-0" for="fromDate">By OrderId</label>
+                                                    <label class="input-group-text mb-0" for="fromDate">By Booking ID</label>
                                                     <input type="text" id="userorderId" class="form-control" placeholder="#EEEEE9999999" />
                                                 </div>
                                                 <div class="input-group flatpicker-calender mb-3">
-                                                    <label class="input-group-text mb-0" for="toDate">By EmailId</label>
+                                                    <label class="input-group-text mb-0" for="toDate">By Email ID</label>
                                                     <input type="email" id="useremailId" class="form-control" placeholder="test@gmail.com" />
                                                     <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
                                                 </div> 
