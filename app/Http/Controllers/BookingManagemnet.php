@@ -372,5 +372,49 @@ class BookingManagemnet extends Controller
             
          }
         } 
+
+
+        //! search options
+
+        public function searchEnUserOrderAndEmail(Request $req){
+                try{
+
+                    $sOrderId = $req->query('bookingId') ;
+                    $sEmail = $req->query('email') ;
+
+                    // dd($sOrderId);
+
+                    // sBookingTable
+                    $sGetuser = DB::table("{$this->sRegistereduser} as reg")->leftJoin("{$this->sBookingTable} as book" , 'reg.reg_user_id','=','book.user_id') ;
+
+
+                    if($sOrderId != '' || $sOrderId != null){
+                        $sGetuser->where('book.booking_unique_id', $sOrderId ) ;
+                    }
+
+                    if($sEmail != '' || $sEmail != null){
+                        $sGetuser->where('reg.reg_user_email', $sEmail ) ;
+                    }
+
+                   $sResult = $sGetuser->get() ;
+
+                   if( $sResult){
+
+                        return view('view_User_by_search' , ['data' => $sResult]) ;
+                        // return response()->json(['status' => true , 'data' => $sResult]) ;
+                   }
+                //    else{
+                //      return response()->json(['status' => false ]) ;
+                //    }
+                                
+                    
+                }catch(Exception $e){
+                    // session(['msg' => config('workflow.E2')]) ;
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false , 'msg' => config('workflow.E2') ]) ;  
+                
+            }
+
+        }
     
 }

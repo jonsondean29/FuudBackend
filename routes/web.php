@@ -169,6 +169,8 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::get('fetch-booking-list-details', 'fetchBookingListDetails')->name('book.fetch_booking_list_details') ;
     Route::post('remove-booked-table-data', 'removeBookedTableData')->name('book.remove_booked_table_data') ;
     Route::get('check-registered-user-email', 'checkRegisteredUserEmail')->name('book.check_registered_user_email') ;
+    Route::get('search-user-by-order-email', 'searchEnUserOrderAndEmail')->name('book.search_user_by_order_id') ;
+    
 
 })->middleware(SanitizeInput::class);
 
@@ -242,7 +244,7 @@ Route::controller(EndUserBookingController::class)->group(function(){
     Route::get('reservations-booking-successful',  'showEndUserSuccessfullPage')->name('reserv.booking_successfull_end_user');
     Route::get('fetch-restaurant-using-slug',  'fetchRestaurantDataUsingSlug')->name('reserv.fetch_rest_using_slug');
     Route::get('check-end-user-registration'  ,'checkRegisteredEndUserEmail')->name('reserv.check_end_user_registration') ;
-    Route::get('fetch-available-eats-end-user', 'fetchAvailableTableForBooking')->name('tab.fetch_available_seats_end_user');
+    // Route::get('fetch-available-eats-end-user', 'fetchAvailableTableForBooking')->name('tab.fetch_available_seats_end_user');
 
     // http://localhost:8000/fuud-admin-panel/reservations/orm
 })->middleware(SanitizeInput::class);

@@ -608,6 +608,200 @@
                     return { monthName, date: day  , year}; 
                 }
 
+                                            //! booking end user data actions
+                                            let isBookTableForUserBound = false;
+                                            console.log(isBookTableForUserBound)
+                                           
+                                                function bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , 
+                                                isRegistered = '0' , latitude , longitude ){
+                                                
+
+                                                    if (!isBookTableForUserBound) {
+                                                        $(document).on('click','#saveGuestInfoBook',(e)=>{
+                                                                e.preventDefault() ;
+                                                                
+
+                                                                let latitudes = latitude ;
+                                                                let  longitudes = longitude ;
+
+                                                                let url = "https://www.google.com/maps?q=" + latitudes + "," + longitudes;
+                                                            
+
+                                                                const formDataGuest = new FormData(document.getElementById('guestFormData'));
+                                                                formDataGuest.append('rest_id' , sSelectedRestId ) ;
+                                                                formDataGuest.append('time_slot' , sSelectedDay ) ;
+                                                                formDataGuest.append('bussiness_hour_day' , sSelectedDay ) ;
+                                                                formDataGuest.append('bussiness_hour_time' , sSelectedTime)
+                                                                formDataGuest.append('no_of_guests' , noOfGuests)
+                                                                formDataGuest.append('booked_date' , getSelectedDate)
+                                                                formDataGuest.append('is_reg' , isRegistered)
+                                                                formDataGuest.append('url_maps' , url)
+                                                                formDataGuest.append('_token' , "{{csrf_token()}}")
+                                                                formDataGuest.append('availFlag' , true )
+
+                                                                
+                                                                console.log(formDataGuest) ;
+
+                                                                $('#saveGuestInfoBook').prop('disabled', true) ;
+
+                                                                    //! add the all selected data for the booking
+                                                                    $('#saveGuestInfoBook').prop('disabled', true);
+                                                                    $('#saveGuestInfoBook').text('Wait...');
+                                                                    $.ajax({
+                                                                        type:"POST" ,
+                                                                        url : "{{route('reserv.book_enduser_guest')}}",
+                                                                        data : formDataGuest ,
+                                                                        contentType: false, 
+                                                                        processData: false,
+                                                                        success:(data) => {
+                                                                                if(data.status){
+                                                                                    window.location.href = "{{route('reserv.booking_successfull_end_user')}}?bookId=" + encodeURIComponent(data.bookingId) ;
+                                                                                
+                                                                                }
+                                                                            if(data.status === false ){
+                                                                                    if(data.availSeats === 0){
+                                                                                        $('#saveGuestInfoBook').prop('disabled', false) ;
+                                                                                        NotifyMsgPop("No Seats Avaialable . " , 3500) ;
+                                                                                        return ;
+                                                                                    }
+
+
+                                                                                        NotifyMsgPop("{{config('workflow.E5')}}") ;
+                                                                                        
+                                                                                        setTimeout(() => {
+                                                                                            window.location.reload() ;
+                                                                                        } , 3500) ;
+                                                                                        
+                                                                                }
+                                                                        }
+                                                                    })
+                                                        })
+                                                        
+                                                        isBookTableForUserBound = true;
+
+                                                    }
+
+
+
+                                                }
+                                                
+                                           
+                                        $(document).on('click', '.reservAvailTimeSlot', function(){
+                                                $('.widget_1').removeClass('selectedReservAvalContainer');
+                                                $(this).find('.widget_1').addClass('selectedReservAvalContainer');
+                                                let reserverSlugTimeSlotsShow = $('#reservAvailTimeSlotContainer') ;
+                                                let noOfGuests = $('#no_of_guest').val() ;
+                                                //console.log("guest")
+
+                                                //! Get data attributes of the clicked box
+                                                let  sSelectedDay = $(this).data('day');
+                                                let  sSelectedTime = $(this).data('slot-time');
+                                                let  sSelectedRestId = $(this).data('rest-id');
+                                                let  sSelectedShiftName = $(this).data('shiftname');
+                                                let  sSelectedReserveDate = $(this).data('reserv-date');
+                                               
+                                                
+
+                                                let restLat = $(this).data('lat');
+                                                let restLng = $(this).data('lng') ;
+
+                                                // console.log("loca " ,restLat,restLng , response) ;
+                                               
+                                                console.log(noOfGuests ,sSelectedDay , sSelectedTime  , sSelectedRestId , sSelectedShiftName , sSelectedReserveDate , restLat, restLng) ;
+
+                                                $('#reservGuestContainer').show();
+                                                reserverSlugTimeSlotsShow.hide() ;
+
+                                                //! fucntion here to hide and unhide previous
+                                                const mainContainerSlot  = $('#reservAvalSlugTimeSlots') ;
+                                                const guestContainerButton  = $('#reservAvalSlugGuestContainer') ;
+
+                                                 mainContainerSlot.hide()  ;
+                                                 guestContainerButton.show() ;
+
+
+                                                 //! get the form for the guest
+                                                //! click the guest button and open the guest form 
+                                                $('#continueUserBookings').click((e) =>{
+                                                    e.preventDefault() ;
+                                                    
+                                                    const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
+                                                    console.log("here " , getGuestSlugContiainerForm) ;
+                                                    guestContainerButton.hide() ;
+                                                    getGuestSlugContiainerForm.show() ;
+
+                                                    console.log( "location " ,restLat , restLng ) ;
+
+                                                    bookEndUserData(sSelectedRestId , sSelectedDay , sSelectedTime , noOfGuests , sSelectedReserveDate , '0' ,
+                                                        restLat , restLng 
+                                                    ) ;
+
+                                                    //! book the guest data here and register
+
+                                                
+                                                })
+
+
+                                                //! continue as register model check 
+                                                $('#continueEndUserAsRegister').click((e)=>{
+                                                    e.preventDefault() ;
+                                                    let getType = e.target.dataset.type ;
+                                                    console.log(getType)
+                                                    
+                                                    $('#changeEndUserEmailModel').modal('show') ;
+                                                    
+                                                    if(getType === 'registered'){
+
+                                                        //! check if the user registered before
+                                                        $('#checkUserRegistrationEmail').click(()=>{
+                                                            let EmailUser  = $('#regEmailId').val() ;
+                                                            $.ajax({
+                                                                type:"GET" ,
+                                                                url : "{{route('reserv.check_end_user_registration')}}" ,
+                                                                data:{email:EmailUser} ,
+                                                                success:(data)=>{
+                                                                    if(data.status ){
+                                                                        $('#emailCheckErrorBox').show() ;
+                                                                        $('#emailCheckErrorBox').html('') ;
+
+                                                                        if(data.verified){
+                                                                            
+                                                                            $('#emailCheckErrorBox').text('User Found ...') ;
+                                                                            $('#emailCheckErrorBox').removeClass('alert-danger');
+                                                                            $('#emailCheckErrorBox').addClass('alert-success');
+                                                                            
+                                                                            //! append user data here 
+                                                                            $('#guestFirstName').val(data.data.reg_user_fname) ;
+                                                                            $('#guestLasttName').val(data.data.reg_user_lname) ;
+                                                                            $('#guestEmail').val(data.data.reg_user_email) ;
+                                                                            $('#guestPhone').val(data.data.reg_user_phone) ;
+
+                                                                                const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
+                                                                                console.log("here " , getGuestSlugContiainerForm) ;
+                                                                                guestContainerButton.hide() ;
+                                                                                getGuestSlugContiainerForm.show() ;
+
+                                                    
+                                                                             $('#changeEndUserEmailModel').modal('hide') ;
+                                                                            bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests ,
+                                                                                getSelectedDate , '1' ,     restLat , restLng  ) ;
+                                                                            
+
+                                                                        }else{
+                                                                            $('#emailCheckErrorBox').removeClass('alert-success');
+                                                                            $('#emailCheckErrorBox').addClass('alert-danger');
+                                                                            $('#emailCheckErrorBox').text('No Previous Registration Found. Please Add Through Guest First...') ;
+                                                                            return  ;
+                                                                        }
+                                                                    }
+                                                                }
+                                                            })
+                                                        })
+                                                    }
+                                                })
+
+                                    });
+
 
         function renderReservationActions()
         {
@@ -678,33 +872,21 @@
 
                             if(slotArr.length == 0 ){
                                 let flag = true ;
-                                predictionArray.forEach((item)=>{
-                                    
-                                    if(item.slots.lenght > 0){
-                                        flag = false ;
-                                    }
+                                predictionArray.forEach((item) => {
+                                        if (item.slots.length > 0) {
+                                            flag = false;
+                                            return;
+                                        }
+                                });
 
-                                })
                                 if(flag){
                                     reserverSlugTimeSlotsShow.hide() ;
                                     $('#predictionArrayContainer').hide() ;
-                                    // reserverSlugTimeSlotsShow.append(`<div class="col-md-4>
-                                    //                         <div class="card  alert-dark ">
-                                    //                             <div class="card-body">
-                                    //                                 <div
-                                    //                                     class="widget-content text-center mx-auto">
-                                    //                                     <div>
-                                    //                                         <h6> No Added Time Available !!  </h6>
-                                    //                                     </div>
-                                    //                                 </div>
-                                    //                             </div>
-                                    //                         </div>
-                                    //                     </div>`) ;
+
                                     NotifyMsgPop(" No Booking Slots Available for the selected Restaurant !! " , 3500) ;
                                     return ;
                                                         
                                 }
-                           
                             }
                            
 
@@ -871,185 +1053,8 @@
 
 
                             
-                                   // console.log(reserverSlugTimeSlotsShow)
-                                    $(document).on('click', '.reservAvailTimeSlot', function(){
-                                                $('.widget_1').removeClass('selectedReservAvalContainer');
-                                                $(this).find('.widget_1').addClass('selectedReservAvalContainer');
+                                   
 
-                                                //! Get data attributes of the clicked box
-                                                let  sSelectedDay = $(this).data('day');
-                                                let  sSelectedTime = $(this).data('slot-time');
-                                                let  sSelectedRestId = $(this).data('rest-id');
-                                                let  sSelectedShiftName = $(this).data('shiftname');
-                                                let  sSelectedReserveDate = $(this).data('reserv-date');
-                                                console.log("here " ,getLatandLng)
-                                                
-
-                                                let restLat = $(this).data('lat');
-                                                let restLng = $(this).data('lng') ;
-
-                                                // console.log("loca " ,restLat,restLng , response) ;
-                        
-
-                                                $('#reservGuestContainer').show();
-                                                reserverSlugTimeSlotsShow.hide() ;
-
-                                                //! fucntion here to hide and unhide previous
-                                                const mainContainerSlot  = $('#reservAvalSlugTimeSlots') ;
-                                                const guestContainerButton  = $('#reservAvalSlugGuestContainer') ;
-
-                                                 mainContainerSlot.hide()  ;
-                                                 guestContainerButton.show() ;
-
-
-                                                 //! get the form for the guest
-                                                //! click the guest button and open the guest form 
-                                                $('#continueUserBookings').click((e) =>{
-                                                    e.preventDefault() ;
-                                                    
-                                                    const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
-                                                    console.log("here " , getGuestSlugContiainerForm) ;
-                                                    guestContainerButton.hide() ;
-                                                    getGuestSlugContiainerForm.show() ;
-
-                                                    console.log( "location " ,restLat , restLng ) ;
-
-                                                    bookEndUserData(sSelectedRestId , sSelectedDay , sSelectedTime , noOfGuests , sSelectedReserveDate , '0' ,
-                                                        restLat , restLng 
-                                                    ) ;
-
-                                                    //! book the guest data here and register
-
-                                                
-                                                })
-
-
-                                                //! continue as register model check 
-                                                $('#continueEndUserAsRegister').click((e)=>{
-                                                    e.preventDefault() ;
-                                                    let getType = e.target.dataset.type ;
-                                                    console.log(getType)
-                                                    
-                                                    $('#changeEndUserEmailModel').modal('show') ;
-                                                    
-                                                    if(getType === 'registered'){
-
-                                                        //! check if the user registered before
-                                                        $('#checkUserRegistrationEmail').click(()=>{
-                                                            let EmailUser  = $('#regEmailId').val() ;
-                                                            $.ajax({
-                                                                type:"GET" ,
-                                                                url : "{{route('reserv.check_end_user_registration')}}" ,
-                                                                data:{email:EmailUser} ,
-                                                                success:(data)=>{
-                                                                    if(data.status ){
-                                                                        $('#emailCheckErrorBox').show() ;
-                                                                        $('#emailCheckErrorBox').html('') ;
-
-                                                                        if(data.verified){
-                                                                            
-                                                                            $('#emailCheckErrorBox').text('User Found ...') ;
-                                                                            $('#emailCheckErrorBox').removeClass('alert-danger');
-                                                                            $('#emailCheckErrorBox').addClass('alert-success');
-                                                                            
-                                                                            //! append user data here 
-                                                                            $('#guestFirstName').val(data.data.reg_user_fname) ;
-                                                                            $('#guestLasttName').val(data.data.reg_user_lname) ;
-                                                                            $('#guestEmail').val(data.data.reg_user_email) ;
-                                                                            $('#guestPhone').val(data.data.reg_user_phone) ;
-
-                                                                                const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
-                                                                                console.log("here " , getGuestSlugContiainerForm) ;
-                                                                                guestContainerButton.hide() ;
-                                                                                getGuestSlugContiainerForm.show() ;
-
-                                                    
-                                                                             $('#changeEndUserEmailModel').modal('hide') ;
-                                                                            bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests ,
-                                                                                getSelectedDate , '1' ,     restLat , restLng  ) ;
-                                                                            
-
-                                                                        }else{
-                                                                            $('#emailCheckErrorBox').removeClass('alert-success');
-                                                                            $('#emailCheckErrorBox').addClass('alert-danger');
-                                                                            $('#emailCheckErrorBox').text('No Previous Registration Found. Please Add Through Guest First...') ;
-                                                                            return  ;
-                                                                        }
-                                                                    }
-                                                                }
-                                                            })
-                                                        })
-                                                    }
-                                                })
-
-
-
-                                            //! booking end user data actions
-                                            function bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , 
-                                            isRegistered = '0' , latitude , longitude ){
-                                             
-                                                
-                                                    $('#saveGuestInfoBook').click((e)=>{
-                                                        e.preventDefault() ;
-                                                        
-
-                                                        let latitudes = latitude ;
-                                                        let  longitudes = longitude ;
-
-                                                        let url = "https://www.google.com/maps?q=" + latitudes + "," + longitudes;
-                                                    
-
-                                                        const formDataGuest = new FormData(document.getElementById('guestFormData'));
-                                                        formDataGuest.append('rest_id' , sSelectedRestId ) ;
-                                                        formDataGuest.append('time_slot' , sSelectedDay ) ;
-                                                        formDataGuest.append('bussiness_hour_day' , sSelectedDay ) ;
-                                                        formDataGuest.append('bussiness_hour_time' , sSelectedTime)
-                                                        formDataGuest.append('no_of_guests' , noOfGuests)
-                                                        formDataGuest.append('booked_date' , getSelectedDate)
-                                                        formDataGuest.append('is_reg' , isRegistered)
-                                                        formDataGuest.append('url_maps' , url)
-                                                        formDataGuest.append('_token' , "{{csrf_token()}}")
-                                                        formDataGuest.append('availFlag' , true )
-
-                                                        
-                                                        console.log(formDataGuest) ;
-
-                                                        $('#saveGuestInfoBook').prop('disabled', true) ;
-
-                                                            //! add the all selected data for the booking
-                                                            $('#saveGuestInfoBook').prop('disabled', true);
-                                                            $('#saveGuestInfoBook').text('Wait...');
-                                                            $.ajax({
-                                                                type:"POST" ,
-                                                                url : "{{route('reserv.book_enduser_guest')}}",
-                                                                data : formDataGuest ,
-                                                                contentType: false, 
-                                                                processData: false,
-                                                                success:(data) => {
-                                                                        if(data.status){
-                                                                            window.location.href = "{{route('reserv.booking_successfull_end_user')}}?bookId=" + encodeURIComponent(data.bookingId) ;
-                                                                           
-                                                                        }
-                                                                    if(data.status === false ){
-                                                                            if(data.availSeats === 0){
-                                                                                $('#saveGuestInfoBook').prop('disabled', false) ;
-                                                                                NotifyMsgPop("No Seats Avaialable . " , 3500) ;
-                                                                                return ;
-                                                                            }
-
-
-                                                                                NotifyMsgPop("{{config('workflow.E5')}}") ;
-                                                                                
-                                                                                setTimeout(() => {
-                                                                                    window.location.reload() ;
-                                                                                } , 3500) ;
-                                                                                
-                                                                        }
-                                                                }
-                                                            })
-                                                    })
-                                            }
-                                    });
                         }
                         
                     }
@@ -1066,12 +1071,21 @@
 
                 })
 
+                //! from guest container
+
                 $('#goBackReservSlotTimes').click((e)=>{
+
                     e.preventDefault() ;
-                    hideUnhideContainer(false) ;
+                   // hideUnhideContainer(false) ;
                 
                     $('#reservAvalSlugGuestContainer').hide() ;
-                    renderReservationActions() ;
+                 //   renderReservationActions() ;
+
+      
+                            
+                    const reserverSlugTimeSlotsShow = $('#reservAvalSlugTimeSlots') ;
+                    reserverSlugTimeSlotsShow.show() ;
+                 
 
                     $('#reservAvalSlugTimeSlots').removeClass('.widget_1').addClass('selectedReservAvalContainer');
                     $('#reservAvalSlugTimeSlots').find('.widget_1').addClass('selectedReservAvalContainer');
@@ -1079,13 +1093,17 @@
 
                 })
 
+
+                //! guest details fill up page 
                 $('#goBackReservGuestDetails').click((e)=>{
                     e.preventDefault() ;
-                    hideUnhideContainer(false) ;
+                    // hideUnhideContainer(false) ;
 
                     document.getElementById("guestFormData").reset();
                     $('#reservAvalSlugGuestDetailsForm').hide() ;
-                    renderReservationActions() ;
+                    $('#reservAvalSlugGuestContainer').show() ;
+                    
+                 //   renderReservationActions() ;
 
                     $('#regEmailId').val('');
 
