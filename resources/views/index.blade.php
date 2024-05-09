@@ -1,7 +1,7 @@
 @extends('include.main_container')
 
 @section('main_panel_container')
-
+{{-- {{dd(session()->all() ) }} --}}
 {{-- {{dd(session('customer_id'))}} --}}
 <div class="page-body">
         <div class="container-fluid">
