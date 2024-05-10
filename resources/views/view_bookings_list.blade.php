@@ -6,7 +6,7 @@
             <div class="page-title">
               <div class="row">
                 <div class="col-6">
-                  <h4>Restaurants List</h4>
+                  <h4>Booking List</h4>
                 </div>
                 <div class="col-6">
                   <ol class="breadcrumb">
@@ -14,7 +14,7 @@
                         <svg class="stroke-icon">
                           <use href="assets/svg/icon-sprite.svg#stroke-home"></use>
                         </svg></a></li>
-                    <li class="breadcrumb-item">Restaurants List</li>
+                    <li class="breadcrumb-item">Booking List</li>
                   </ol>
                 </div>
               </div>
@@ -67,7 +67,8 @@
                             <th>No Of Guests</th>
                             <th>Restaurant</th>
                             <th>Day </th>
-                            <th>Booked Slot </th>
+                            <th>Booked Slot</th>
+                            <th>Booked Date</th>
   							            <th>Actions</th>
                           </tr>
                         </thead>
@@ -100,10 +101,14 @@
     //! set datepicker and to picker
     const SetTheDatePicker = () =>{
 
+      let defaultDate = new Date();
+      defaultDate.setMonth(defaultDate.getMonth() - 1);
+      // console.log(defaultDate)
+
               
-			    flatpickr("#fromDate", {
+			  flatpickr("#fromDate", {
 				dateFormat: "d-m-Y",
-				defaultDate: "today",
+				defaultDate: defaultDate,
 				});
 
 			 
@@ -142,41 +147,65 @@
                     dataType: 'json',
                     data:{fromdate: fromDate , todate:toDate , $response:false  },
                     success: function(data) {
-                       // console.log("Res " , data)
+                       console.log("Res " , data)
                         
                         // console.log("Test " ,data)
 
                            restaurantTable.DataTable({
+                            "scrollX": true,
+                              "pagingType": "full_numbers" ,
                                data: data.book,
-                        columns: [
-                            { data: null }, 
-                            { data: 'reg_user_fname'}, 
-                            { data: 'reg_user_phone' },
-                            { data: 'reg_user_email' },
-                            { data: 'no_of_guests' },
-                            { data: 'restName' },
-                            { data: 'bussiness_hour_day' },
-                            { data: 'bussiness_hour_time' },
-                            { 
-                                data: 'reg_user_id',
-                                render: function (data, type, row) {
-                                    return `<ul class="action justify-content-center"> 
-                                            <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
-                                      </li>
-                                    </ul>` ;
-                                } 
-                            }
-                        ],
-                        "paging": true,
-                        "info": true,
-                        "language": {
-                            "emptyTable": "No data available"
-                        },
-                        "fnRowCallback": function(nRow, aData, iDisplayIndex) {
-                            // Dynamically generate Sr No
-                            $("td:first", nRow).html(iDisplayIndex + 1);
-                            return nRow;
-                        },
+                            columns: [
+                                { data: null }, 
+                                { 
+                                        data: null,
+                                        "render": function ( data, type, row ) {
+                                            return data.reg_user_fname + ' ' + data.reg_user_lname;
+                                        }
+                                    },
+                                { data: 'reg_user_phone' },
+                                { data: 'reg_user_email' },
+                                { data: 'no_of_guests' },
+                                { data: 'restName' },
+                                { 
+                                      data: null,
+                                      "render": function ( data, type, row ) {
+                                              return data.bussiness_hour_day.toUpperCase();
+                                      }
+                                },
+                                { data: 'bussiness_hour_time' ,
+                                            render:function(data,type,row){
+                                                let [hour, minute] = data.split(':');
+                                                return   `${hour}:${minute}`        
+                                            }
+
+                                        },
+                                      { 
+                                          data:null,
+                                          "render" : function(data,type,row){
+                                              return data.booked_date.split("-").reverse().join("-");
+                                          }
+                                      },
+                                { 
+                                    data: 'reg_user_id',
+                                    render: function (data, type, row) {
+                                        return `<ul class="action justify-content-center"> 
+                                                <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
+                                          </li>
+                                        </ul>` ;
+                                    } 
+                                }
+                            ],
+                            "paging": true,
+                            "info": true,
+                            "language": {
+                                "emptyTable": "No data available"
+                            },
+                            "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                                // Dynamically generate Sr No
+                                $("td:first", nRow).html(iDisplayIndex + 1);
+                                return nRow;
+                            },
                           })
 
                             //! delete or remove restuarnt from list
@@ -211,10 +240,13 @@
     }
 
 
-    setTimeout(() => {
-          //! function  call here
-          fetchAllBookingList() ;
-    } , 2000) ;
+    // setTimeout(() => {
+    //       //! function  call here
+    //       fetchAllBookingList() ;
+    // } , 2000) ;
+
+    window.onload = fetchAllBookingList();
+
 
 
     $('#searchBtnBookList').click(()=>{

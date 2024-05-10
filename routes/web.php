@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminPanelMainpage;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\CategoryManagement;
+use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
 use App\Http\Controllers\RestaurantManagement;
@@ -183,6 +184,14 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::post('remove-booked-table-data', 'removeBookedTableData')->name('book.remove_booked_table_data') ;
     Route::get('check-registered-user-email', 'checkRegisteredUserEmail')->name('book.check_registered_user_email') ;
     Route::get('search-user-by-order-email', 'searchEnUserOrderAndEmail')->name('book.search_user_by_order_id') ;
+    Route::get('view-enduser-boooking-list', 'viewEndUserBookingList')->name('book.view_enduser_bookings_list') ;
+    Route::get('fetch-enduser-boooking-list', 'fetchEndUserBookingList')->name('book.fetch_enduser_bookings_list') ;
+
+    //! fetch the list here
+    Route::get('end-user-restaurant-list', 'fetchEnduserRestaurantList')->name('book.end_user_rest_list') ;
+    
+
+    
     
 
 })->middleware(SanitizeInput::class);
@@ -261,6 +270,20 @@ Route::controller(EndUserBookingController::class)->group(function(){
 
     // http://localhost:8000/fuud-admin-panel/reservations/orm
 })->middleware(SanitizeInput::class);
+
+Route::controller(CouponsController::class)->group(function(){
+    Route::get('add-coupons-restaurants' ,'openCouponAddPage')->name('coupon.open_coupon_management') ;
+    Route::get('view-coupons-restaurants' ,'viewAllCouponsList')->name('coupon.view_all_coupons') ;
+    Route::post('register-coupons-restaurants' ,'registerCouponsRestaurantData')->name('coupon.register_coupon_restaurants') ;
+    Route::get('fetch-all-coupons-list' ,'fetchAllCouponsList')->name('coupon.fetch_coupons_list') ;
+    Route::post('remove-coupons-for-restaurant' ,'removeCouponForRestaurant')->name('coupon.remove_coupon_for_restaurant') ;
+    Route::get('update-coupon-data' ,'updateSingleCouponData')->name('coupon.update_coupon_data_single') ;
+    Route::post('modify-coupon-sinlge-data' ,'modifySingleCouponData')->name('coupon.modify_coupon_restaurants') ;
+    
+    
+})->middleware(SanitizeInput::class);
+// coupon.open_coupon_management
+
 
 //! extra fucntions called  add the booking controller here
 Route::get('fetch-available-eats-end-user', [TableManagement::class ,'fetchAvailableTableForBooking' ])->name('tab.fetch_available_seats_end_user');

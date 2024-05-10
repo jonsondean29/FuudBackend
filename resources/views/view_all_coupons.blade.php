@@ -1,0 +1,186 @@
+@extends('include.main_container')
+
+@section('main_panel_container')
+<div class="page-body">
+          <div class="container-fluid">
+            <div class="page-title">
+              <div class="row">
+                <div class="col-6">
+                  <h4>Coupons  List</h4>
+                </div>
+                <div class="col-6">
+                  <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index.php">                                       
+                        <svg class="stroke-icon">
+                          <use href="assets/svg/icon-sprite.svg#stroke-home"></use>
+                        </svg></a></li>
+                    <li class="breadcrumb-item">Coupons List</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Container-fluid starts-->
+          <div class="container-fluid basic_table">
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="display viewCouponList" id="basic-1">
+                        <thead>
+                          <tr>
+                            <th>Sr No</th>
+                            <th>Coupon Code</th>
+                            <th>Coupon Details</th>
+                            <th>Coupon Discount</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+							<th>Actions</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+
+						</tbody>
+
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+			  </div>
+          </div>
+          <!-- Container-fluid Ends-->
+        </div>
+        <!-- footer start-->
+
+@endsection
+
+
+@push('main_panel_scripts')
+    
+<script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
+<script src="assets/js/datatable/datatables/datatable.custom.js"></script>
+
+<script>
+
+  $(document).ready(() => {
+
+    const fetchAllCouponList = () => {
+
+        const couponTable = $('.viewCouponList') ;
+        if ($.fn.DataTable.isDataTable(couponTable)) {
+                              couponTable.DataTable().destroy();
+            }
+
+             $.ajax({
+                    url: "{{ route('coupon.fetch_coupons_list')}}",
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        
+                        let couponData =  response.data ;
+                        
+                        couponTable.DataTable({
+                           "scrollX": true ,
+                            data: couponData ,
+                            columns: [
+                                { data: null }, 
+                                { data: 'code'}, 
+                                {
+                                 data: 'details',
+                                    render:function(data,type,row){
+                                        return   data != '' ?  data : "N/A" ; 
+                                    }
+                                },
+                                {
+                                    data: 'discount',
+                                 },
+                                {
+                                    data: 'startdate',
+                                    render:function(data,type,row){
+                                        let [hour, minute] = data.split(':');
+                                        return   `${hour}:${minute}`   ;
+                                    }
+                                 },
+                                 {
+                                    data: 'enddate',
+                                    render:function(data,type,row){
+                                        let [hour, minute] = data.split(':');
+                                        return   `${hour}:${minute}`   ;
+                                    }
+                                 },                         
+                                { 
+                                    data: 'id',
+                                    render: function (data, type, row) {
+                                        return `<ul class="action justify-content-center"> 
+                                        <li class="edit" ><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt updateCouponList"></i>
+                                        </li>
+                                            <li class="delete"  ><i class="icon-trash removeCouponList" style="cursor:pointer;"  data-id=${data}></i>
+                                        </li>
+                                        </ul>` ;
+                                    } 
+                                }
+                            ],
+                            "paging": true,
+                            "info": true,
+                            "language": {
+                                "emptyTable": "No data available"
+                            },
+                            "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                                // Dynamically generate Sr No
+                                $("td:first", nRow).html(iDisplayIndex + 1);
+                                return nRow;
+                            },
+                          })
+
+                              couponTable.on('click' ,'.removeCouponList',(e)=>{
+                               const getId = e.target.dataset.id ;
+                              
+                               $.ajax({
+                                type:"POST" ,
+                                url:"{{route('coupon.remove_coupon_for_restaurant')}}" ,
+                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                 success:(data)=>{
+                                   if(data.is_deleted){
+
+                                      //! call the notification method
+                                     const sessionMsg = "{{config('workflow.S4')}}" ;
+                                     NotifyMsg(sessionMsg) ;
+
+                                    //! fetch the data 
+                                     setTimeout(()=>{
+                                        fetchAllCouponList() ;
+                                     }, 3000 )
+                                     
+                                   }
+                                 }
+                               })
+                            })
+
+                            //!  updateRestList  restuarnt from list
+
+                            couponTable.on('click' ,'.updateCouponList',(e)=>{
+                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                              var url = "{{ route('coupon.update_coupon_data_single', ['couponId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
+
+                    }
+            })
+    }
+
+
+//! function  call here
+    fetchAllCouponList() ;
+
+  })
+
+</script>
+
+
+@endpush

@@ -108,8 +108,8 @@
                                         <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
                                     </div>
                                 </div>
-                                <div class="font-primary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
-                                </div>
+                                {{-- <div class="font-primary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
+                                </div> --}}
                             </div>
                         </div>
                     </div>
@@ -157,11 +157,11 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <h4>{{$totalBooktoday}}</h4><span class="f-light">Todays Bookings</span>
+                                        <h4>{{$totalBooktoday}}</h4><span class="f-light">Today's Bookings</span>
                                     </div>
                                 </div>
-                                <div class="font-warning f-w-500"><i class="icon-arrow-down icon-rotate me-1"></i><span>-20%</span>
-                                </div>
+                                {{-- <div class="font-warning f-w-500"><i class="icon-arrow-down icon-rotate me-1"></i><span>-20%</span>
+                                </div> --}}
                             </div>
                         </div>
                     </div>

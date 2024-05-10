@@ -293,7 +293,7 @@
         
       $('#category_name').select2();
         // Function to fetch categories via AJAX
-        function functionToAppendCategory(ownerid , changeParent = false) {
+        function functionToAppendCategory(ownerid=null , changeParent = false) {
           // $('#category_name').empty() ;
 
             $.ajax({
@@ -335,7 +335,12 @@
         }
 
         // Call the function initially to fetch categories
-        functionToAppendCategory(getParentIdAdded);
+        if(getParentIdAdded && getParentIdAdded > 0  ){
+          functionToAppendCategory(getParentIdAdded);
+        }else{
+          functionToAppendCategory() ;
+        }
+  
 
         // Event listener for when the selection in the dropdown changes
         // $('#category_name').on('change', function() {

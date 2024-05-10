@@ -638,6 +638,7 @@
                                                                 formDataGuest.append('url_maps' , url)
                                                                 formDataGuest.append('_token' , "{{csrf_token()}}")
                                                                 formDataGuest.append('availFlag' , true )
+                                                                formDataGuest.append('end_user' , true )
 
                                                                 
                                                                 console.log(formDataGuest) ;
