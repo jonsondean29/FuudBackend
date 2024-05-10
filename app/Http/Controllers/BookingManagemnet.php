@@ -12,6 +12,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\CssSelector\Node\FunctionNode;
 
 class BookingManagemnet extends Controller
 {
@@ -69,6 +70,12 @@ class BookingManagemnet extends Controller
             $sRestId = (int)$req->rest_id ;
             $aBookedDate = $req->booked_date  ?  date('Y-m-d', strtotime($req->booked_date))  : date('Y-m-d') ;
             $aNoOfGuests = (int)$req->no_of_guests ;
+
+            $sIsEndUser =  '0' ;
+
+            if($req->end_user){
+                $sIsEndUser =  '1' ;
+            }
             //   dd($sTableAvailFlag) ;
 
             //! check if the seats are low than the guests
@@ -95,6 +102,7 @@ class BookingManagemnet extends Controller
             $sRegUser->no_of_guests =  $aNoOfGuests ;
             $sRegUser->rest_id = $sRestId ;
             $sRegUser->is_reg  = $req->is_reg != null ? $req->is_reg  : '0' ;
+            $sRegUser->is_end_user = $sIsEndUser ;
             $sRegUser->added_by = session('customer_id') !== null ?  session('customer_id') : 0 ;
 
             $sUserId = $sRegUser->save() ;
@@ -244,25 +252,35 @@ class BookingManagemnet extends Controller
             $todate  = isset($req->todate) ?  date('Y-m-d 23:59:59' ,  strtotime($req->todate)) : ""  ;
             $sResponse = isset($req->response)  ? $req->response : false  ;
 
+
+            //! apply condition for the super admin
+
+
+
             if(session('parent_id') !== null && session('parent_id')){
 
-                        $sSql = DB::table("{$this->sBookingTable} as bok")
-                        ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
-                        ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
-                        ->where('bok.added_by',session('customer_id'))
-                        ->where('bok.deleted', '0') ;
-                    
+                $sSql = DB::table("{$this->sBookingTable} as bok")
+                ->leftJoin("{$this->sRegistereduser} as user", 'user.reg_user_id', '=', 'bok.user_id')
+                ->leftJoin('restaurants as res', 'res.id', '=', 'user.rest_id')
+                ->leftJoin('fuud_restaurant_users as resuser', function($join) {
+                    $join->on(DB::raw("FIND_IN_SET(res.id, CONCAT(',', resuser.user_rest_mapping, ',') )"), '>', DB::raw("0"));
+                })
+                ->where('resuser.id', session('customer_id'))
+                ->where('user.is_end_user', '0')
+                ->where('bok.deleted', '0') ;
+                // ->get();
+            
+            
 
                         if($fromDate != '' && $todate !=''){
-                        //  dd( $fromDate , $todate ) ;
-                        $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
+                            $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
                         }
 
-                
+                        // dd( $sResults->toSql() ) ;
                     $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
                                 ->get() ;
+                    
 
-                
                 if($sResults){
                     if($sResponse){
                         return json_decode($sResults) ;
@@ -278,19 +296,24 @@ class BookingManagemnet extends Controller
                 }
                 
             }else{
-                
-            $sSql = DB::table("{$this->sBookingTable} as bok")
-                    ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
-                    ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
-                    // ->leftJoin('fuud_restaurant_users as resUser', function($join) {
-                    //     $join->on(DB::raw("FIND_IN_SET(res.id, resUser.user_rest_mapping)"), '>', DB::raw("0"));
-                    // })
-                    ->where('res.added_by',session('customer_id'))
-                    ->where('bok.deleted', '0') ;
 
-                   
+
+                
+                $sSql = DB::table("{$this->sBookingTable} as bok")
+                        ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                        ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
+                        // ->leftJoin('fuud_restaurant_users as resUser', function($join) {
+                        //     $join->on(DB::raw("FIND_IN_SET(res.id, resUser.user_rest_mapping)"), '>', DB::raw("0"));
+                        // })
+                        ->where('user.is_end_user' , '0')
+                        ->where('bok.deleted', '0') ;
+
+                        if(session('customer_type') !== 1 ) {
+                            $sResults = $sSql->where('res.added_by',session('customer_id')) ;
+                        }
+
                     if($fromDate != '' && $todate !=''){
-                      //  dd( $fromDate , $todate ) ;
+
                        $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
                     }
 
@@ -403,10 +426,7 @@ class BookingManagemnet extends Controller
                         return view('view_User_by_search' , ['data' => $sResult]) ;
                         // return response()->json(['status' => true , 'data' => $sResult]) ;
                    }
-                //    else{
-                //      return response()->json(['status' => false ]) ;
-                //    }
-                                
+           
                     
                 }catch(Exception $e){
                     // session(['msg' => config('workflow.E2')]) ;
@@ -415,6 +435,228 @@ class BookingManagemnet extends Controller
                 
             }
 
+        }
+
+
+        //! add the end user list details
+        public function viewEndUserBookingList(){
+            try{
+
+                return view('view_endUser_list') ;
+
+                }catch(Exception $e){
+                    // session(['msg' => config('workflow.E2')]) ;
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false , 'msg' => config('workflow.E2') ]) ;  
+                
+            }
+        }
+
+        //! fetch the list here
+        public function fetchEndUserBookingList(Request $req){
+
+            try{
+            
+                $fromDate  = isset($req->fromdate) ? date('Y-m-d 00:00:00' ,  strtotime($req->fromdate)) : ""  ;
+                $todate  = isset($req->todate) ?  date('Y-m-d 23:59:59' ,  strtotime($req->todate)) : ""  ;
+                $sResponse = isset($req->response)  ? $req->response : false  ;
+
+                $sRestId  = isset($req->restId)  ? (int)$req->restId : 0; 
+    
+    
+                //! apply condition for the super admin
+    
+    
+    
+                if(session('parent_id') !== null && session('parent_id')){
+    
+                            $sSql = DB::table("{$this->sBookingTable} as bok")
+                            ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                            ->leftJoin('restaurants as res', 'res.id', '=', 'user.rest_id')
+                            ->leftJoin('fuud_restaurant_users as resuser', function($join) {
+                                $join->on(DB::raw("FIND_IN_SET(res.id, CONCAT(',', resuser.user_rest_mapping, ',') )"), '>', DB::raw("0"));
+                            })
+                            ->where('resuser.id', session('customer_id'))
+                            ->where('user.is_end_user', '1')
+                            ->where('bok.deleted', '0') ;
+                        
+    
+                            if($fromDate != '' && $todate !=''){
+                                $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
+                            } 
+    
+                    
+                        $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
+                                    ->get() ;
+    
+                    
+                    if($sResults){
+                        if($sResponse){
+                            return json_decode($sResults) ;
+                        }
+                        return response()->json(['status' => true , 'book' => $sResults ]) ;
+                        
+                    }else{
+                        if($sResponse){
+                            
+                            return "Error Occured";
+                        }
+                        return response()->json(['status' => true , 'book' => $sResults ]) ;
+                    }
+                    
+                }else{
+    
+                    
+                    $sSql = DB::table("{$this->sBookingTable} as bok")
+                            ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                            ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id') ;
+                            // ->leftJoin('fuud_restaurant_users as resUser', function($join) {
+                            //     $join->on(DB::raw("FIND_IN_SET(res.id, resUser.user_rest_mapping)"), '>', DB::raw("0"));
+                            // })
+                      
+
+                            // dd($sRestId );
+
+                            if($sRestId > 0){
+                                $sResults = $sSql->where('user.rest_id', $sRestId) ;
+                            }
+    
+                            if(session('customer_type') !== 1 ) {
+                                $sResults = $sSql->where('res.added_by',session('customer_id')) ;
+                            }else{
+                                // $sResults =  $sSql->leftJoin('wishlist as wish' , 'wish.userid' ,'=','user.reg_user_id')
+                                //                 ->leftJoin('beenlist as bl' , 'bl.userid' ,'=','user.reg_user_id')
+                                //                 ->leftJoin('gototrylist as tryl' , 'tryl.userid' ,'=','user.reg_user_id') 
+                                //                 // ->where('user.is_reg' , '1')
+                                //                 ;
+                            }
+                            
+                            //! add rhe end user condition
+                            $sResults   =    $sSql->where('user.is_end_user' , '1')
+                                            ->where('bok.deleted', '0') ;
+                       
+                        if($fromDate != '' && $todate !=''){
+                          //  dd( $fromDate , $todate ) ;
+                           $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
+                        }
+                        
+                        if(session('customer_type') === 1 ) {
+                            $sResults = $sSql
+                            ->select('user.*', 'bok.*', 'res.name as restName',
+                                DB::raw('(SELECT COUNT(*) FROM wishlist WHERE wishlist.userid = user.reg_user_id) as wishCount'),
+                                DB::raw('(SELECT COUNT(*) FROM beenlist WHERE beenlist.userid = user.reg_user_id) as beenCount'),
+                                DB::raw('(SELECT COUNT(*) FROM gototrylist WHERE gototrylist.userid = user.reg_user_id) as tryCount')
+                            )
+                            ->get();
+                        
+                        }else{
+                
+                            $sResults  =  $sSql->select( 'user.*' ,'bok.*' ,'res.name as restName') 
+                                        ->get() ;
+                        }
+    
+                  
+                if($sResults){
+                    if($sResponse){
+                        return json_decode($sResults) ;
+                    }
+                    return response()->json(['status' => true , 'book' => $sResults ]) ;
+                    
+                }else{
+                    if($sResponse){
+                        
+                        return "Error Occured";
+                    }
+                    return response()->json(['status' => true , 'book' => $sResults ]) ;
+                }
+            }
+                
+            }catch(Exception $e){
+                 ErrorLogger::logError($e->getMessage());
+                 return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                     
+         }
+        }
+
+        //! open for the wish , been and try list
+        public function fetchEnduserRestaurantList(Request $req){
+
+                try{
+
+                    $sTypeList  = $req->query('type') ;
+                    $sUserId = $req->query('userId') ;
+
+                    $sGetResultList  = '' ;
+
+
+                    if(session('customer_type') === 1){
+
+         
+
+                    if($sTypeList === 'wishlist'){
+ 
+                        $sGetResultList = DB::table('wishlist as wish')
+                                                ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','wish.userid') 
+                                                ->leftJoin('restaurants as res' ,'res.id','=' ,'wish.restroid')
+                                                ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                ->select('res.name as restName' , 'res.mainimg' ,'res.description' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                    'cust.cust_last_name as ownerLastName'
+                                                )
+                                                ->where('user.reg_user_id', $sUserId )
+                                                ->get() ;
+
+                        // dd($sGetResultList) ;
+
+                        return view('open_endUser_rest_list'  ,['data'=> $sGetResultList  , 'type' => 'Favourite' ]) ;
+
+                    }
+
+                    if($sTypeList === 'beenlist'){
+ 
+                        $sGetResultList = DB::table('beenlist as been')
+                                                ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','been.userid') 
+                                                ->leftJoin('restaurants as res' ,'res.id','=' ,'been.restroid')
+                                                ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                ->select('res.name as restName','res.mainimg' ,'res.description' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                    'cust.cust_last_name as ownerLastName'
+                                                )
+                                                ->where('user.reg_user_id', $sUserId )
+                                                ->get() ;
+
+
+                        return view('open_endUser_rest_list'  ,['data'=> $sGetResultList  , 'type' => 'Been' ]) ;
+
+                    }
+
+                    if($sTypeList === 'trylist'){
+ 
+                        $sGetResultList = DB::table('gototrylist as try')
+                                                ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','try.userid') 
+                                                ->leftJoin('restaurants as res' ,'res.id','=' ,'try.restroid')
+                                                ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                ->select('res.name as restName' ,'res.mainimg' ,'res.description' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                    'cust.cust_last_name as ownerLastName'
+                                                )
+                                                ->where('user.reg_user_id', $sUserId )
+                                                ->get() ;
+
+
+                        return view('open_endUser_rest_list'  ,['data'=> $sGetResultList  , 'type' => 'Been' ]) ;
+
+                    }
+                    
+
+
+                }
+
+
+             
+
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                        
+            }
         }
     
 }

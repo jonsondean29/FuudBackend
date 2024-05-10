@@ -422,7 +422,7 @@ alt=""></a>
                                 @endif
 
 
-                                @if(session('customer_type') === 1 || session('customer_type') === 2 )
+                                @if(session('customer_type') === 2 )
                                     {{-- ! added the users   --}}
                                 
                                     <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a
@@ -472,12 +472,38 @@ List</a></li>
 
 <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
 <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" data-name="Layer 1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"><title/><path d="M18,5V3a1,1,0,0,0-2,0V5H8V3A1,1,0,0,0,6,3V5H2V21H22V5Zm2,14H4V7H20ZM9,10H7v2H9Zm0,4H7v2H9Zm8-4H11v2h6Zm0,4H11v2h6Z"/></svg><span>Booking</span></a>
-<ul class="sidebar-submenu">
-<li><a href="{{route('book.open_customer_booking_form')}}">Add User Bookings </a></li>
-<li><a href="{{route('book.view_bookings_list')}}">View  Booking List</a></li>
-</ul>
+    <ul class="sidebar-submenu">
+    <li><a href="{{route('book.open_customer_booking_form')}}">Add User Bookings </a></li>
+    <li><a href="{{route('book.view_bookings_list')}}">View  Booking List</a></li>
+    <li><a href="{{route('book.view_enduser_bookings_list')}}">View  EndUser List</a></li>
+    </ul>
 
 </li>
+
+
+@if(session('customer_type') === 1 )
+
+<li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2" ry="2" stroke="none" />
+        <rect x="2" y="4" width="20" height="16" rx="2" ry="2" fill="none" />
+        <line x1="6" y1="12" x2="18" y2="12" stroke="black" stroke-width="2" />
+        <line x1="6" y1="8" x2="18" y2="8" stroke="black" stroke-width="2" />
+        <line x1="6" y1="16" x2="18" y2="16" stroke="black" stroke-width="2" />
+        <circle cx="6" cy="12" r="1" fill="black" />
+        <circle cx="18" cy="12" r="1" fill="black" />
+    </svg>
+    
+<span>Coupons Management</span></a>
+
+<ul class="sidebar-submenu">
+    <li><a href="{{route('coupon.open_coupon_management')}}">Add Coupons</a></li>
+    <li><a href="{{route('coupon.view_all_coupons')}}">View  All Coupons</a></li>
+    </ul>
+
+</li>
+
+@endif
 
 @if(session('customer_type') === 1 || session('customer_type') === 2 )
 

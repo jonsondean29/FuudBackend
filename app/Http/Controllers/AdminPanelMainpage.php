@@ -62,17 +62,24 @@ class AdminPanelMainpage extends Controller
                                 ->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
                                 ->count() ;
                     }else{
+
+
                         
-                        $sTotalBookingToday = DB::table("{$this->sBooking} as rest")
+                        $sResultBooking = DB::table("{$this->sBooking} as rest")
                         ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id') 
-                        ->leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'rest.added_by')
-                      
-                        ->where(function($query) {
-                                    $query->where('resUser.parent_id', session('customer_id'))
-                                    ->orWhere('rest.added_by', session('parent_id'));
-                                })
-                        ->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
+                        ->leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'rest.added_by') ;
+
+                        if(session('customer_type') !== 1){
+                            $sTotalBookingToday =   $sResultBooking               
+                            ->where(function($query) {
+                                        $query->where('resUser.parent_id', session('customer_id'))
+                                        ->orWhere('rest.added_by', session('parent_id'));
+                                    });
+                        }
+
+                      $sTotalBookingToday  =  $sResultBooking->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
                         ->count() ;  
+                        
                          // ->where('resUser.parent_id' , session('customer_id'))
                         // dd($sTotalBookingToday->toSql()) ;
                     }
