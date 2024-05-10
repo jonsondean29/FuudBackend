@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::controller(AuthenticationController::class)->group(function(){
     Route::get('/', 'authLoginPage')->name('customer.login_page');
+
     Route::get('customer-new-register', 'authRegistrationPage')->name('customer.new_registration');
     Route::post('register-customer-data', 'registerCustomerData')->name('customer.register_data');
     Route::get('registration-otp', 'customerOtpVerification')->name('customer.registration_otp');
@@ -32,6 +33,18 @@ Route::controller(AuthenticationController::class)->group(function(){
 
     Route::post('validate-old-password', 'validateCustomerOldPassword')->name('customer.validate_old_password');
     Route::post('change-cust-password-request', 'changeCustomerpasswordRequest')->name('customer.change_cust_password_request');
+
+    //! owner func starts here
+    Route::get('owner-new-registration', 'authRegistrationOwnerPage')->name('customer.new_owner_registraion');
+    Route::post('create-restaurant-owner', 'registerCustomerData')->name('customer.create_restaurant_owner');
+    Route::get('view-owner-list', 'openOwnerListPage')->name('customer.view_owner_list');
+    Route::get('fetch-restaurant-owner-list', 'fetchRestOwnerList')->name('customer.fetch_restaurant_owner_list');
+    Route::post('remove-restaurant-owner-data', 'removeRestaurantOwnerData')->name('customer.remove_restaurant_owner_data');
+    Route::get('update-owner-detail', 'updateOwnerDetail')->name('customer.update_owner_detail');
+    Route::post('modify-owner-detail', 'modifyOwnerDetails')->name('customer.modify_owner_detail');
+
+    
+    // Route::post('change-cust-password-request', 'changeCustomerpasswordRequest')->name('customer.change_cust_password_request');
 
 })->middleware(SanitizeInput::class);
 

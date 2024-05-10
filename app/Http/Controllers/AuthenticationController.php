@@ -22,6 +22,11 @@ class AuthenticationController extends Controller
         return view('Authentication.customer_new_registration') ;
     }
 
+
+    public function authRegistrationOwnerPage(){
+        return view('Authentication.owner_new_registration') ;
+    }
+
     public function registerCustomerData(Request $req){
         
         $sAddedon = date('Y-m-d h:i:s') ;
@@ -29,9 +34,9 @@ class AuthenticationController extends Controller
         $sOtp  = random_int(100000,999999) ;
         $sOtpExpiryTime = time()+ 4*60  ;
 
-    // try and catch block 
+
             try{
-            
+
               //! Submit the data recevied here
               $sCust = new AuthenticationCustModel() ;
               $sCust->cust_first_name  = $req->cust_first_name ;
@@ -45,43 +50,68 @@ class AuthenticationController extends Controller
               $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
               $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
               $sCust->deleted =    $sDeleted ;
+              $sCust->type =    2 ;
+
+              //! added by super
+              //! if 0 then no if 1 then yes
+
+              $sCust->added_by_super  = '1' ;
+              $sCust->super_admin_id  = session('customer_id') ;
+              
               $sCust->added_on = now() ;
 
-            //   $req->cust_profile_pic
-              if ($req->file('cust_profile_pic')) {
-                $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
-                
-                $sUploaded = $req->cust_profile_pic->move(base_path('profileImages'), $imageName);
-                
-                if( $sUploaded){
-                    $sCust->cust_profile_pic = $imageName;
+            
+                if ($req->file('cust_profile_pic')) {
+                    $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
+                    
+                    $sUploaded = $req->cust_profile_pic->move(base_path('profileImages'), $imageName);
+                    
+                    if( $sUploaded){
+                        $sCust->cust_profile_pic = $imageName;
+                    }
+                    
                 }
+
+            
+                $sResultCust = $sCust->save();
                 
-            }
+                //! store the session id
+                //    session(['customer_id'=> $sCust->cust_id]) ;
+                
 
-            
-              $sCust->save();
-            
-               //! store the session id
-               session(['customer_id'=> $sCust->cust_id]) ;
-            
+                //! otp functionality starts here
+                //=================================================================
+                //===========Functioanlity hidden with the route ===================
+
                //! insert data into otp table
-               $sOtpModel = new GetOtpModel() ;
-               $sOtpModel->create([
-                  'cust_id' => $sCust->cust_id ,
-                 'cust_otp_no' => $sOtp ,
-                 'cust_otp_expiration_time' =>   $sOtpExpiryTime ,
-                 'cust_is_otp_verified' => '0' ,
-                 'deleted' => '0'
-              ]);
+                //    $sOtpModel = new GetOtpModel() ;
+                //    $sOtpModel->create([
+                //       'cust_id' => $sCust->cust_id ,
+                //      'cust_otp_no' => $sOtp ,
+                //      'cust_otp_expiration_time' =>   $sOtpExpiryTime ,
+                //      'cust_is_otp_verified' => '0' ,
+                //      'deleted' => '0'
+                //   ]);
 
 
-              Mail::to($req->cust_email_id)->send(new customerOtpRegisterMail($sOtp)) ;
-              return redirect()->route('customer.registration_otp')->with('success ','OTP Has been sent') ;
+                //   Mail::to($req->cust_email_id)->send(new customerOtpRegisterMail($sOtp)) ;
+                //   return redirect()->route('customer.registration_otp')->with('success ','OTP Has been sent') ;
+                
+                //! otp functionality ends here
+
+                // return  redirect()
+
+                if($sResultCust){
+                    session(['msg' => config('workflow.S1')]) ;
+                    return redirect()->back() ;
+                }else{
+                    session(['msg' => config('workflow.E2')]) ;
+                    return redirect()->back() ;
+                }
+
 
             }catch(Exception $e){
 
-                
                 //$errorCode = $e->getCode();
                 $errorMessage =  $e->getMessage();
                 if (strpos($errorMessage, 'Duplicate entry') !== false) {
@@ -100,11 +130,163 @@ class AuthenticationController extends Controller
          }
     }
 
+
+    //! get owner list
+    public function openOwnerListPage(){
+        return view('Authentication.view_owner_list') ;
+    }
+
+    //! open customer list
     public function customerOtpVerification(){
         if(!session('customer_id')){
            return abort(404) ;
         }
         return view('Authentication.customer_otp_verification') ;
+   }
+
+   //! fetch all the owners details by super admin
+   public function fetchRestOwnerList(){
+        try{
+
+            $sGetOwner = AuthenticationCustModel::where('type',2)->get() ;
+
+            if($sGetOwner){
+                return response()->json(['status' => true , 'data' =>  $sGetOwner ]) ;
+            }else{
+                return response()->json(['status' => false ,'msg' => config('workflow.E1') ]) ;
+
+            }
+
+
+
+        }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
+        }
+
+   }
+
+   //! remove owner list
+   public function removeRestaurantOwnerData(Request $req){
+
+        try{
+
+            $sCustId = $req->id ;
+            $sResult = AuthenticationCustModel::where('cust_id' , $sCustId)->delete() ;
+
+            if($sResult){
+                return response()->json(['status' => true , 'is_deleted' => true]) ;
+            }else{
+                return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+            }
+
+        }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+        }
+
+   }
+
+   //! update owner detail
+   public function updateOwnerDetail(Request $req){
+        try{
+            $sOwnerId = $req->ownerId ;
+
+            $sCust = AuthenticationCustModel::where('cust_id' , $sOwnerId )->get() ;
+
+            return view('Authentication.update_owner_detail' , ['data' => $sCust] ) ;
+            
+
+        }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+        }
+
+
+   }
+
+   //! modify the owners whole data here 
+   public function modifyOwnerDetails(Request $req){
+        
+
+    try{
+
+        $sDeleted =  0 ; 
+        $sCustId = $req->cust_id ;
+        //! Submit the data recevied here
+        $sData =  AuthenticationCustModel::where('cust_id', $sCustId)->get()   ;
+
+
+        
+        $sResultCust = '' ;
+        foreach($sData as $sCust){
+
+            $sCust->cust_first_name  = $req->cust_first_name ;
+            $sCust->cust_last_name  = $req->cust_last_name ;
+            $sCust->cust_email_id  = $req->cust_email_id ;
+            $sCust->cust_phone_no  = $req->cust_phone_no ;
+            // $sCust->cust_password  =  Hash::make($req->cust_password) ;
+
+            $sCust->cust_bio  = $req->cust_bio ;
+            $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
+            $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
+            $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
+            $sCust->deleted =    $sDeleted ;
+            $sCust->type =    2 ;
+
+                //! added by super
+                //! if 0 then no if 1 then yes
+
+                $sCust->added_by_super  = '1' ;
+                $sCust->super_admin_id  = session('customer_id') ;
+                
+                $sCust->added_on = now() ;
+
+        
+            if ($req->file('cust_profile_pic')) {
+                $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
+                
+                $sUploaded = $req->cust_profile_pic->move(base_path('profileImages'), $imageName);
+                
+                if( $sUploaded){
+                    $sCust->cust_profile_pic = $imageName;
+                }
+                
+            }
+
+            $sResultCust = $sCust->update();
+        }
+            
+
+
+            if($sResultCust){
+                session(['msg' => config('workflow.S2')]) ;
+                return redirect()->back() ;
+            }else{
+                session(['msg' => config('workflow.E2')]) ;
+                return redirect()->back() ;
+            }
+        
+
+
+        }catch(Exception $e){
+
+            $errorMessage =  $e->getMessage();
+            if (strpos($errorMessage, 'Duplicate entry') !== false) {
+                // MySQL error code for duplicate entry
+                $errorMessage = "Email already exists. Please use a different email address.";
+                session(['errorRegistraion' => $errorMessage ]) ;
+                
+            } else {
+                // For other errors, display the general error message
+                $errorMessage = config('workflow.E5') ;
+                session(['errorRegistraion' => $errorMessage ]) ;
+            }
+            ErrorLogger::logError($e->getMessage());
+            return redirect()->back() ;
+            
+    }
+
    }
 
    

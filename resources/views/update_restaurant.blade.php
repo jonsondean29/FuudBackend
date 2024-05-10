@@ -43,12 +43,26 @@
                           <form method="post" id='updateRestaurant' action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
                           @csrf
 
+                          
+                          @if(session('customer_type') === 1)
+                             <div class="form-group mb-3">
+                                 <p class="alert alert-warning">Note :- Please Choose Owner To View all its Mapped Category</p>
+                                     <label for="parentid">Owner List<span class="required-indicator">*</span></label>
+                                     <div class="form-input position-relative">
+                                         <select  id='parentid'  name='parentid' required>
+                                             <option value='0'>Choose Owner</option>
+                                         </select>
+                                 </div>
+                             </div>
+                         @endif 
+
 
                             <input type="text" hidden class="form-control"  name="rest_id" value="{{$formData['id'] }}" required>
                              <div class="form-group mt-3 mb-3">
                                <label for="name">Name <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="name" name="name" value="{{$formData['name'] }}" required>
                              </div>
+
 
                               <div class="form-group mt-3 mb-3">
                               
@@ -168,13 +182,13 @@
                               <p class=""   id='validationSlug'></p>
                             </div>
 
-                         {{-- <div class="form-group mt-3 mb-3">
-                           <label for="is_exclusive">Is Exclusive <span class="required-indicator">*</span></label>
+                          <div class="form-group mt-3 mb-3">
+                           <label for="is_exclusive">Is Premium <span class="required-indicator">*</span></label>
                            <select id="is_exclusive" class="is_exclusive form-control" name="isexclusive" required>
                                <option value="1" {{ $formData['isexclusive'] == 1 ? 'selected' : '' }}>Yes</option>
                                <option value="0" {{ $formData['isexclusive'] == 0 ? 'selected' : '' }}>No</option>
                             </select>
-                        </div> --}}
+                        </div> 
 
 
                             <div class="form-group mt-3 mb-3 ">
@@ -186,18 +200,18 @@
                              </div>
 
                               <div class="form-group mt-3 mb-3 col">
-                              <!-- Current Image -->
+                                <!-- Current Image -->
+                                
+                                  <div class="col-md-6 restaurant_image-container p-2" >                                  
+                                      <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}" alt="Current Image" class="img-fluid" id="currentImage">
+                                  </div>
 
-                              <div class="col-md-6 restaurant_image-container p-2" >                                  
-                                  <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}" alt="Current Image" class="img-fluid" id="currentImage">
-                              </div>
-
-                             <!-- Upload New Image -->
-                            <div class="form-group mt-3 mb-3">
-                              <label for="mainimg">Or Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
-                             <input type="file" class="form-control" id="mainimg"   name="mainimg"   >
+                                <!-- Upload New Image -->
+                                <div class="form-group mt-3 mb-3">
+                                    <label for="mainimg">Or Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
+                                    <input type="file" class="form-control" id="mainimg"   name="mainimg"   >
+                                </div>
                             </div>
-
                             
 
                             <div class="col-md-6  p-2 d-flex justify-content-between" > 
@@ -263,6 +277,73 @@
 <script>
       $(document).ready(()=>{
 
+        $('#parentid').select2() ;
+        const getParentIdAdded =  @json($formData) ;
+  
+        // added_by_super
+        fetchOwnerListHere($('#parentid') , getParentIdAdded.added_by) ;
+        //! change category here
+        $(document).on('change', '#parentid' , (e)=>{
+          let parentid =  $(e.target).val();
+          console.log("changes")
+          functionToAppendCategory(parentid  , true) ;
+        })
+
+
+        
+      $('#category_name').select2();
+        // Function to fetch categories via AJAX
+        function functionToAppendCategory(ownerid , changeParent = false) {
+          // $('#category_name').empty() ;
+
+            $.ajax({
+                url:"{{ route('catg.fetch_category_list')}}",
+                type: 'GET',
+                data : {parentid:ownerid} ,
+                dataType: 'json',
+                success: function(response) {
+
+                  
+                  const categoryData = response.data ;
+                  if(changeParent){
+                      $('#category_name').empty() ;
+                      $('#category_name').val('')
+                      $('#category_name').val(null).trigger('change.select2');
+
+                      // Remove all options from the select box
+                      $('#category_name').empty().trigger('change.select2');
+                      categoryData.forEach(function(category) {
+                          
+                            $('#category_name').append('<option value="' + category.id + '">' + category.name + '</option>');
+
+                      });
+                  }else{
+
+                      // Append new categories that are not already in the dropdown
+                      categoryData.forEach(function(category) {
+                          if ($('#category_name option[value="' + category.id + '"]').length === 0) {
+                              $('#category_name').append('<option value="' + category.id + '">' + category.name + '</option>');
+                          }
+                      });
+
+                  }
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        // Call the function initially to fetch categories
+        functionToAppendCategory(getParentIdAdded);
+
+        // Event listener for when the selection in the dropdown changes
+        // $('#category_name').on('change', function() {
+        //     // Call the function to fetch categories each time the selection changes
+        //     functionToAppendCategory();
+        // });
+
+
            //! use the third party url check 
       $('#useThirdPartyCheck').on('click',(e)=>{
           let userthirdparty =  e.target.checked ;
@@ -311,39 +392,6 @@
 
 </script>
 <script> 
-    $(document).ready(function() {
-
-      $('#category_name').select2();
-        // Function to fetch categories via AJAX
-        function functionToAppendCategory() {
-            $.ajax({
-                url:"{{ route('catg.fetch_category_list')}}",
-                type: 'GET',
-                success: function(response) {
-                  const categoryData = response.data ;
-                    // Append new categories that are not already in the dropdown
-                    categoryData.forEach(function(category) {
-                        if ($('#category_name option[value="' + category.id + '"]').length === 0) {
-                            $('#category_name').append('<option value="' + category.id + '">' + category.name + '</option>');
-                        }
-                    });
-                },
-                error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
-                }
-            });
-        }
-
-        // Call the function initially to fetch categories
-        functionToAppendCategory();
-
-        // Event listener for when the selection in the dropdown changes
-        $('#category_name').on('change', function() {
-            // Call the function to fetch categories each time the selection changes
-            functionToAppendCategory();
-        });
-  });
-
 
 
   $(document).ready(()=>{
@@ -423,48 +471,9 @@
  
 
 
-   //! validate the phone no
+    //! validate the phone no
+    ValidateThePhone( $('#phone')  , $('#validationMessage')) ;
 
-   const ValidateThePhoneNo = ()=>{
-
-    const phoneNo =  $('#phone') ;
-    let validationMessage = $('#validationMessage');
-    validationMessage.hide() ;
-
-   
-
-    function isValidPhoneNumber(phoneNumber) {
-      if (/\D/.test(phoneNumber)) {
-          return false; // Non-digit characters are present, so it's not a valid phone number
-      }
-    
-     var cleanedNumber = phoneNumber.replace(/\D/g, '');
-    
-     if (cleanedNumber.length === 10) {
-        return true;
-     } else {
-        return false;
-      }
-  }
-
-       phoneNo.keyup(function() {
-        var phoneInput = $(this).val();
-        
-
-        
-        if (isValidPhoneNumber(phoneInput)) {
-           validationMessage.show();
-            validationMessage.text("Valid phone number!").css("color", "green");
-        } else {
-            validationMessage.show();
-            validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
-        }
-    });
-   }
-
-//! functions call group
-  // functionToAppendCategory() ;
-   ValidateThePhoneNo();
 
 
   })

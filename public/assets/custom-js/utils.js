@@ -165,7 +165,7 @@ function searchCountryStateCity(api, email, showAllCountry) {
         });
 }
 
-function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
+function searchSelectedCountryStateCity(api, email, showAllCountry, formData , country='' , state='') {
     $("#docuntry").select2();
 
     function fetchAccessToken() {
@@ -238,10 +238,13 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
                 }
             });
 
-            let sCountry = formData.docuntry;
+            let sCountry =   formData.docuntry   ;
             let sState = formData.state;
             let scity = formData.city;
-            // console.log(formData1);
+
+
+            console.log("coun " , sCountry,sState )
+            console.log(formData);
 
             $.each(selectedCoutryList, function (index, item) {
                 $("#docuntry").append(

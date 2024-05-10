@@ -35,7 +35,19 @@
                                         ======================================================================= -->
 
                                     <form>
-                                        
+
+                                        @if(session('customer_type') === 1)
+                                            <div class="form-group mb-3">
+                                                <p class="alert alert-warning">Note :- Mapped Category to the Owner Will Show on the Create Restaurant Page</p>
+                                                    <label for="parentid">Owner List<span class="required-indicator">*</span></label>
+                                                    <div class="form-input position-relative">
+                                                        <select  id='parentid'  name='parentid' required>
+                                                            <option value='0'>Choose Owner</option>
+                                                        </select>
+                                                </div>
+                                            </div>
+                                        @endif 
+
                                                 <div class="mb-3">
                                                     <label for="category_input" class="form-label">Category Name <span class="required-indicator">*</span></label>
                                                     <input class="form-control" type="text" placeholder="Enter category" name="category_input"  id='category_input'
@@ -123,11 +135,24 @@
 <script>
         $(document).ready(() => {
 
+            $('#parentid').select2() ;
+
+
+
+            fetchOwnerListHere($("#parentid")) ;
+
 
             $('#addCategory').click((e) => {
                 e.preventDefault() ;
                 let categoryName =  $('#category_input').val() ;
                 let categoryDescrp =  $('#cat_desciption').val() ;
+                let parentid = $('#parentid').val() ;
+
+                if(parentid <= 0 ){
+                    NotifyMsg('Please Choose an Owner' , 3500) ;
+                    return false ;
+                }
+
                 
                     if(categoryName == ''){
                         NotifyMsg(`Category Name Cannot Be Empty` , 3500) ;
@@ -142,6 +167,7 @@
                     .then((response)=>{
                         let Data = response.data ;
                         let isDuplicate = Data.is_duplicate ;
+
                         console.log(response.data)
                         
                         if(Data.status && isDuplicate){
@@ -153,7 +179,7 @@
                             $.ajax({
                                 type: "POST" ,
                                 url: "{{route('catg.add_category_list')}}" ,
-                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
+                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,parentid:parentid ,  _token:"{{csrf_token()}}"} ,
                                 success:(data) => {
                                     if(data.status){
                                             $('#category_input').val('')  ;
@@ -257,46 +283,41 @@
         //! call on load the document
         fetchCategoryNameList() ;
 
-                    //! update the cat
-        
-            $('#viewCatList').on('click', '.updateCatList', (e)=> {
+
+        //! clear input 
+        $('#clearInput').click((e)=>{
                 e.preventDefault() ;
-                 let Catgid = e.target.dataset.id ;
-                    const params = {
-                          catid: Catgid ,
-                        };
-                    
-                 
-                axios.get("{{route('catg.fetch_category_list')}}", { params })
-                          .then(response => {
-                            let catResdata = response.data ;
-                            catResdata =  catResdata.data[0] ;
+            
+                let catName =  $('#category_input') ;
+                let catDesc =  $('#cat_desciption') ;
+                $('#addCategory').show();
+                $('#updateCategory').hide();
+                catName.val('') ;
+                catDesc.val('') ;
 
-                            let catName =  $('#category_input') ;
-                            let catDesc =  $('#cat_desciption') != '' || $('#cat_desciption')  != null  ? $('#cat_desciption') : "N/A" ;
+        })
+        let updateBurttonClickable = false ;
+        
+        // let isBookTableForUserBound = false;
+        function updateTheCategoryData(catResdata , Catgid){
 
-                            $('#addCategory').hide();
-                            $('#updateCategory').show();
-                            catName.val(catResdata.name) ;
-                            catDesc.val(catResdata.description) ;
-
-                            console.log(response.data)
-
-
-                            
-                                //! update the inserted category data
+            if (!updateBurttonClickable) {
                             $('#updateCategory').on('click',(e)=> {
                                 e.preventDefault() ;
 
                                 let catName =  $('#category_input') ;
                                 let catDesc =  $('#cat_desciption') ;
+                                let parentId =  $('#parentid') ;
 
-                                const paramsData = {
-                                     id:Catgid ,
-                                     name    : catName.val() ,
-                                     desc : catDesc.val() ,
-                                    _token:"{{csrf_token()}}"
-                                };
+                                    const paramsData = {
+                                        id:Catgid ,
+                                        name    : catName.val() ,
+                                        desc : catDesc.val() ,
+                                        parentid:parentId.val() ,
+                                        _token:"{{csrf_token()}}"
+                                    };
+
+
                                         if(catName.val() == ''){
                                                 NotifyMsg(`Category Name Cannot Be Empty` , 3500) ;
                                                 return ;
@@ -305,6 +326,7 @@
                                             const params = {
                                                 catid: catResdata.id ,
                                                 catName: catName.val() ,
+                                               
                                             };
 
                                         axios.get("{{route('catg.check_duplicate_category')}}", { params })
@@ -355,26 +377,46 @@
 
                              
                             });
+            updateBurttonClickable = true;
+            }
 
-                        
+        }
+
+        $('#viewCatList').on('click', '.updateCatList', (e)=> {
+                e.preventDefault() ;
+                 let Catgid = e.target.dataset.id ;
+                    const params = {
+                          catid: Catgid ,
+                        };
+                    
+                 
+                axios.get("{{route('catg.fetch_category_list')}}", { params })
+                          .then(response => {
+                            let catResdata = response.data ;
+                            catResdata =  catResdata.data[0] ;
+
+                            let catName =  $('#category_input') ;
+                            let catDesc =  $('#cat_desciption') != '' || $('#cat_desciption')  != null  ? $('#cat_desciption') : "N/A" ;
+
+                            $('#addCategory').hide();
+                            $('#updateCategory').show();
+                            catName.val(catResdata.name) ;
+                            catDesc.val(catResdata.description) ;
+
+                            console.log(response.data)
+                            // parentid
+
+                            $('#parentid').val(response.data.data[0].parentid) ;
+                            $('#parentid').select2() ;
+
+                            updateTheCategoryData(catResdata , Catgid) ;
+                            
+
+
                 })
-
 
             })
 
-
-        //! clear input 
-        $('#clearInput').click((e)=>{
-                e.preventDefault() ;
-            
-                let catName =  $('#category_input') ;
-                let catDesc =  $('#cat_desciption') ;
-                $('#addCategory').show();
-                $('#updateCategory').hide();
-                catName.val('') ;
-                catDesc.val('') ;
-
-        })
     })
 
 </script>

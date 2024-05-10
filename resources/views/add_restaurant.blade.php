@@ -50,6 +50,19 @@
                                         {{  session('success') }}
                                    </div>
                                 @endif
+                              
+                              @if(session('customer_type') === 1)
+                                <div class="form-group mb-3">
+                                    <p class="alert alert-warning">Note :- Please Choose Owner To View all its Mapped Category</p>
+                                        <label for="parentid">Owner List<span class="required-indicator">*</span></label>
+                                        <div class="form-input position-relative">
+                                            <select  id='parentid'  name='parentid' required>
+                                                <option value='0'>Choose Owner</option>
+                                            </select>
+                                    </div>
+                                </div>
+                            @endif 
+
 
                              <div class="mb-3">
                                <label for="name">Name <span class="required-indicator">*</span></label>
@@ -162,13 +175,13 @@
                                 <input type="text" class="form-control" id="barcode" placeholder='Enter Barcode'  name="barcode">
                             </div>
 
-                            {{-- <div class="mb-3">
-                               <label for="is_exclusive">Is Exclusive  <span class="required-indicator">*</span></label>
+                             <div class="mb-3">
+                               <label for="is_exclusive">Is Premium<span class="required-indicator">*</span></label>
                                  <select  id="is_exclusive" class="is_exclusive" name="isexclusive" required>
                                    <option  value='1' >Yes</option>
                                    <option  value='0' >No</option>
                                </select>
-                             </div> --}}
+                             </div> 
 
                             <div class="mb-3">
                                <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
@@ -239,6 +252,12 @@
 
 
   $(document).ready(()=>{
+
+    $('#parentid').select2() ;
+    $('#is_exclusive').select2() ;
+    $('#category_name').select2();
+    
+    fetchOwnerListHere($("#parentid")) ;
 
     //! on blur insert the slug 
      $('#name').blur(function() {
@@ -317,17 +336,20 @@
       $('#is_active').select2();
       //$('#is_exclusive').select2();
 
-   const functionToAppendCategory = ()=>{
+   const functionToAppendCategory = (ownerid)=>{
         $('#category_name').select2();
-      //! fetch and append the category
+
+
       $.ajax({
         url: "{{ route('catg.fetch_category_list')}}",
         type: 'GET',
+        data : {parentid:ownerid} ,
         dataType: 'json',
         success: function(response) {
     
-          let data = response.data
-          
+          let data = response.data ;
+          $('#category_name').empty();
+
           //! Iterate over the received data and append options to select box
           $.each(data, function(index, item) {
             $('#category_name').append($('<option>', {
@@ -347,9 +369,14 @@
 
 
 
-//! functions call group here
+  //! functions call group here
 
-   functionToAppendCategory() ;
+    $(document).on('change', '#parentid' , (e)=>{
+      let parentid =  $(e.target).val();
+      functionToAppendCategory(parentid) ;
+    })
+
+
   
   //! phone no validation
     ValidateThePhone( $('#phone')  , $('#validationMessage')) ;

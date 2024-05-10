@@ -241,7 +241,7 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
             let sCountry = formData.docuntry;
             let sState = formData.state;
             let scity = formData.city;
-            // console.log(formData1);
+            console.log(sCountry);
 
             $.each(selectedCoutryList, function (index, item) {
                 $("#docuntry").append(
