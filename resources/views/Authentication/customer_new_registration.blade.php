@@ -103,8 +103,6 @@
                     </div>
                     </div>
                   </div>
-
-
     
                   <div class="form-group mb-0">
                     <div class="checkbox p-0">
@@ -195,7 +193,7 @@
                         //! get registration error message
                   const errorMsg = "{{session('errorRegistraion')}}" ;
                   const registrationError = $('#registrationError') ;
-                          registrationError.hide() ;
+                  registrationError.hide() ;
 
 
                   if(errorMsg != ''){

@@ -27,7 +27,7 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id='restaurantTable'>
+                      <table class="display restaurantTable" id='basic-1'>
                         <thead>
                           <tr>
                             <th>Sr No</th>
@@ -88,7 +88,7 @@
   $(document).ready(() => {
 
     const fetchAllRestuarantList = () => {
-          const restaurantTable = $('#restaurantTable') ;
+          const restaurantTable = $('.restaurantTable') ;
           if ($.fn.DataTable.isDataTable(restaurantTable)) {
                               restaurantTable.DataTable().destroy();
                           }
@@ -104,11 +104,16 @@
                       
                         
                         restaurantTable.DataTable({
-                            
+
                               "scrollX": true,
                               "pagingType": "full_numbers" ,
                                data: data,
+                               "autoWidth": true,
+                        "columnDefs": [
+                            { "className": "dt-wrap", "targets": "_all" } // Apply text wrapping to all columns
+                        ],
                         columns: [
+                          
                             { data: null }, 
                             { data: 'name'}, 
                             { data: `${'phone' ? 'phone' : "N/A"}` },

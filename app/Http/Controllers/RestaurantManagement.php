@@ -32,6 +32,15 @@ class RestaurantManagement extends Controller
 
 
     try{
+
+        $sGetParentId = session('customer_id') ;
+        $sSuperAdded = 0 ;
+        if(session('customer_type') ===  1 && $req->parentid ){
+            $sGetParentId = $req->parentid ;
+            $sSuperAdded = 1 ;
+        }   
+
+        // dd($req->all()) ;
         //! get category name by id  
         $sCategoryIds = implode(',',$req->categoryname) ;
         $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
@@ -40,9 +49,10 @@ class RestaurantManagement extends Controller
         //! insert the restaurant data 
         $sRest = new RestaurantManagementModel() ;
         $sRest->name = $req->name ;
-        $sRest->added_by = session('customer_id');
+        $sRest->added_by = $sGetParentId ;
         $sRest->phone = $req->phone ;
         $sRest->categoryid = $sCategoryIds ;
+        $sRest->added_by_super = $sSuperAdded ;
        
         $sRest->tags = $req->tags ;
         $sRest->shortdescription = $req->shortdescription ;
@@ -71,7 +81,7 @@ class RestaurantManagement extends Controller
 
         $sRest->slug = $req->slug ? $req->slug : "N/A" ;
         $sRest->isactive =  $req->isactive   ? $req->isactive  :  1;
-        $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 1;
+        $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 0 ;
         $sRest->isperks = 1 ;
 
         $sRest->createdon = date('Y-m-d H:i:s');
@@ -145,8 +155,20 @@ class RestaurantManagement extends Controller
 
         try{
             
-            $sRest = RestaurantManagementModel::where('added_by', session('customer_id'))
-            ->where('deleted', '1')->get();                
+            $sRest = RestaurantManagementModel::query();
+
+            if(session('customer_type') === 1){
+                $sRest->whereNotNull('id'); 
+            }else{
+                $sRest->where('added_by', session('customer_id')) ;
+            }
+
+            $sResult = $sRest->get();
+
+
+            // $sRest = RestaurantManagementModel::where('added_by', session('customer_id'))
+            // ->where('deleted', '1')->get();                
+
             // $sRest = RestaurantManagementModel::  ->where(function($query) {
             //     $query->where('added_by', session('customer_id'))
             //           ->orWhere('added_by', session('parent_id'));
@@ -168,7 +190,7 @@ class RestaurantManagement extends Controller
             }       
            
 
-            return  $sRest ;
+            return  $sResult ;
         }catch(Exception $e){
             session(['msg' => 'Some Error Occured!!']);
             echo  $e->getMessage();die;
@@ -254,8 +276,15 @@ class RestaurantManagement extends Controller
 
         
         try{
-            //! get category name by id  
 
+            $sGetParentId = session('customer_id') ;
+            $sSuperAdded = 0 ;
+            if(session('customer_type') ===  1 && $req->parentid ){
+                $sGetParentId = $req->parentid ;
+                $sSuperAdded = 1 ;
+            }   
+
+            //! get category name by id  
             $sCategoryId = implode(',',$req->categoryname) ;
             $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
             $sCategoryName = implode(',',$sCategoryName)   ;
@@ -299,8 +328,13 @@ class RestaurantManagement extends Controller
     
             $sRest->slug = $req->slug ? $req->slug : "N/A" ;
             $sRest->isactive =  $req->isactive   ? $req->isactive  :  1;
-            $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 1;
+            $sRest->isexclusive = isset($req->isexclusive) ? $req->isexclusive : 0 ;
             $sRest->isperks = 1 ;
+
+            $sRest->added_by = $sGetParentId  ;
+            $sRest->added_by_super  = $sSuperAdded  ;
+
+
 
 
 

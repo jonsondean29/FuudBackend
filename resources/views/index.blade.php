@@ -2,7 +2,8 @@
 
 @section('main_panel_container')
 {{-- {{dd(session()->all() ) }} --}}
-{{-- {{dd(session('customer_id'))}} --}}
+{{-- {{dd(session('customer_type'))}} --}}
+
 <div class="page-body">
         <div class="container-fluid">
         <div class="page-title">

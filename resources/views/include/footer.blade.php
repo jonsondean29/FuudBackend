@@ -149,6 +149,41 @@
 
         }
 
+        //! get woner list
+        const fetchOwnerListHere = (selector , addedVal='') =>{
+                $.ajax({
+                    url: "{{ route('customer.fetch_restaurant_owner_list')}}",
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        //console.log(response)
+                        let ownerList = response.data ;
+
+                        if(addedVal != '' ){
+                            selector.empty() ;
+                        }
+
+
+                        $.each(ownerList, function (index, item) {
+                            selector.append(
+                                    $("<option>", {
+                                        value:item.cust_id,
+                                        text:  item.cust_first_name +" " + item.cust_last_name,
+                                    })
+                                );
+                            });
+
+                            if(addedVal != '' ){
+                                selector.val(addedVal) ;
+                            }
+                            // Set the selected option based on the catId
+                            selector.select2() ;
+                    }
+                
+                })
+
+            }
+
 
    //! make the notification for the app
    const NotifyMsg = (msg , time = false) => {

@@ -22,11 +22,16 @@ class CategoryManagement extends Controller
         try{
            
             $sCategoryDesc = $req->cat_desciption  ? $req->cat_desciption : NULL ;
+            $sParentIdBySuper = $req->parentid ? $req->parentid : session('customer_id')  ;
+            $sAddedBySuper = $req->parentid ? 1 : 0 ;
+
+
             $sCategoryAdd = DB::table("$this->sCatTable")
                             ->insert([
                                 'name' => $req->categoryName ,
                                 'description' => $sCategoryDesc  ,
-                                'parentid' => session('customer_id'),
+                                'parentid' => $sParentIdBySuper ,
+                                'added_by_super' => $sAddedBySuper ,
                                 'createdon' => now() ,
                                 'updatedon' => now()
                             ]) ;
@@ -48,16 +53,32 @@ class CategoryManagement extends Controller
         try{
 
             $sCatid = $req->catid ;
-            
-            $sCat = CategoryManagementModel::where('parentid' ,session('customer_id')) ;
-               
+            $sParentId = $req->parentid  ?  $req->parentid  : session('customer_id') ;
 
-                if(isset($sCatid) && $sCatid > 0){
-                    $sCat->where('id' , $sCatid ) ;
-                }
-                
-               $sResult =  $sCat->select('id', 'name','parentid','description')->orderBy('id', 'desc')->get() ;
-      
+            $sCat = '' ;
+            $sGetSessionCustType = session('customer_type') ;
+            $sCat = CategoryManagementModel::query();
+
+            $sCheckBySuperAdminType   = session('customer_type') ;
+
+            if($req->parentid){
+                $sCheckBySuperAdminType =  2 ;
+            }
+
+            if( $sCheckBySuperAdminType === 1) {
+                $sCat->whereNotNull('id'); 
+            } else {
+                $sCat->where('parentid', $sParentId );
+            }
+            
+            if(isset($sCatid) && $sCatid > 0){
+                $sCat->where('id' , $sCatid );
+            }
+            
+            $sResult = $sCat->select('id', 'name', 'parentid', 'description')
+                            ->orderBy('id', 'desc')
+                            ->get();
+            
 
             if($sResult){
                 return response()->json(['status' => true , 'data' => $sResult ]) ;
@@ -66,7 +87,6 @@ class CategoryManagement extends Controller
             }
         }        
         catch(Exception $e){
-           
          ErrorLogger::logError($e->getMessage());
          return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
         }
@@ -102,11 +122,13 @@ class CategoryManagement extends Controller
             $sCatId = $req->id ;
             $sCatName = $req->name ;
             $sCatDesc = $req->desc  ? $req->desc : NULL ;
+            $sParentId = $req->parentid  ?  $req->parentid : session('customer_id') ;
 
-            $sCat  = DB::table($this->sCatTable)->where('id',$sCatId)->where('parentid' , session('customer_id'))
+            $sCat  = DB::table($this->sCatTable)->where('id',$sCatId)
             ->update([
                         'name' => $sCatName ,
                         'description' => $sCatDesc ,
+                        'parentid' => $sParentId  ,
                         'createdon' => now() ,
                         'updatedon' => now() ,
                         
