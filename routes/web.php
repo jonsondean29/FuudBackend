@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryManagement;
 use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
+use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\RestaurantUserController;
 use App\Http\Controllers\TableManagement;
@@ -271,6 +272,24 @@ Route::controller(EndUserBookingController::class)->group(function(){
     // http://localhost:8000/fuud-admin-panel/reservations/orm
 })->middleware(SanitizeInput::class);
 
+
+
+
+
+//! extra fucntions called  add the booking controller here
+Route::get('fetch-available-eats-end-user', [TableManagement::class ,'fetchAvailableTableForBooking' ])->name('tab.fetch_available_seats_end_user');
+Route::post('book-end-user-guest',[BookingManagemnet::class , 'bookTableUserGuests' ])->name('reserv.book_enduser_guest') ;
+
+
+
+
+// *=============== End user booking configuration  end here=============================
+
+
+// *=============== Coupons  configuration start here===================================
+
+
+
 Route::controller(CouponsController::class)->group(function(){
     Route::get('add-coupons-restaurants' ,'openCouponAddPage')->name('coupon.open_coupon_management') ;
     Route::get('view-coupons-restaurants' ,'viewAllCouponsList')->name('coupon.view_all_coupons') ;
@@ -282,14 +301,35 @@ Route::controller(CouponsController::class)->group(function(){
     
     
 })->middleware(SanitizeInput::class);
-// coupon.open_coupon_management
-
-
-//! extra fucntions called  add the booking controller here
-Route::get('fetch-available-eats-end-user', [TableManagement::class ,'fetchAvailableTableForBooking' ])->name('tab.fetch_available_seats_end_user');
-Route::post('book-end-user-guest',[BookingManagemnet::class , 'bookTableUserGuests' ])->name('reserv.book_enduser_guest') ;
 
 
 
 
-// *=============== End user booking configuration  end here=============================
+// *=============== Coupons configuration end here======================================
+
+
+// *=============== Push Notification  configuration start here=========================
+Route::controller(PushNotificationController::class)->group(function(){
+    
+    Route::get('new-push-notification', 'openNewNotification' )->name('push.open_new_push_notification') ;
+    Route::post('get-fcm-notification-token', 'getFCMNotificationToken' )->name('push.get_fcm_notification_token') ;
+    Route::post('send-push-notification-users', 'sendPushNotificationToSelected' )->name('push.send_push_notification_to_users') ;
+
+    Route::get('view-added-notification-list', 'viewAddedNotificationList' )->name('push.view_added_notification_list') ;
+
+    Route::get('fetch-added-notification-list', 'fetchAddedNotificationList' )->name('push.fetch_added_notification_list') ;
+    
+    Route::post('remove-added-push-notification-data', 'removeAddedNotificationList' )->name('push.remove_saved_push_notification') ;
+    Route::get('trigger-added-push-notification-again', 'triggerNotificationAgain' )->name('push.trigger_saved_notfication_again') ;
+
+    Route::get('fetch-enduser-unique-email', 'fetchEndUSeruniqueEmails' )->name('push.fetch_enduser_unique_emails') ;
+
+    
+    
+})->middleware(SanitizeInput::class);
+
+
+
+
+
+// *=============== Push Notification  configuration end here=========================

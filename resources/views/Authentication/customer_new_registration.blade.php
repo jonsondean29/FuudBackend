@@ -111,13 +111,16 @@
                     </div>
                     <button class="btn btn-dark btn-block w-100" id='createAccountBtn' type="submit">Create Account</button>
                   </div>
-                  <h6 class="text-muted mt-4 or">Or signup with</h6>
+
+                  {{-- <h6 class="text-muted mt-4 or">Or signup with</h6>
                   <div class="social mt-4">
                     <div class="btn-showcase"><a class="btn btn-light" href="https://www.google.com/" target="_blank"><i class="txt-google" 
                     data-feather="google"></i> Google </a><a class="btn btn-light" href="https://twitter.com/login?lang=en" target="_blank"><i class="txt-twitter" data-feather="twitter"></i>twitter</a><a class="btn btn-light" href="https://www.facebook.com/" target="_blank"><i class="txt-fb" data-feather="facebook"></i>facebook</a></div>
                   </div>
                   <p class="mt-4 mb-0">Already have an account?<a class="ms-2" href="{{route('customer.login_page')}}">Sign in</a></p>
+             --}}
                 </form>
+
               </div>
             </div>
           </div>
