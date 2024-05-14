@@ -483,25 +483,47 @@ List</a></li>
 
 @if(session('customer_type') === 1 )
 
-<li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="2" ry="2" stroke="none" />
-        <rect x="2" y="4" width="20" height="16" rx="2" ry="2" fill="none" />
-        <line x1="6" y1="12" x2="18" y2="12" stroke="black" stroke-width="2" />
-        <line x1="6" y1="8" x2="18" y2="8" stroke="black" stroke-width="2" />
-        <line x1="6" y1="16" x2="18" y2="16" stroke="black" stroke-width="2" />
-        <circle cx="6" cy="12" r="1" fill="black" />
-        <circle cx="18" cy="12" r="1" fill="black" />
-    </svg>
-    
-<span>Coupons Management</span></a>
+        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" stroke="none" />
+                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" fill="none" />
+                <line x1="6" y1="12" x2="18" y2="12" stroke="black" stroke-width="2" />
+                <line x1="6" y1="8" x2="18" y2="8" stroke="black" stroke-width="2" />
+                <line x1="6" y1="16" x2="18" y2="16" stroke="black" stroke-width="2" />
+                <circle cx="6" cy="12" r="1" fill="black" />
+                <circle cx="18" cy="12" r="1" fill="black" />
+            </svg>
+            
+        <span>Coupons Management</span></a>
 
-<ul class="sidebar-submenu">
-    <li><a href="{{route('coupon.open_coupon_management')}}">Add Coupons</a></li>
-    <li><a href="{{route('coupon.view_all_coupons')}}">View  All Coupons</a></li>
-    </ul>
+        <ul class="sidebar-submenu">
+            <li><a href="{{route('coupon.open_coupon_management')}}">Add Coupons</a></li>
+            <li><a href="{{route('coupon.view_all_coupons')}}">View  All Coupons</a></li>
+            </ul>
 
-</li>
+        </li>
+        
+        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 22H13V20H11V22ZM7 20H9V18H7V20ZM15 20H17V18H15V20ZM12 2C9.5 2 7.45 3.22 6 5C6 5 4 7 4 11V15C4 15.55 4.45 16 5 16H19C19.55 16 20 15.55 20 15V11C20 7 18 5 18 5C16.55 3.22 14.5 2 12 2Z" stroke="none" />
+                <path d="M12 2C9.5 2 7.45 3.22 6 5C6 5 4 7 4 11V15C4 15.55 4.45 16 5 16H19C19.55 16 20 15.55 20 15V11C20 7 18 5 18 5C16.55 3.22 14.5 2 12 2Z" fill="none" />
+                <path d="M9 17C9 18.1046 9.89543 19 11 19C12.1046 19 13 18.1046 13 17" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M7 11C7 10.4477 7.44772 10 8 10H16C16.5523 10 17 10.4477 17 11V14C17 15.1046 16.1046 16 15 16H9C7.89543 16 7 15.1046 7 14V11Z" fill="none" />
+                <path d="M12 19V22M12 22V19M12 19L9 16M12 19L15 16" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            
+
+        <span>Push Notification</span></a>
+
+        <ul class="sidebar-submenu">
+            <li><a href="{{route('push.open_new_push_notification')}}">New Notification</a></li>
+            <li><a href="{{route('push.view_added_notification_list')}}">Notification Log</a></li>
+            </ul>
+
+        </li>
+
+
+
 
 @endif
 
