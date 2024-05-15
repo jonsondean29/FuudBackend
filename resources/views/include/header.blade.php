@@ -357,6 +357,47 @@ alt=""></a>
 @endif
 
 
+                    {{-- ! added the category   --}}
+                    @if(session('customer_type') === 1 || session('customer_type') === 2 )
+
+                    <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
+                                    <a class="sidebar-link sidebar-title link-nav"
+                                        href="{{ route('catg.open_category_management') }}">
+                                        <svg width="800px" height="800px" viewBox="0 0 48 48"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <title>category</title>
+                                            <g id="Layer_2" data-name="Layer 2">
+                                                <g id="invisible_box" data-name="invisible box">
+                                                    <rect width="48" height="48" fill="none" />
+                                                </g>
+                                                <g id="icons_Q2" data-name="icons Q2">
+                                                    <path
+                                                        d="M24,7.7,29.3,16H18.6L24,7.7M24,2a2.1,2.1,0,0,0-1.7,1L13.2,17a2.3,2.3,0,0,0,0,2,1.9,1.9,0,0,0,1.7,1H33a2.1,2.1,0,0,0,1.7-1,1.8,1.8,0,0,0,0-2l-9-14A1.9,1.9,0,0,0,24,2Z" />
+                                                    <path
+                                                        d="M43,43H29a2,2,0,0,1-2-2V27a2,2,0,0,1,2-2H43a2,2,0,0,1,2,2V41A2,2,0,0,1,43,43ZM31,39H41V29H31Z" />
+                                                    <path
+                                                        d="M13,28a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-4A10,10,0,1,0,23,34,10,10,0,0,0,13,24Z" />
+                                                </g>
+                                            </g>
+                                        </svg>
+                                        <span>Category</span></a>
+                    </li>
+                                                            
+                    @endif
+
+                        {{-- ! added the tags management   --}}
+                        @if(session('customer_type') === 1 || session('customer_type') === 2 )
+
+                        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
+                                        <a class="sidebar-link sidebar-title link-nav"
+                                            href="{{ route('catg.open_category_management') }}">
+                                            <?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'><svg enable-background="new 0 0 32 32" height="32px" id="Layer_1" version="1.1" viewBox="0 0 32 32" width="32px" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="tag"><path clip-rule="evenodd" d="M31.391,13.883l-5-8c-0.73-1.169-2.012-1.88-3.391-1.88H4   c-2.209,0-4,1.791-4,4v16c0,2.209,1.791,4,4,4h19c1.379,0,2.66-0.711,3.391-1.881l5-8C32.203,16.827,32.203,15.18,31.391,13.883z    M29.695,17.062l-5,8.002c-0.367,0.588-1.002,0.939-1.695,0.939H4c-1.103,0-2-0.898-2-2v-16c0-1.103,0.897-2,2-2h19   c0.693,0,1.328,0.352,1.695,0.939l5,8C30.098,15.587,30.098,16.419,29.695,17.062z" fill="#333333" fill-rule="evenodd"/><path clip-rule="evenodd" d="M23,13.003c-1.658,0-3,1.343-3,3c0,1.657,1.342,3,3,3   c1.656,0,3-1.344,3-3C26,14.346,24.656,13.003,23,13.003z M23,18.004c-1.105,0-2-0.896-2-2c0-1.104,0.895-2,2-2   c1.104,0,2,0.896,2,2C25,17.107,24.104,18.004,23,18.004z" fill="#333333" fill-rule="evenodd"/></g></svg>
+                                    <span>Tags Manager</span></a>
+                        </li>
+                                                                
+                        @endif
+
+
 
 <li class="sidebar-list"><i class="fa fa-thumb-tack"> </i>
 <a class="sidebar-link sidebar-title link-nav" href="#">
@@ -393,33 +434,7 @@ alt=""></a>
 
 </li>
 
-                                {{-- ! added the category   --}}
-                                @if(session('customer_type') === 1 || session('customer_type') === 2 )
 
-                                <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
-                                    <a class="sidebar-link sidebar-title link-nav"
-                                        href="{{ route('catg.open_category_management') }}">
-                                        <svg width="800px" height="800px" viewBox="0 0 48 48"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <title>category</title>
-                                            <g id="Layer_2" data-name="Layer 2">
-                                                <g id="invisible_box" data-name="invisible box">
-                                                    <rect width="48" height="48" fill="none" />
-                                                </g>
-                                                <g id="icons_Q2" data-name="icons Q2">
-                                                    <path
-                                                        d="M24,7.7,29.3,16H18.6L24,7.7M24,2a2.1,2.1,0,0,0-1.7,1L13.2,17a2.3,2.3,0,0,0,0,2,1.9,1.9,0,0,0,1.7,1H33a2.1,2.1,0,0,0,1.7-1,1.8,1.8,0,0,0,0-2l-9-14A1.9,1.9,0,0,0,24,2Z" />
-                                                    <path
-                                                        d="M43,43H29a2,2,0,0,1-2-2V27a2,2,0,0,1,2-2H43a2,2,0,0,1,2,2V41A2,2,0,0,1,43,43ZM31,39H41V29H31Z" />
-                                                    <path
-                                                        d="M13,28a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-4A10,10,0,1,0,23,34,10,10,0,0,0,13,24Z" />
-                                                </g>
-                                            </g>
-                                        </svg>
-                                        <span>Category</span></a>
-                                </li>
-                                                                        
-                                @endif
 
 
                                 @if(session('customer_type') === 2 )
@@ -518,6 +533,25 @@ List</a></li>
         <ul class="sidebar-submenu">
             <li><a href="{{route('push.open_new_push_notification')}}">New Notification</a></li>
             <li><a href="{{route('push.view_added_notification_list')}}">Notification Log</a></li>
+            </ul>
+
+        </li>
+
+
+                
+        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="#">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 2h2v6h-2zM11 22h2v-6h-2zM4.22 4.22l1.42 1.42L6.64 6.64M19.78 19.78l-1.42-1.42-1.42-1.42M2 12h6v2H2zM22 12h-6v2h6zM4.22 19.78l1.42-1.42 1.42-1.42M19.78 4.22l-1.42 1.42-1.42 1.42"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              
+            
+
+        <span>Ads Manager</span></a>
+
+        <ul class="sidebar-submenu">
+            <li><a href="{{route('ads.open_ads_view')}}">Ads</a></li>
+            <li><a href="{{route('ads.create_new_ads_page')}}">Create New Ads</a></li>
             </ul>
 
         </li>

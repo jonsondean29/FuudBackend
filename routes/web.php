@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminPanelMainpage;
+use App\Http\Controllers\AdsManagementController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\CategoryManagement;
@@ -333,3 +334,31 @@ Route::controller(PushNotificationController::class)->group(function(){
 
 
 // *=============== Push Notification  configuration end here=========================
+
+
+// *=============== smart ads  configuration start here=========================
+Route::controller(AdsManagementController::class)->group(function(){
+    
+    Route::get('view-created-ads', 'openNewNotification' )->name('ads.open_ads_view') ;
+    Route::get('create-ads-maanger', 'openCreateAdsManagerPage' )->name('ads.create_new_ads_page') ;
+    Route::post('register-new-created-ad', 'registerNewCreatedAds' )->name('ads.register_newly_created_ads') ;
+    Route::post('remove-ad-data', 'removeAdsData' )->name('ads.remove_ads_data') ;
+    Route::get('fetch-all-ads-data', 'fetchAllAdsData' )->name('ads.fetch_all_ads_data') ;
+
+    Route::get('update-ads', 'updateAdpageOpen' )->name('ads.update_ads') ;
+    Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
+
+
+    
+
+    
+    
+    
+    
+})->middleware(SanitizeInput::class);
+
+
+
+
+
+// *=============== smart ads  configuration end here=========================
