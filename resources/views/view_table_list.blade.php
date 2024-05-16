@@ -27,7 +27,7 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id="viewTableListTable">
+                      <table class="display viewTableListTable" id="basic-1">
                         <thead>
                           <tr>
                             <th>Sr No</th>
@@ -71,10 +71,8 @@
 
     const fetchAllTableList = () => {
 
-        const restaurantTable = $('#viewTableListTable') ;
-        if ($.fn.DataTable.isDataTable(restaurantTable)) {
-                              restaurantTable.DataTable().destroy();
-                          }
+        const restaurantTable = $('.viewTableListTable') ;
+     
          
          
              $.ajax({
@@ -82,14 +80,15 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(data) {
-                       // console.log("Res " , data)
-                        
-                         console.log("Test " ,data)
+
+                      if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
                       
                         
                         restaurantTable.DataTable({
-                          "scrollX": true,
-                          "pagingType": "full_numbers" ,
+                          // "scrollX": true,  
+                          // "pagingType": "full_numbers" ,
                           data: data,
                           
                         columns: [
@@ -125,14 +124,34 @@
                         },
                           })
 
-                              restaurantTable.on('click' ,'.removeTabList',(e)=>{
+
+                            //!  updateRestList  restuarnt from list
+
+                            $('.viewTableListTable').on('click' ,'.updateTabList',(e)=>{
+                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                              var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
+
+                    }
+            })
+    }
+
+
+                              //! delete table
+                             $('.viewTableListTable').on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
+                               $('#spinner-container').show() ;
                               
                                $.ajax({
                                 type:"POST" ,
                                 url:"{{route('tab.remove_table_data')}}" ,
                                 data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{
+
+                                  $('#spinner-container').hide() ;
                                    if(data.is_deleted){
 
                                       //! call the notification method
@@ -148,20 +167,6 @@
                                  }
                                })
                             })
-
-                            //!  updateRestList  restuarnt from list
-
-                            restaurantTable.on('click' ,'.updateTabList',(e)=>{
-                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                              var url = "{{ route('tab.update_tables', ['tabId' => '']) }}" + getId;
-                              // Redirect the user to the constructed URL
-                              window.location.href = url;
-
-                            })
-
-                    }
-            })
-    }
 
 
 //! function  call here

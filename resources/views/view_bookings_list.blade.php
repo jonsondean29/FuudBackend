@@ -57,7 +57,7 @@
                   <div class="card-body">
                  
                     <div class="table-responsive">
-                      <table class="display"  id='viewBookingListTable'>
+                      <table class="display viewBookingListTable"  id='basic-1'>
                         <thead>
                           <tr>
                             <th>Sr No</th>
@@ -132,14 +132,11 @@
 
     const fetchAllBookingList = () => {
 
-        const restaurantTable = $('#viewBookingListTable') ;
+        const restaurantTable = $('.viewBookingListTable') ;
          
          let fromDate  = $('#fromDate').val() ;
          let toDate = $('#toDate').val() ;
-                    
-                         if ($.fn.DataTable.isDataTable(restaurantTable)) {
-                              restaurantTable.DataTable().destroy();
-                          }
+
          
              $.ajax({
                     url: "{{ route('book.fetch_booking_list_details')}}",
@@ -147,7 +144,11 @@
                     dataType: 'json',
                     data:{fromdate: fromDate , todate:toDate , $response:false  },
                     success: function(data) {
-                       console.log("Res " , data)
+                      //  console.log("Res " , data)
+                                          
+                      if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
                         
                         // console.log("Test " ,data)
 
@@ -208,30 +209,6 @@
                             },
                           })
 
-                            //! delete or remove restuarnt from list
-                            $('#viewBookingListTable').on('click','.removeTabList' , (e)=>{
-                               const getId = e.target.dataset.id ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('book.remove_booked_table_data')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                   if(data.is_deleted){
-
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
-
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllBookingList() ;
-                                     }, 3000 )
-                                     
-                                   }
-                                 }
-                               })
-                            })
 
 
 
@@ -245,7 +222,44 @@
     //       fetchAllBookingList() ;
     // } , 2000) ;
 
+    
+
     window.onload = fetchAllBookingList();
+
+    
+                            //! delete or remove restuarnt from list
+                            $('.viewBookingListTable').on('click','.removeTabList' , (e)=>{
+                               const getId = e.target.dataset.id ;
+                               $('#spinner-container').show() ;
+                              
+                               $.ajax({
+                                type:"POST" ,
+                                url:"{{route('book.remove_booked_table_data')}}" ,
+                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                 success:(data)=>{
+                                  $('#spinner-container').hide() ;
+                                   if(data.is_deleted){
+
+                                      //! call the notification method
+                                     const sessionMsg = "{{config('workflow.S4')}}" ;
+                                     NotifyMsg(sessionMsg) ;
+
+                                    //! fetch the data 
+                                     setTimeout(()=>{
+                                        fetchAllBookingList() ;
+                                     }, 3000 )
+                                     
+                                   }
+
+                                   if(!data.status){
+                                    NotifyMsg(data.msg) ;
+                                    return false ;
+                                   }
+
+
+                                 }
+                               })
+                            })
 
 
 

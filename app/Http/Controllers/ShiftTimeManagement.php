@@ -103,21 +103,45 @@ class ShiftTimeManagement extends Controller
 
         try{
             
-            $sSql = DB::table("{$this->sScheduleTable} as shift")
-            ->leftJoin("{$this->sTimeTable} as time", 'shift.id', '=', 'time.schedule_id')
-            ->leftJoin("{$this->sRest } as res", 'res.id', '=', 'shift.restaurant_id')
-            ->where('shift.added_by', '=', session('customer_id'))
-            ->where('shift.deleted', '=',  '1' )
-            ->where('time.deleted', '=',  '1' )
-            ->select('shift.restaurant_id' ,'res.name as restaurantName' ,'time.*')->get() ;
+            if(session('parent_id') !== null && session('parent_id')){
+                $sSql = DB::table("{$this->sScheduleTable} as shift")
+                        ->leftJoin("{$this->sTimeTable} as time", 'shift.id', '=', 'time.schedule_id')
+                         ->leftJoin("{$this->sRest } as res" , function($join) {
+                            $join->on(DB::raw("FIND_IN_SET(res.id, fuud_restaurant_users.user_rest_mapping)"), '>', DB::raw("0"));
+                        })
+                        // ->where('shift.added_by', '=', session('parent_id'))
+                        ->where('shift.deleted', '=',  '1' )
+                        ->where('time.deleted', '=',  '1' )
+                        ->select('shift.restaurant_id' ,'res.name as restaurantName' ,'time.*')->get() ;
+               
+                        if($sSql){
+                            return  $sSql ;
+                        }else{
+                            session(['msg' => config('workflow.E1')]) ;
+                            return false ;
+                        }
             
-            if($sSql){
-                // session(['msg' => config('workflow.S3')]) ;
-                return  $sSql ;
-            }else{
-                session(['msg' => config('workflow.E1')]) ;
-                return false ;
-            }
+
+        }else {
+            
+                $sSql = DB::table("{$this->sScheduleTable} as shift")
+                        ->leftJoin("{$this->sTimeTable} as time", 'shift.id', '=', 'time.schedule_id')
+                        ->leftJoin("{$this->sRest} as res" ,'res.id' ,'=' , 'shift.restaurant_id') ;
+
+                if(session('customer_type') == 2){
+                    $sSql->where('res.added_by', '=', session('customer_id')) ;
+                }
+
+                $sResult = $sSql->select('shift.restaurant_id' ,'res.name as restaurantName' ,'time.*')->get() ;
+                
+
+                if($sResult){
+                    return  $sResult ;
+                }else{
+                    session(['msg' => config('workflow.E1')]) ;
+                    return false ;
+                }
+        }
          
         }catch(Exception $e){
             session(['msg' => config('workflow.E2')]) ;
@@ -139,14 +163,7 @@ class ShiftTimeManagement extends Controller
                 ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
                 ->where('res.added_by', session('customer_id'))
                 ->where('res.deleted', '1')
-                // ->where(function ($query) {
-                //     $query->whereNull('shift.id')
-                //         ->orWhere(function ($subquery) {
-                //             $subquery->where('shift.deleted', '<>', '1')
-                //                 ->whereNotNull('shift.deleted')
-                //                 ->where('shift.deleted', '0');
-                //         });
-                // })
+
                 ->whereNull('shift.restaurant_id') 
                 ->orWhere('shift.deleted' ,'=' ,'0')
                 ->select('res.*', 'shift.added_by')

@@ -37,7 +37,7 @@ class TagsManagerController extends Controller
                 $sOnAdd = $req->onAdd ; 
                 $sParentId = $req->parentid  ? $req->parentid  : 0 ;
 
-                // dd((int)$sParentId) ;
+
 
                 if($sOnAdd){
                     foreach($sTagName as $key => $val){
@@ -142,6 +142,7 @@ class TagsManagerController extends Controller
                 $sParentId = $req->parentid  ?  $req->parentid  : session('customer_id') ;
     
                 $sTag = '' ;
+                $sResult = '' ;
 
                 $sTag = TagsManagerModel::query();
     
@@ -152,19 +153,35 @@ class TagsManagerController extends Controller
                 }
     
                 if( $sCheckBySuperAdminType === 1) {
-                    $sTag->whereNotNull('id'); 
-                } else {
+                    $sTag->whereNotNull('fuud_tags.id')
+                    ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=','fuud_tags.parentid') ;
+                              
+                    if(isset($sTagid) && $sTagid > 0){
+                        $sTag->where('fuud_tags.id' , $sTagid );
+                    }
+                    
+                    $sResult = $sTag->select('fuud_tags.id', 'fuud_tags.tag_name', 'fuud_tags.parentid' , 'cust.cust_first_name' ,'cust.cust_last_name')
+                                    ->orderBy('fuud_tags.id', 'desc')
+                                    ->get();
+                    
+                    ;
+                        //  ->leftJoin('restaurants as cust' , 'res.added_by' ,'=' , 'fuud_tags.parentid') ; 
+                } 
+                
+                if( $sCheckBySuperAdminType === 2) { 
+                    
                     $sTag->where('parentid', $sParentId );
+                    if(isset($sTagid) && $sTagid > 0){
+                        $sTag->where('id' , $sTagid );
+                    }
+                    
+                    $sResult = $sTag->select('id', 'tag_name', 'parentid')
+                                    ->orderBy('id', 'desc')
+                                    ->get();
+                    
                 }
                 
-                if(isset($sTagid) && $sTagid > 0){
-                    $sTag->where('id' , $sTagid );
-                }
-                
-                $sResult = $sTag->select('id', 'tag_name', 'parentid')
-                                ->orderBy('id', 'desc')
-                                ->get();
-                
+           
     
                 if($sResult){
                     return response()->json(['status' => true , 'data' => $sResult ]) ;
@@ -173,8 +190,8 @@ class TagsManagerController extends Controller
                 }
             }        
             catch(Exception $e){
-             ErrorLogger::logError($e->getMessage());
-             return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
             }
         }
 

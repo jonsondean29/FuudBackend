@@ -188,7 +188,7 @@ let firebaseConfig = {
 
                             $('.sendPushNotification').prop('disabled',  true) ;
                             // $('.sendPushNotification').text('Please Wait...') ;
-                            
+                                $('#spinner-container').show() ;
                                 $.ajax({
                                          url: '{{ route("push.send_push_notification_to_users") }}',
                                          type: 'POST',
@@ -197,7 +197,10 @@ let firebaseConfig = {
                                          processData:false ,
                                          contentType : false ,
                                          success: function (response) {
+                                            $('#spinner-container').hide() ;
                                             if(response){
+                                                console.log(response)
+                                 
 
                                                 $('#msg_title').val('');
                                                 $('#msg_body').val('');
@@ -207,10 +210,12 @@ let firebaseConfig = {
                                                 $('#markAllRegisterUserCheck').prop('checked', false);
                                                 $('.sendPushNotification').prop('disabled',  false) ;
 
-                                                console.log(response)
-                                                // NotifyMsg(" Notifications Send Successful", 3500) ;
+                                                NotifyMsg('Sent Successfully' , 3500) ;
                                                 return false ;
                                             }
+                                        },
+                                        error: function(xhr, status, error) {
+                                            $('#spinner-container').hide() ;
                                         }
                             })
 
