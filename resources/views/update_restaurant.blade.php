@@ -91,12 +91,31 @@
                                 </select>
                             </div>
 
-                            <div class="form-group mt-3 mb-3">
-                                <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
-                               <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="multi-select-input" value="{{$formData['tags'] }}"  name="tags">
-                               
-                             </div>
+                           
+                            <div class="mb-3">
+                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
+                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
+                                {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
+                                   <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
+{{-- 
+                                    @php
+                                      $sCatid = explode(',' ,$formData['tags']);
+                                      $sCatName =    explode(',' ,$formData['categoryname']);
+                                      $sCatArray = array_combine($sCatid , $sCatName)  ;
+                                  
+                                    @endphp
+
+
+                                    @foreach($sCatArray as $key => $val)
+                                      <option selected value='{{$key}}'>{{ $val }}</option>
+                                      
+                                    @endforeach --}}
+
+                                 </select>
+                                
+                            </div>
+
+                            
                              <div class="form-group mt-3 mb-3">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="shortdescription" name="shortdescription" value="{{$formData['shortdescription'] }}" required>
@@ -281,12 +300,13 @@
         const getParentIdAdded =  @json($formData) ;
   
         // added_by_super
-        fetchOwnerListHere($('#parentid') , getParentIdAdded.added_by) ;
+
         //! change category here
         $(document).on('change', '#parentid' , (e)=>{
           let parentid =  $(e.target).val();
           console.log("changes")
-          functionToAppendCategory(parentid  , true) ;
+          functionToAppendCategory(parentid  , true) 
+          functionToAppendTags(parentid, true) ;
         })
 
 
@@ -334,19 +354,60 @@
             });
         }
 
-        // Call the function initially to fetch categories
-        if(getParentIdAdded && getParentIdAdded > 0  ){
-          functionToAppendCategory(getParentIdAdded);
-        }else{
-          functionToAppendCategory() ;
-        }
-  
+        const functionToAppendTags = (ownerid  , changeParent)=>{
+          let getTags  =  @json($formData) ;
 
-        // Event listener for when the selection in the dropdown changes
-        // $('#category_name').on('change', function() {
-        //     // Call the function to fetch categories each time the selection changes
-        //     functionToAppendCategory();
-        // });
+
+          getTags = getTags.tags.split(",");
+
+          $.ajax({
+            url: "{{ route('tags.fetch_tags_list')}}",
+            type: 'GET',
+            data : {parentid:ownerid} ,
+            dataType: 'json',
+            success: function(response) {
+        
+              let data = response.data ;
+
+              if(changeParent){
+                      $('#tag_name').empty() ;
+                      $('#tag_name').val('')
+                      $('#tag_name').val(null).trigger('change.select2');
+
+                      // Remove all options from the select box
+                      $('#tag_name').empty().trigger('change.select2');
+                        data.forEach(function(tags) {
+                          
+                            $('#tag_name').append('<option value="' + tags.id + '">' + tags.tag_name + '</option>');
+
+                      });
+              }
+
+              $('#tag_name').empty();
+              let selectElement =  document.getElementById('tag_name') ;
+                data.forEach(obj => {
+                  let option = document.createElement('option');
+                  option.value = obj.id;
+                  option.text = obj.tag_name;
+                  if (getTags.includes(obj.id.toString())) {
+                      option.selected = true;
+                  }
+                  // Assuming 'selectElement' is your select element
+                  selectElement.appendChild(option);
+              });
+
+              $('#tag_name').select2();
+
+            },
+            error: function(xhr, status, error) {
+              console.error('Error fetching data:', error);
+            }
+          });
+      }
+      // console.log("ff "  ,getParentIdAdded) ;
+      fetchOwnerListHere($('#parentid') , getParentIdAdded.added_by) ;
+
+
 
 
            //! use the third party url check 
@@ -393,7 +454,31 @@
           
       fetchRestaurantOhterImages() ;
 
+                    // Call the function initially to fetch categories
+                    // window.onload = function() {
+
+                                            
+                      console.log("run ") ;
+                      setTimeout(() => {
+                        const customerType = "{{ session('customer_type') }}";
+
+                      if(parseInt(customerType) ===  1   ){
+                        functionToAppendCategory($('#parentid').val());
+                        functionToAppendTags($('#parentid').val()) ;
+
+                        console.log("HREREEREER" ,  $('#parentid').val())
+                      }else{
+                        functionToAppendCategory() ;
+                        functionToAppendTags() ;
+                      }
+
+                      }, 2000 );
+
+                      // }
+
       })
+
+
 
 </script>
 <script> 

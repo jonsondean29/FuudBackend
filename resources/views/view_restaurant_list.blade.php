@@ -105,8 +105,8 @@
                         
                         restaurantTable.DataTable({
 
-                              "scrollX": true,
-                              "pagingType": "full_numbers" ,
+                              // "scrollX": true,
+                              // "pagingType": "full_numbers" ,
                                data: data,
                                "autoWidth": true,
                         "columnDefs": [
@@ -118,7 +118,7 @@
                             { data: 'name'}, 
                             { data: `${'phone' ? 'phone' : "N/A"}` },
                             { data: 'categoryname' },
-                            { data: 'tags' },
+                            { data: 'tagNames' },
                             { data: 'shortdescription' },
                             { data: 'description' },
                             { data: 'location' },

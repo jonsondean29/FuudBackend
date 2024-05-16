@@ -86,9 +86,13 @@
                              <div class="mb-3">
                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="multi-select-input" placeholder='Enter Tags'  name="tags">
+                               {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
+                                  <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
+                                    <option  value >Choose Any</option>
+                                </select>
                                
                              </div>
+
                              <div class="mb-3">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
                                <input type="text" class="form-control" id="shortdescription" name="shortdescription" placeholder='Enter Short Desc...' required>
@@ -256,6 +260,7 @@
     $('#parentid').select2() ;
     $('#is_exclusive').select2() ;
     $('#category_name').select2();
+    $('#tag_name').select2();
     
     fetchOwnerListHere($("#parentid")) ;
 
@@ -367,6 +372,47 @@
       });
    }
 
+      const functionToAppendTags = (ownerid)=>{
+            // $('#tag_name').select2();
+
+
+          $.ajax({
+            url: "{{ route('tags.fetch_tags_list')}}",
+            type: 'GET',
+            data : {parentid:ownerid} ,
+            dataType: 'json',
+            success: function(response) {
+        
+              let data = response.data ;
+              console.log("YY " , data ) ;
+              $('#tag_name').empty();
+
+              //! Iterate over the received data and append options to select box
+              $.each(data, function(index, item) {
+                $('#tag_name').append($('<option>', {
+                    value: item.id,
+                    text: item.tag_name
+                }));
+              });
+
+              //! check the select refresh now 
+              $('#tag_name').select2();
+            },
+            error: function(xhr, status, error) {
+              console.error('Error fetching data:', error);
+            }
+          });
+      }
+
+      // console.log("PARENT " , $('#parentid').val())
+
+        const customerType = "{{ session('customer_type') }}";
+        if (customerType == 2) {
+            functionToAppendCategory(null) ;
+            functionToAppendTags(null) ;
+        }
+        
+
 
 
   //! functions call group here
@@ -374,6 +420,7 @@
     $(document).on('change', '#parentid' , (e)=>{
       let parentid =  $(e.target).val();
       functionToAppendCategory(parentid) ;
+      functionToAppendTags(parentid) ;
     })
 
 
