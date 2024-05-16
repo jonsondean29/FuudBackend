@@ -74,7 +74,7 @@ function searchCountryStateCity(api, email, showAllCountry) {
             });
 
             $.each(selectedCoutryList, function (index, item) {
-                console.log(item);
+                // console.log(item);
                 $("#docuntry").append(
                     $("<option>", {
                         value: item.country_name,

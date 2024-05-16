@@ -21,11 +21,6 @@ class RestaurantManagement extends Controller
         return view('add_restaurant') ;
     }
 
-    // public function fetchRestaurantCategory(){
-    //     $sData = DB::table('category')->get() ;
-
-    //     return $sData ;
-    // }
 
     //! register the restaurant data
     public function registerRestaurantData(Request $req){
@@ -45,6 +40,11 @@ class RestaurantManagement extends Controller
         $sCategoryIds = implode(',',$req->categoryname) ;
         $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
 
+        //! store tag id here
+        $sTags = implode(',',$req->tags) ;
+
+        // dd($sTags) ;
+
         
         //! insert the restaurant data 
         $sRest = new RestaurantManagementModel() ;
@@ -54,7 +54,7 @@ class RestaurantManagement extends Controller
         $sRest->categoryid = $sCategoryIds ;
         $sRest->added_by_super = $sSuperAdded ;
        
-        $sRest->tags = $req->tags ;
+        $sRest->tags = $sTags ;
         $sRest->shortdescription = $req->shortdescription ;
         $sRest->description = $req->description ;
         $sRest->location = $req->location ;
@@ -157,23 +157,116 @@ class RestaurantManagement extends Controller
             
             $sRest = RestaurantManagementModel::query();
 
+            // $sRest->leftJoin('fuud_tags as tag', function ($join) {
+            //     $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
+            // }) ;
+
+            $sRest
+            ->leftJoin('fuud_tags as tag', function ($join) {
+                $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
+            })
+            ->select(
+                'restaurants.id',
+                'restaurants.name',
+                'restaurants.added_by',
+                'restaurants.categoryid',
+                'restaurants.categoryname',
+                'restaurants.tags',
+                'restaurants.shortdescription',
+                'restaurants.description',
+                'restaurants.location',
+                'restaurants.address_1',
+                'restaurants.address_2',
+                'restaurants.city',
+                'restaurants.state',
+                'restaurants.docuntry',
+                'restaurants.totfav',
+                'restaurants.totbeen',
+                'restaurants.tottry',
+                'restaurants.pincode',
+                'restaurants.phone',
+                'restaurants.lat',
+                'restaurants.lng',
+                'restaurants.fblink',
+                'restaurants.instalink',
+                'restaurants.rating',
+                'restaurants.totreviews',
+                'restaurants.barcode',
+                'restaurants.slug',
+                'restaurants.createdon',
+                'restaurants.updatedon',
+                'restaurants.isactive',
+                'restaurants.isexclusive',
+                'restaurants.isperks',
+                'restaurants.mainimg',
+                'restaurants.subregion',
+                'restaurants.use_third_party_check',
+                'restaurants.use_third_party_book_url',
+                'restaurants.updated_ip',
+                'restaurants.updated_by',
+                'restaurants.updated_by_name',
+                'restaurants.added_by_super',
+                'restaurants.deleted',
+                'restaurants.created_at',
+                'restaurants.updated_at',
+                DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
+            )
+            ->groupBy('restaurants.id',
+                    'restaurants.name',
+                    'restaurants.added_by',
+                    'restaurants.categoryid',
+                    'restaurants.categoryname',
+                    'restaurants.tags',
+                    'restaurants.shortdescription',
+                    'restaurants.description',
+                    'restaurants.location',
+                    'restaurants.address_1',
+                    'restaurants.address_2',
+                    'restaurants.city',
+                    'restaurants.state',
+                    'restaurants.docuntry',
+                    'restaurants.totfav',
+                    'restaurants.totbeen',
+                    'restaurants.tottry',
+                    'restaurants.pincode',
+                    'restaurants.phone',
+                    'restaurants.lat',
+                    'restaurants.lng',
+                    'restaurants.fblink',
+                    'restaurants.instalink',
+                    'restaurants.rating',
+                    'restaurants.totreviews',
+                    'restaurants.barcode',
+                    'restaurants.slug',
+                    'restaurants.createdon',
+                    'restaurants.updatedon',
+                    'restaurants.isactive',
+                    'restaurants.isexclusive',
+                    'restaurants.isperks',
+                    'restaurants.mainimg',
+                    'restaurants.subregion',
+                    'restaurants.use_third_party_check',
+                    'restaurants.use_third_party_book_url',
+                    'restaurants.updated_ip',
+                    'restaurants.updated_by',
+                    'restaurants.updated_by_name',
+                    'restaurants.added_by_super',
+                    'restaurants.deleted',
+                    'restaurants.created_at',
+                    'restaurants.updated_at'
+            );
+        
+
+
             if(session('customer_type') === 1){
-                $sRest->whereNotNull('id'); 
+                $sRest->whereNotNull('restaurants.id'); 
             }else{
-                $sRest->where('added_by', session('customer_id')) ;
+                $sRest->where('restaurants.added_by', session('customer_id')) ;
             }
 
             $sResult = $sRest->get();
 
 
-            // $sRest = RestaurantManagementModel::where('added_by', session('customer_id'))
-            // ->where('deleted', '1')->get();                
-
-            // $sRest = RestaurantManagementModel::  ->where(function($query) {
-            //     $query->where('added_by', session('customer_id'))
-            //           ->orWhere('added_by', session('parent_id'));
-            // })
-            // ->where('deleted', '1')->get();
             
        
             if(session('parent_id') !== null){
@@ -184,6 +277,99 @@ class RestaurantManagement extends Controller
                         ->leftJoin('restaurants', function($join) {
                             $join->on(DB::raw("FIND_IN_SET(restaurants.id, users.user_rest_mapping)"), '>', DB::raw("0"));
                         })
+                        ->leftJoin('fuud_tags as tag', function ($join) {
+                            $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
+                        })
+                        ->select(
+                            'restaurants.id',
+                            'restaurants.name',
+                            'restaurants.added_by',
+                            'restaurants.categoryid',
+                            'restaurants.categoryname',
+                            'restaurants.tags',
+                            'restaurants.shortdescription',
+                            'restaurants.description',
+                            'restaurants.location',
+                            'restaurants.address_1',
+                            'restaurants.address_2',
+                            'restaurants.city',
+                            'restaurants.state',
+                            'restaurants.docuntry',
+                            'restaurants.totfav',
+                            'restaurants.totbeen',
+                            'restaurants.tottry',
+                            'restaurants.pincode',
+                            'restaurants.phone',
+                            'restaurants.lat',
+                            'restaurants.lng',
+                            'restaurants.fblink',
+                            'restaurants.instalink',
+                            'restaurants.rating',
+                            'restaurants.totreviews',
+                            'restaurants.barcode',
+                            'restaurants.slug',
+                            'restaurants.createdon',
+                            'restaurants.updatedon',
+                            'restaurants.isactive',
+                            'restaurants.isexclusive',
+                            'restaurants.isperks',
+                            'restaurants.mainimg',
+                            'restaurants.subregion',
+                            'restaurants.use_third_party_check',
+                            'restaurants.use_third_party_book_url',
+                            'restaurants.updated_ip',
+                            'restaurants.updated_by',
+                            'restaurants.updated_by_name',
+                            'restaurants.added_by_super',
+                            'restaurants.deleted',
+                            'restaurants.created_at',
+                            'restaurants.updated_at',
+                            DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
+                        )
+                        ->groupBy('restaurants.id',
+                                'restaurants.name',
+                                'restaurants.added_by',
+                                'restaurants.categoryid',
+                                'restaurants.categoryname',
+                                'restaurants.tags',
+                                'restaurants.shortdescription',
+                                'restaurants.description',
+                                'restaurants.location',
+                                'restaurants.address_1',
+                                'restaurants.address_2',
+                                'restaurants.city',
+                                'restaurants.state',
+                                'restaurants.docuntry',
+                                'restaurants.totfav',
+                                'restaurants.totbeen',
+                                'restaurants.tottry',
+                                'restaurants.pincode',
+                                'restaurants.phone',
+                                'restaurants.lat',
+                                'restaurants.lng',
+                                'restaurants.fblink',
+                                'restaurants.instalink',
+                                'restaurants.rating',
+                                'restaurants.totreviews',
+                                'restaurants.barcode',
+                                'restaurants.slug',
+                                'restaurants.createdon',
+                                'restaurants.updatedon',
+                                'restaurants.isactive',
+                                'restaurants.isexclusive',
+                                'restaurants.isperks',
+                                'restaurants.mainimg',
+                                'restaurants.subregion',
+                                'restaurants.use_third_party_check',
+                                'restaurants.use_third_party_book_url',
+                                'restaurants.updated_ip',
+                                'restaurants.updated_by',
+                                'restaurants.updated_by_name',
+                                'restaurants.added_by_super',
+                                'restaurants.deleted',
+                                'restaurants.created_at',
+                                'restaurants.updated_at'
+                        )
                         ->where('users.id' ,session('customer_id'))->get();
 
                 return  $sUsersMappedRest ;
@@ -231,7 +417,101 @@ class RestaurantManagement extends Controller
         
         $sRestId = $req->query('restId');
       
-        $sRest =  RestaurantManagementModel::where('id', $sRestId)->get();
+        $sRest =  RestaurantManagementModel::leftJoin('fuud_tags as tag', function ($join) {
+                $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
+            })
+            ->select(
+                'restaurants.id',
+                'restaurants.name',
+                'restaurants.added_by',
+                'restaurants.categoryid',
+                'restaurants.categoryname',
+                'restaurants.tags',
+                'restaurants.shortdescription',
+                'restaurants.description',
+                'restaurants.location',
+                'restaurants.address_1',
+                'restaurants.address_2',
+                'restaurants.city',
+                'restaurants.state',
+                'restaurants.docuntry',
+                'restaurants.totfav',
+                'restaurants.totbeen',
+                'restaurants.tottry',
+                'restaurants.pincode',
+                'restaurants.phone',
+                'restaurants.lat',
+                'restaurants.lng',
+                'restaurants.fblink',
+                'restaurants.instalink',
+                'restaurants.rating',
+                'restaurants.totreviews',
+                'restaurants.barcode',
+                'restaurants.slug',
+                'restaurants.createdon',
+                'restaurants.updatedon',
+                'restaurants.isactive',
+                'restaurants.isexclusive',
+                'restaurants.isperks',
+                'restaurants.mainimg',
+                'restaurants.subregion',
+                'restaurants.use_third_party_check',
+                'restaurants.use_third_party_book_url',
+                'restaurants.updated_ip',
+                'restaurants.updated_by',
+                'restaurants.updated_by_name',
+                'restaurants.added_by_super',
+                'restaurants.deleted',
+                'restaurants.created_at',
+                'restaurants.updated_at',
+                DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
+            )
+            ->groupBy('restaurants.id',
+                    'restaurants.name',
+                    'restaurants.added_by',
+                    'restaurants.categoryid',
+                    'restaurants.categoryname',
+                    'restaurants.tags',
+                    'restaurants.shortdescription',
+                    'restaurants.description',
+                    'restaurants.location',
+                    'restaurants.address_1',
+                    'restaurants.address_2',
+                    'restaurants.city',
+                    'restaurants.state',
+                    'restaurants.docuntry',
+                    'restaurants.totfav',
+                    'restaurants.totbeen',
+                    'restaurants.tottry',
+                    'restaurants.pincode',
+                    'restaurants.phone',
+                    'restaurants.lat',
+                    'restaurants.lng',
+                    'restaurants.fblink',
+                    'restaurants.instalink',
+                    'restaurants.rating',
+                    'restaurants.totreviews',
+                    'restaurants.barcode',
+                    'restaurants.slug',
+                    'restaurants.createdon',
+                    'restaurants.updatedon',
+                    'restaurants.isactive',
+                    'restaurants.isexclusive',
+                    'restaurants.isperks',
+                    'restaurants.mainimg',
+                    'restaurants.subregion',
+                    'restaurants.use_third_party_check',
+                    'restaurants.use_third_party_book_url',
+                    'restaurants.updated_ip',
+                    'restaurants.updated_by',
+                    'restaurants.updated_by_name',
+                    'restaurants.added_by_super',
+                    'restaurants.deleted',
+                    'restaurants.created_at',
+                    'restaurants.updated_at'
+            )
+    
+        ->where('restaurants.id', $sRestId)->get();
 
 
         return view('update_restaurant',['formData' => $sRest   ,'rest_id' => $sRestId ]) ;
@@ -288,6 +568,9 @@ class RestaurantManagement extends Controller
             $sCategoryId = implode(',',$req->categoryname) ;
             $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
             $sCategoryName = implode(',',$sCategoryName)   ;
+
+             //! store tag id here
+            $sTags = implode(',',$req->tags) ;
            
     
         
@@ -303,7 +586,7 @@ class RestaurantManagement extends Controller
             $sRest->phone = $req->phone ;
             $sRest->categoryid = $sCategoryId ;
             $sRest->categoryname = $sCategoryName ;
-            $sRest->tags = $req->tags ;
+            $sRest->tags = $sTags ;
             $sRest->shortdescription = $req->shortdescription ;
             $sRest->description = $req->description ;
             $sRest->location = $req->location ;

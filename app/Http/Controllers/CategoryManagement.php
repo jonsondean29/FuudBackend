@@ -98,13 +98,16 @@ class CategoryManagement extends Controller
         try{
             $sCatid = $req->Catgid ;
 
-            $sCat = CategoryManagementModel::where('parentid' ,session('customer_id'))->where('id' ,$sCatid) 
-                    ->delete() ;
+            $sCat = CategoryManagementModel::where('id' ,$sCatid)  ;
+                
+                if(session('customer_type') === 2){
+                    $sCat->where('parentid', session('customer_id')) ;
+                }
 
-                 
+                    $sResult = $sCat->delete() ;
 
-                    if($sCat){
-                        return response()->json(['status' => true , 'data' => $sCat ]) ;
+                    if($sResult){
+                        return response()->json(['status' => true , 'data' => $sResult ]) ;
                     }else{
                         return response()->json(['status' => false ,'msg' => config('workflow.E1') ]) ;
                     }
@@ -155,7 +158,11 @@ class CategoryManagement extends Controller
 
             $sCatId = $req->catid != null ? (int)$req->catid : 0;
 
-            $sCategory = CategoryManagementModel::where('name', $sCatname)->where('parentid', 22);
+            $sCategory = CategoryManagementModel::where('name', $sCatname);
+
+            if(session('customer_type') === 2 ){
+                $sCategory->where('parentid', session('customer_id')) ;
+            }
 
             if ($sCatId > 0) {
                  $sCategory->where('id', '<>', $sCatId);

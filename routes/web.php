@@ -13,6 +13,7 @@ use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\RestaurantUserController;
 use App\Http\Controllers\TableManagement;
 use App\Http\Controllers\ShiftTimeManagement;
+use App\Http\Controllers\TagsManagerController;
 use App\Http\Middleware\SanitizeInput;
 use Illuminate\Support\Facades\Route;
 
@@ -219,7 +220,7 @@ Route::controller(BookingManagemnet::class)->group(function(){
 // *=============== Category management configuration  end here==========================
 
 
-// *=============== Category management configuration  starts here======================
+// *=============== restaurant user configuration  starts here======================
    Route::controller(RestaurantUserController ::class)->group(function(){
 
     Route::get('add-restaurant-user' ,'openRestauratnUserPage')->name('user.add_restaurant_users') ;
@@ -241,7 +242,7 @@ Route::controller(BookingManagemnet::class)->group(function(){
    })->middleware(SanitizeInput::class) ;
 
 
-// *=============== Category management configuration  end here==========================
+// *=============== restaurant user configuration  end here==========================
 
 
 
@@ -349,12 +350,6 @@ Route::controller(AdsManagementController::class)->group(function(){
     Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
 
 
-    
-
-    
-    
-    
-    
 })->middleware(SanitizeInput::class);
 
 
@@ -362,3 +357,25 @@ Route::controller(AdsManagementController::class)->group(function(){
 
 
 // *=============== smart ads  configuration end here=========================
+
+
+
+
+// *=============== tags  configuration start here=========================
+Route::controller(TagsManagerController::class)->group(function(){
+    
+    Route::get('open-tags-manager', 'openTagsManager' )->name('tags.open_tags_manager') ;
+    Route::get('check-duplicate-tags', 'checkDuplicateTags' )->name('tags.check_duplicate_tags') ;
+    Route::post('add-tags-name', 'addTagsManagerData' )->name('tags.add_tags_name') ;
+
+    Route::get('fetch-tags-list', 'fetchTagsList' )->name('tags.fetch_tags_list') ;
+    Route::post('modify-tag-data', 'modifyTagData' )->name('tags.modify_tag_data') ;
+    Route::get('remove-tag-name' ,'removeTagName')->name('tags.remove_tags_name') ;
+    
+})->middleware(SanitizeInput::class);
+
+
+
+
+
+// *=============== tags  configuration end here=========================
