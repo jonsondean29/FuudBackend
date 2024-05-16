@@ -103,33 +103,43 @@ class TableManagement extends Controller
                 ->leftJoin('fuud_restaurant_users as users', function($join) {
                     $join->on(DB::raw("FIND_IN_SET(res.id, users.user_rest_mapping)"), '>', DB::raw("0"));
                 })
-                ->where(function($query) {
-                    $query->where('tab.added_by', session('customer_id'))
-                        ->orWhere('tab.added_by', session('parent_id'));
-                })
+                // ->where(function($query) {
+                //     $query->where('tab.added_by', session('customer_id'))
+                //         ->orWhere('tab.added_by', session('parent_id'));
+                // })
+                ->where('res.added_by', session('customer_id')) 
                 ->where('tab.deleted', '=', '1')
                 ->where('users.id' , session('customer_id'))
-                ->whereNotNull('users.user_rest_mapping') // Add this condition to filter only tables associated with mapped users
+                ->whereNotNull('users.user_rest_mapping') 
                 ->select('tab.*', 'res.name as restauratn_name', 'otb.is_occupied as occupied', 'users.*')
                 ->distinct()
                 ->get();
+
+                return $sTab ;
             
 
         }else {
+
+          
                 $sTab = DB::table('restaurant_tables as tab')
                 ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
-                ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id') 
-                ->where(function($query) {
-                                    $query->where('tab.added_by', session('customer_id'))
-                                    ->orWhere('tab.added_by', session('parent_id'));
-                            })
-                ->where('tab.deleted', '=', '1')
+                ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id')  ;
+
+                if(session('customer_type') == 2){
+                    $sTab->where('res.added_by', session('customer_id')) ;
+                }
+
+            //   $s  $sTab->where(function($query) {
+            //                         $query->where('tab.added_by', session('customer_id'))
+            //                         ->orWhere('tab.added_by', session('parent_id'));
+            //                 })
+               $sResult =  $sTab->where('tab.deleted', '=', '1')
                 ->select('tab.*', 'res.name as restauratn_name' , 'otb.is_occupied as occupied')
                 ->get();
-                // dd( $sTab ) ;
+             
         }
 
-        return $sTab ; 
+        return $sResult ; 
 
       }catch(Exception $e){
        
@@ -145,13 +155,13 @@ class TableManagement extends Controller
     public function removeTableList(Request $req){
 
         try{
-              $sTab =  TableManagementModel::find($req->id) ;
-              $sTab->deleted = '0' ;
-              $sdeleted = $sTab->update() ;
+              $sTab =  TableManagementModel::find($req->id)->delete() ;
+            //   $sTab->deleted = '0' ;
+            //   $sdeleted = $sTab->update() ;
 
-              if($sdeleted){
+              if($sTab){
                
-                    return response()->json(['is_deleted' => $sdeleted  ]) ;
+                    return response()->json(['is_deleted' => true]) ;
                 }else{
                     session(['msg' => config('workflow.E1')]) ;
                     return redirect()->back() ;

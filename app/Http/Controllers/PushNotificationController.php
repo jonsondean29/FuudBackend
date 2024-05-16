@@ -87,7 +87,7 @@ class PushNotificationController extends Controller implements ShouldQueue
             $url = 'https://fcm.googleapis.com/fcm/send';
             $sGetSendButtonType = $req->sendbuttonType ;
 
-            // dd($req->all()) ;
+
 
             $sGetSelected = $req->user_id ?  $req->user_id : [] ;
             $sGetuserIDs = '' ;
@@ -177,6 +177,8 @@ class PushNotificationController extends Controller implements ShouldQueue
                     return false ;
                 }
             }
+
+            return  true  ;
 
 
             // ['msg_title' , 'msg_body' , 'user_type_selected' , 'users_id' , 'users_id' , 'added_by_super' ,'added_by','sent_ip_addr'] ;

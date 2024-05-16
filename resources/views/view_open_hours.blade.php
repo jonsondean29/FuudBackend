@@ -27,9 +27,9 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id="basic-1">
+                      <table class="display viewTimeListTable" id="basic-1">
                         <thead>
-                        <tr>
+                          <tr>
                             <th>Sr No</th>
                             <th>Restaurant</th>
                             <th>Monday StartTime</th>
@@ -49,9 +49,9 @@
                             <th>Actions</th>
                           </tr>
                         </thead>
-                        <tbody   id='viewTimeListTable'>
+                          <tbody>
 
-						</tbody>
+                          </tbody>
                       </table>
                     </div>
                   </div>
@@ -86,60 +86,151 @@
                     dataType: 'json',
                     success: function(data) {
                        // console.log("Res " , data)
-                        const timeAvalTable = $('#viewTimeListTable') ;
-                         console.log("Test " ,data)
-                       
-                         timeAvalTable.empty();
+                        const timeAvalTable = $('.viewTimeListTable') ;
+                        //  console.log("Test " ,data)
+
+                             // Destroy existing DataTable if needed
+                          if ($.fn.DataTable.isDataTable(timeAvalTable)) {
+                              timeAvalTable.DataTable().destroy();
+                          }
+                            
+                          timeAvalTable.DataTable({
+                          // dom: 'Bfrtip',
+                            data: data ,
+                            columns: [
+                                { data: null }, 
+                                { data: 'restaurantName' }, 
+                                { data: 'monday_start_time' ,
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   },
+
+                                 },
+                                { data: 'monday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'tuesday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'tuesday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'wednesday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'wednesday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'thursday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'thursday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'friday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'friday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'saturday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'saturday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'sunday_start_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { data: 'sunday_end_time',
+                                  render : function(data, type , row){
+                                      return data == '' || data == null ? "N/A" : data ;
+                                   }, },
+                                { 
+                                    data: 'schedule_id',
+                                    render: function (data, type, row) {
+
+                                        // Add remove button with data-id attribute
+                                        return `<ul class="action justify-content-center"> 
+                                              <li class="edit" ><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
+                                              </li>
+                                              <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
+                                              </li>
+                                        </ul> ` ;
+                                    } 
+                                }
+                            ],
+                            "paging": true,
+                            "info": true,
+                            "language": {
+                                "emptyTable": "No data available"
+                            },
+                            "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                                // Dynamically generate Sr No
+                                $("td:first", nRow).html(iDisplayIndex + 1);
+                                return nRow;
+                            },
+                      });
                         
-                             // Loop through each object in the data array
-                        $.each(data, function(index, item) {
-                            
-                            var row = $('<tr>');
 
-                            // Append table cells for each property of the object
-                              row.append($('<td>').text(index+1));
-                              row.append($('<td>').text(item.restaurantName));
-                              row.append($('<td>').text(item.monday_start_time ? item.monday_start_time : "N/A"));
-                              row.append($('<td>').text(item.monday_end_time  ? item.monday_end_time : "N/A"));
-                              row.append($('<td>').text(item.tuesday_start_time  ? item.tuesday_start_time : "N/A"));
-                              row.append($('<td>').text(item.tuesday_end_time  ? item.tuesday_end_time : "N/A"));
-                              row.append($('<td>').text(item.wednesday_start_time  ? item.wednesday_start_time : "N/A"));
-                              row.append($('<td>').text(item.wednesday_end_time  ? item.wednesday_end_time : "N/A"));
-                              row.append($('<td>').text(item.thursday_start_time  ? item.thursday_start_time : "N/A"));
-                              row.append($('<td>').text(item.thursday_end_time  ? item.thursday_end_time : "N/A"));
-                              row.append($('<td>').text(item.friday_start_time  ? item.friday_start_time : "N/A"));
-                              row.append($('<td>').text(item.friday_end_time  ? item.friday_end_time : "N/A"));
-                              row.append($('<td>').text(item.saturday_start_time  ? item.saturday_start_time : "N/A"));
-                              row.append($('<td>').text(item.saturday_end_time  ? item.saturday_end_time : "N/A"));
-                              row.append($('<td>').text(item.sunday_start_time  ? item.sunday_start_time : "N/A"));
-                              row.append($('<td>').text(item.sunday_end_time  ? item.sunday_end_time : "N/A"));
                             
 
-                              let actionTemplate = `<ul class="action justify-content-center"> 
-                                      <li class="edit" ><i data-id=${item.schedule_id}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
-                                      </li>
-                                      <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.schedule_id}></i>
-                                      </li>
-                                    </ul>` ;
+                        //       let actionTemplate = `<ul class="action justify-content-center"> 
+                        //               <li class="edit" ><i data-id=${item.schedule_id}  style="cursor:pointer;" class="icon-pencil-alt updateTabList"></i>
+                        //               </li>
+                        //               <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${item.schedule_id}></i>
+                        //               </li>
+                        //             </ul>` ;
 
-                            row.append($('<td>').html(actionTemplate));
-                             timeAvalTable.append(row);
-                         });
+                        //     row.append($('<td>').html(actionTemplate));
+                        //      timeAvalTable.append(row);
+                        //  });
 
-                          //! show the message for successully fetcing record
-                          const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+                        //   //! show the message for successully fetcing record
+                        //   const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
                                      
-                                     NotifyMsg(sessionMsg) ;
+                        //              NotifyMsg(sessionMsg) ;
                                 
-                            //! delete or remove restuarnt from list
-                            $('.removeTabList').click((e)=>{
+                        //     //! delete or remove restuarnt from list
+
+                            //!  updateRestList  time Mapping from list
+                            $('.updateTabList').click((e)=>{
+                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                              var url = "{{ route('time.update_open_hours', ['timeId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                        })
+
+                    }
+            })
+    }
+
+
+    $('.viewTimeListTable').on('click' , '.removeTabList' ,(e)=>{
                                const getId = e.target.dataset.id ;
+
+                               $('#spinner-container').show() ;
                               
                                $.ajax({
                                 type:"POST" ,
                                 url:"{{route('time.remove_restaurant_time_mapping')}}" ,
                                 data:{scheduleId: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{
+                                  $('#spinner-container').hide() ;
+
                                    if(data.is_deleted){
 
                                       //! call the notification method
@@ -156,18 +247,6 @@
                                })
                             })
 
-                            //!  updateRestList  time Mapping from list
-                            $('.updateTabList').click((e)=>{
-                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                              var url = "{{ route('time.update_open_hours', ['timeId' => '']) }}" + getId;
-                              // Redirect the user to the constructed URL
-                              window.location.href = url;
-
-                            })
-
-                    }
-            })
-    }
 
 
 //! function  call here

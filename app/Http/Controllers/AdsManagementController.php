@@ -6,6 +6,7 @@ use App\Helpers\ErrorLogger;
 use App\Models\AdsManagementModel;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdsManagementController extends Controller
 {
@@ -236,4 +237,40 @@ class AdsManagementController extends Controller
 
             }
     }
+
+
+        //! disblaed enabled fucntioanlity
+        public function enbalDisabledAds(Request $req){
+            try{
+                $sReviewId = $req->id ;
+    
+                $sDisabled = $req->disableType ;
+    
+                $sResult = false ;
+    
+                $sRevModel  = DB::table('smart_ads')->where('id', $sReviewId) ;
+    
+                if($sDisabled === 'play'){
+                  $sResult =   $sRevModel->update([
+                        'is_disabled' => '1'
+                    ]) ;
+                }else{
+                    $sResult =  $sRevModel->update([
+                        'is_disabled' => '0'
+                    ]) ;
+                }
+    
+                        
+                if($sResult){
+                    return response()->json(['status' => true ]) ;
+                }else{
+                    return response()->json(['status' => false ,  'msg' => config('workflow.E1')]) ;
+                }
+    
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false ,  'msg' => config('workflow.E2') ]) ;
+                        
+                }
+        }
 }

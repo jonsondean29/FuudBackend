@@ -120,7 +120,8 @@
         identify: function (obj) {
             return obj.team;
         },
-        prefetch: "../assets/js/typeahead/data/nfl.json",
+        // prefetch: "../assets/js/typeahead/data/nfl.json",
+        prefetch :"" ,
     });
     function nflTeamsWithDefaults(q, sync) {
         if (q === "") {
@@ -150,37 +151,37 @@
             ),
         },
     });
-    var nbaTeams = new Bloodhound({
-        datumTokenizer: Bloodhound.tokenizers.obj.whitespace("team"),
-        queryTokenizer: Bloodhound.tokenizers.whitespace,
-        prefetch: "../assets/js/typeahead/data/nba.json",
-    });
-    var nhlTeams = new Bloodhound({
-        datumTokenizer: Bloodhound.tokenizers.obj.whitespace("team"),
-        queryTokenizer: Bloodhound.tokenizers.whitespace,
-        prefetch: "../assets/js/typeahead/data/nhl.json",
-    });
-    $("#multiple-datasets .typeahead").typeahead(
-        {
-            highlight: true,
-        },
-        {
-            name: "nba-teams",
-            display: "team",
-            source: nbaTeams,
-            templates: {
-                header: '<h3 class="league-name">NBA Teams</h3>',
-            },
-        },
-        {
-            name: "nhl-teams",
-            display: "team",
-            source: nhlTeams,
-            templates: {
-                header: '<h3 class="league-name">NHL Teams</h3>',
-            },
-        }
-    );
+    // var nbaTeams = new Bloodhound({
+    //     datumTokenizer: Bloodhound.tokenizers.obj.whitespace("team"),
+    //     queryTokenizer: Bloodhound.tokenizers.whitespace,
+    //     prefetch: "{{asset('assets/js/typeahead/data/nba.json')}}",
+    // });
+    // var nhlTeams = new Bloodhound({
+    //     datumTokenizer: Bloodhound.tokenizers.obj.whitespace("team"),
+    //     queryTokenizer: Bloodhound.tokenizers.whitespace,
+    //     prefetch: "../assets/js/typeahead/data/nhl.json",
+    // });
+    // $("#multiple-datasets .typeahead").typeahead(
+    //     {
+    //         highlight: true,
+    //     },
+    //     {
+    //         name: "nba-teams",
+    //         display: "team",
+    //         source: nbaTeams,
+    //         templates: {
+    //             header: '<h3 class="league-name">NBA Teams</h3>',
+    //         },
+    //     },
+    //     {
+    //         name: "nhl-teams",
+    //         display: "team",
+    //         source: nhlTeams,
+    //         templates: {
+    //             header: '<h3 class="league-name">NHL Teams</h3>',
+    //         },
+    //     }
+    // );
     $("#scrollable-dropdown-menu .typeahead").typeahead(null, {
         name: "countries",
         limit: 10,

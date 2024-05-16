@@ -70,9 +70,6 @@
 
         const pushNotifyTable = $('.viewPushNotificationList') ;
 
-        if ($.fn.DataTable.isDataTable(pushNotifyTable)) {
-                              pushNotifyTable.DataTable().destroy();
-            }
          
          
              $.ajax({
@@ -80,7 +77,10 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
-                       // console.log("Res " , data)
+                      
+                      if ($.fn.DataTable.isDataTable(pushNotifyTable)) {
+                                            pushNotifyTable.DataTable().destroy();
+                          }
                         
                          let getNotifyData =  response.data ;
 
@@ -108,9 +108,7 @@
                                             <button data-id=${data} class="btn btn-danger  removePushNotifyData"  ><i  data-id=${data} style="cursor:pointer;" class="icon-trash"></i></button> 
                                       </li>
                                     </ul>` ;
-                                    // <i class="fa-duotone fa-paper-plane"></i>
-                                    // <i class="fa-solid fa-paper-plane"></i>
-                                    
+
                                 } 
                             }
                         ],
@@ -126,14 +124,33 @@
                         },
                           })
 
-                              pushNotifyTable.on('click' ,'.removePushNotifyData',(e)=>{
+
+
+                            //! load tooltips here
+                            let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+                                    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                                      return new bootstrap.Tooltip(tooltipTriggerEl)
+                              })
+
+
+                      } 
+                     }
+            })
+    }
+
+
+
+    $('.viewPushNotificationList').on('click' ,'.removePushNotifyData',(e)=>{
                                const getId = e.target.dataset.id ;
+                               $('#spinner-container').show() ;
                               
                                $.ajax({
                                   type:"POST" ,
                                   url:"{{route('push.remove_saved_push_notification')}}" ,
                                   data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                   success:(data)=>{
+                                    $('#spinner-container').hide() ;
+
                                     if(data.is_deleted){
 
                                       //! call the notification method
@@ -148,45 +165,35 @@
                                     }
                                   }
                                })
-                            })
-
-                            //! load tooltips here
-                            let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-                                    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                                      return new bootstrap.Tooltip(tooltipTriggerEl)
-                              })
+                          })
 
 
-                            pushNotifyTable.on('click' ,'.sendMailAgain',(e)=>{
-                              const getId = $(e.target).data('id');
-                              console.log("fdf " , getId) ;
+    
+    $('.viewPushNotificationList').on('click' ,'.sendMailAgain',(e)=>{
+                                  const getId = $(e.target).data('id');
 
+                                  $('#spinner-container').show() ;
+                                    $.ajax({
+                                        type:"GET" ,
+                                        url:"{{route('push.trigger_saved_notfication_again')}}" ,
+                                        data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                        success:(data)=>{
 
-                                $.ajax({
-                                    type:"GET" ,
-                                    url:"{{route('push.trigger_saved_notfication_again')}}" ,
-                                    data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                    success:(data)=>{
+                                          $('#spinner-container').hide() ;
 
-                                      if(data.send_again){
-                                        NotifyMsg('Sent successful'  ,3500) ;
-                                      }
+                                          if(data.send_again){
+                                            NotifyMsg('Sent successful'  ,3500) ;
+                                          }
 
-                                      if(!data.status){
+                                          if(!data.status){
 
-                                        NotifyMsg(data.msg) ;
-                                        return false ;
-                                      }
-                                    }
-                                })
-                              
-                                //! end of ajax trigger here
+                                            NotifyMsg(data.msg) ;
+                                            return false ;
+                                          }
+                                        }
+                                    })
 
                             })
-                      } 
-                     }
-            })
-    }
 
 
 //! function  call here

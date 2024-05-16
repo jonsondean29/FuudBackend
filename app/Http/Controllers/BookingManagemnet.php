@@ -57,7 +57,7 @@ class BookingManagemnet extends Controller
             
     //        $sUser =  RegistrationUserModel::where('reg_user_email', $sEmail)->get() ;
     //        dd( $sUser) ;
-    //        view('user_booking' ,['type' =>  $sTypeParam , 'data' =>  $sUser]) ;
+    //        view('user_booking' ,['type' =>  $sTypeParam , 'data' =>re  $sUser]) ;
     //     }
     // }
     
@@ -351,21 +351,27 @@ class BookingManagemnet extends Controller
         public function removeBookedTableData(Request $req){
             try{
 
-               $sBookId = $req->id ;
-               $sBook =  BookingManagemnetModel::where('id' ,$sBookId)->delete() ;
+               $sBookId = (int)$req->id ;
+
+
+               
+               $sBook =  BookingManagemnetModel::where('user_id' ,$sBookId)->delete() ;
+
+
 
                if( $sBook){
-                return response()->json(['is_deleted' => true  ]) ;
+                return response()->json([ 'status' => true ,  'is_deleted' => true  ]) ;
                }else{
-                return response()->json(['is_deleted' => false  ]) ;
+                return response()->json([ 'status' => false ,  'msg' => config('workflow.E1')  ]) ;
                }
 
 
                
             }catch(Exception $e){
+
                 // session(['msg' => config('workflow.E2')]) ;
                  ErrorLogger::logError($e->getMessage());
-                 return response()->json(['is_deleted' => false ,  'error' => $e->getMessage()]) ;
+                 return response()->json([ 'status' => false ,  'msg' => config('workflow.E1')  ]) ;
                      
          }
         }

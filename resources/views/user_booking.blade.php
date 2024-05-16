@@ -408,7 +408,7 @@
                                                     let latitudes = latitude ;
                                                     let  longitudes = longitude ;
 
-                                                    console.log(latitude ,longitudes ) ;
+                                                    // console.log(latitude ,longitudes ) ;
                                                   //  return ;
 
                                                     let url = "https://www.google.com/maps?q=" + latitudes + "," + longitudes;
@@ -432,6 +432,7 @@
                                                     $('#saveGuestInfoBook').prop('disabled', true) ;
 
                                                         //! add the all selected data for the booking
+                                                        $('#spinner-container').show() ;
                                                         $.ajax({
                                                             type:"POST" ,
                                                             url : "{{route('book.book_table_user_guest')}}",
@@ -439,6 +440,8 @@
                                                             contentType: false, 
                                                             processData: false,
                                                             success:(data) => {
+
+                                                                $('#spinner-container').hide() ;
                                                                     if(data.status){
                                                                     
                                                                         setTimeout(() => {
@@ -864,7 +867,7 @@
         }
         
         //! manage timer
-      ///  manageBookingTimer() ;
+        manageBookingTimer() ;
         
 
         //! exit form button

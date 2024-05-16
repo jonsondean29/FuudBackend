@@ -27,7 +27,7 @@
                 <div class="card">
                   <div class="card-body">
                     <div class="table-responsive">
-                      <table class="display" id="viewRestuserList">
+                      <table class="display viewRestuserList" id="basic-1">
                         <thead>
                           <tr>
                               <th>Sr No</th>
@@ -68,7 +68,7 @@
 
         const fetchRestusersList = () =>{
 
-            let viewRest = $('#viewRestuserList') ;
+            let viewRest = $('.viewRestuserList') ;
 
               axios.get("{{ route('user.fetch_restUser_list') }}")
                           .then(response => {
@@ -118,14 +118,18 @@
                     });
 
                     //! remove the cat
-                    $('#viewRestuserList').on('click', '.removeRestuserList', (e)=> {
+                    $('.viewRestuserList').on('click', '.removeRestuserList', (e)=> {
                         let userId = e.target.dataset.id ;
+                        $('#spinner-container').show() ;
+
                             const params = {
                                 userId: userId ,
                                 };
                             axios.post("{{ route('user.remove_rest_user_data')}}", params )
                         
                                 .then(response => {
+
+                                  $('#spinner-container').hide() ;
                                     
                                     let data = response.data ;
                                     if(data.status){
@@ -140,7 +144,7 @@
                     })
 
                          //! update the restaurant user page
-                            $('#viewRestuserList').on('click', '.updateRestuserList', (e)=> {
+                            $('.viewRestuserList').on('click', '.updateRestuserList', (e)=> {
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
                               const url = "{{ route('user.update_restaurant_user_data', ['userId' => '']) }}" + getId;
                               // Redirect the user to the constructed URL

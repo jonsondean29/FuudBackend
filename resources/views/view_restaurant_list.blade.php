@@ -169,29 +169,6 @@
                         },
                           })
 
-                              restaurantTable.on('click' ,'.removeRestList',(e)=>{
-                                const getId = e.target.dataset.id ;
-                               console.log("idssss " , getId) ;
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('rest.remove_restaurant_data')}}" ,
-                                data:{rest_id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                   if(data.is_deleted){
-
-                                      //! call the notification method
-                                     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-                                     NotifyMsg(sessionMsg) ;
-
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllRestuarantList() ;
-                                     }, 3500 )
-                                     
-                                   }
-                                 }
-                               })
-                            })
 
                             //!  updateRestList  restuarnt from list
 
@@ -208,6 +185,35 @@
                     }
             })
     }
+
+    $('.restaurantTable') .on('click' ,'.removeRestList',(e)=>{
+                                const getId = e.target.dataset.id ;
+                                $('#spinner-container').show() ;
+
+
+                               $.ajax({
+                                type:"POST" ,
+                                url:"{{route('rest.remove_restaurant_data')}}" ,
+                                data:{rest_id: getId ,_token : "{{ csrf_token()}}" } ,
+                                 success:(data)=>{
+                                  $('#spinner-container').hide() ;
+
+                                   if(data.is_deleted){
+
+                                      //! call the notification method
+                                     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+                                     NotifyMsg(sessionMsg) ;
+
+                                    //! fetch the data 
+                                     setTimeout(()=>{
+                                        fetchAllRestuarantList() ;
+                                     }, 3500 )
+                                     
+                                   }
+                                 }
+                               })
+                            })
+
 
 
 //! function  call here

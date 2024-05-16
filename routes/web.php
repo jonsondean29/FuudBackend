@@ -11,6 +11,7 @@ use App\Http\Controllers\ExcelSheetController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\RestaurantUserController;
+use App\Http\Controllers\ReviewManageController;
 use App\Http\Controllers\TableManagement;
 use App\Http\Controllers\ShiftTimeManagement;
 use App\Http\Controllers\TagsManagerController;
@@ -348,6 +349,9 @@ Route::controller(AdsManagementController::class)->group(function(){
 
     Route::get('update-ads', 'updateAdpageOpen' )->name('ads.update_ads') ;
     Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
+    Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
+    Route::post('enable-disabled-ad', 'enbalDisabledAds' )->name('ads.disabled_enabled_functioanlity') ;
+
 
 
 })->middleware(SanitizeInput::class);
@@ -379,3 +383,21 @@ Route::controller(TagsManagerController::class)->group(function(){
 
 
 // *=============== tags  configuration end here=========================
+
+
+
+
+// *=============== reviews  configuration start here=========================
+Route::controller(ReviewManageController::class)->group(function(){
+    
+    Route::get('create-new-review', 'openNewReviewPage' )->name('review.create_new_review') ;
+    Route::get('view-all-reviews', 'viewReviewListPage' )->name('review.view_review_all_list') ;
+    Route::get('fetch-all-reviews', 'fetchReviewForAllRestaurant' )->name('review.fetch_reviews_for_restaurant') ;
+
+    Route::post('freeze-unfreeze-reviews', 'freezeUnfreezeFunctioanlity' )->name('review.freeze_unfreeze_functioanlity') ;
+    Route::post('register-restaurant-review', 'registerRestaurantReview' )->name('review.register_review_data') ;
+    
+})->middleware(SanitizeInput::class);
+
+
+// *=============== reviews  configuration end here=========================

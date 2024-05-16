@@ -71,15 +71,16 @@
     const fetchAllCouponList = () => {
 
         const couponTable = $('.viewCouponList') ;
-        if ($.fn.DataTable.isDataTable(couponTable)) {
-                              couponTable.DataTable().destroy();
-            }
+
 
              $.ajax({
                     url: "{{ route('coupon.fetch_coupons_list')}}",
                     type: 'GET',
                     dataType: 'json',
                     success: function(response) {
+                      if ($.fn.DataTable.isDataTable(couponTable)) {
+                              couponTable.DataTable().destroy();
+                      }
                         
                         let couponData =  response.data ;
                         
@@ -136,29 +137,7 @@
                             },
                           })
 
-                              couponTable.on('click' ,'.removeCouponList',(e)=>{
-                               const getId = e.target.dataset.id ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('coupon.remove_coupon_for_restaurant')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                   if(data.is_deleted){
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
-
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllCouponList() ;
-                                     }, 3000 )
-                                     
-                                   }
-                                 }
-                               })
-                            })
 
                             //!  updateRestList  restuarnt from list
 
@@ -173,6 +152,36 @@
                     }
             })
     }
+
+    $('.viewCouponList').on('click' ,'.removeCouponList',(e)=>{
+                               const getId = e.target.dataset.id ;
+                               
+
+                               $('#spinner-container').show() ;
+                              
+                               $.ajax({
+                                type:"POST" ,
+                                url:"{{route('coupon.remove_coupon_for_restaurant')}}" ,
+                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                 success:(data)=>{
+
+                                  $('#spinner-container').hide() ;
+
+                                   if(data.is_deleted){
+
+                                      //! call the notification method
+                                     const sessionMsg = "{{config('workflow.S4')}}" ;
+                                     NotifyMsg(sessionMsg) ;
+
+                                    //! fetch the data 
+                                     setTimeout(()=>{
+                                        fetchAllCouponList() ;
+                                     }, 3000 )
+                                     
+                                   }
+                                 }
+                               })
+                          })
 
 
 //! function  call here

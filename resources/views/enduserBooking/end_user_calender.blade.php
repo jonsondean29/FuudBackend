@@ -79,9 +79,115 @@
                 background-color: rgba(0, 0, 0, 0.5); 
             }
 
+            #spinner-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Greyish transparent background */
+            z-index: 9999;
+        }
+
+        .lds-ellipsis,
+        .lds-ellipsis div {
+            box-sizing: border-box;
+        }
+
+        .lds-ellipsis {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .lds-ellipsis div {
+            position: absolute;
+            top: 33.33333px;
+            width: 13.33333px;
+            height: 13.33333px;
+            border-radius: 50%;
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+        }
+
+        .lds-ellipsis div:nth-child(1) {
+            left: 8px;
+            background: linear-gradient(45deg, #ff4e50, #f9d423);
+            animation: lds-ellipsis1 0.6s infinite;
+        }
+
+        .lds-ellipsis div:nth-child(2) {
+            left: 8px;
+            background: linear-gradient(45deg, #800080, #d8bfd8);
+            animation: lds-ellipsis2 0.6s infinite;
+        }
+
+        .lds-ellipsis div:nth-child(3) {
+            left: 32px;
+                  background: linear-gradient(45deg, #ff1493, #ffb6c1);
+            animation: lds-ellipsis2 0.6s infinite;
+        }
+
+        .lds-ellipsis div:nth-child(4) {
+            left: 56px;
+            background: linear-gradient(45deg, #ff4e50, #f9d423);
+            animation: lds-ellipsis3 0.6s infinite;
+        }
+
+        @keyframes lds-ellipsis1 {
+            0% {
+                transform: scale(0);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes lds-ellipsis3 {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(0);
+            }
+        }
+
+        @keyframes lds-ellipsis2 {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(24px, 0);
+            }
+        }
+
+        #spinner-text {
+            color: white;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 16px;
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            z-index: 10001; /* Bring text to the foreground */
+        }
+
 	  </style>
+
+      
   </head>
   <body>
+        {{--! Spinner here  --}}
+        <div id="spinner-container" style="display:none ;">
+            <div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+            {{-- <div id="spinner-text">Please wait...</div> --}}
+        </div>
 
      <div class="container-fluid p-0" id="reservCalenderContainer">
         <div class="row m-0">
@@ -648,6 +754,9 @@
                                                                     //! add the all selected data for the booking
                                                                     $('#saveGuestInfoBook').prop('disabled', true);
                                                                     $('#saveGuestInfoBook').text('Wait...');
+
+                                                                    $('#spinner-container').show() ;
+
                                                                     $.ajax({
                                                                         type:"POST" ,
                                                                         url : "{{route('reserv.book_enduser_guest')}}",
@@ -655,6 +764,8 @@
                                                                         contentType: false, 
                                                                         processData: false,
                                                                         success:(data) => {
+                                                                            $('#spinner-container').hide() ;
+
                                                                                 if(data.status){
                                                                                     window.location.href = "{{route('reserv.booking_successfull_end_user')}}?bookId=" + encodeURIComponent(data.bookingId) ;
                                                                                 

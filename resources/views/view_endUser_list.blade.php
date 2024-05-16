@@ -91,11 +91,11 @@
                             <th>Booked Slot</th>
                             <th>Booked Date</th>
 
-                            {{-- @if(session('customer_type') === 1) --}}
+                            @if(session('customer_type') === 1)
                                 <th>Fav Restaurant Count</th>
                                 <th>Been Restaurant Count</th>
                                 <th>Try Restaurant Count</th>
-                            {{-- @endif --}}
+                            @endif
   							<th>Actions</th>
                           </tr>
                         </thead>
@@ -243,12 +243,15 @@
                                 //! delete or remove restuarnt from list
                                 $('#viewBookingListTable').on('click','.removeTabList' , (e)=>{
                                 const getId = e.target.dataset.id ;
+                                $('#spinner-container').show() ;
                                 
                                 $.ajax({
                                     type:"POST" ,
                                     url:"{{route('book.remove_booked_table_data')}}" ,
                                     data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                     success:(data)=>{
+
+                                        $('#spinner-container').hide() ;
                                     if(data.is_deleted){
 
                                         //! call the notification method
@@ -325,7 +328,7 @@
                                             return `<a href="{{ route('book.end_user_rest_list') }}?type=wishlist&userId=${row.reg_user_id}">${data}</a>`;
 
 
-                                            //  ${row.reg_user_id}
+
                                         }
                                         } ,
                                         { 
@@ -374,12 +377,15 @@
                                 //! delete or remove restuarnt from list
                                 $('#viewBookingListTable').on('click','.removeTabList' , (e)=>{
                                 const getId = e.target.dataset.id ;
+                                $('#spinner-container').show() ;
                                 
                                 $.ajax({
                                     type:"POST" ,
                                     url:"{{route('book.remove_booked_table_data')}}" ,
                                     data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                     success:(data)=>{
+                                        
+                                    $('#spinner-container').hide() ;
                                     if(data.is_deleted){
 
                                         //! call the notification method
