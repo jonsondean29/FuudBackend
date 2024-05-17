@@ -119,8 +119,54 @@
                             { data: `${'phone' ? 'phone' : "N/A"}` },
                             { data: 'categoryname' },
                             { data: 'tagNames' },
-                            { data: 'shortdescription' },
-                            { data: 'description' },
+                            { data: 'shortdescription'  ,
+
+                            render: function (data, type, row) {
+                                  let maxWords =  20 ;
+                                  if (data.length > 0) {
+                                      const words = data.split(' ');
+                                      const shortDescription = words.slice(0, maxWords).join(' ');
+                                    
+                                      if (words.length > maxWords) {
+
+                                          return shortDescription + "...";
+                                        } else {
+                                          return data;
+                                        }
+                                  }else{
+                                    
+                                    if(data != '' || data != null){
+                                      return 'N/A' ;
+                                    }
+                                   
+                                  }
+
+                                }
+                            },
+                            { 
+                              data: 'description',
+                              render: function (data, type, row) {
+                                  let maxWords =  10 ;
+                                  if (data.length > 0) {
+                                      const words = data.split(' ');
+                                      const shortDescription = words.slice(0, maxWords).join(' ');
+                                    
+                                      if (words.length > maxWords) {
+
+                                          return shortDescription + "...";
+                                        } else {
+                                          return data;
+                                        }
+                                  }else{
+                                    
+                                    if(data != '' || data != null){
+                                      return 'N/A' ;
+                                    }
+                                   
+                                  }
+
+                                }
+                            },
                             { data: 'location' },
                             { data: `${'address_1'  ? 'address_1' : "N/A"}` },
                             { data: `${'address_2'  ? 'address_2' : "N/A"}` },
@@ -143,6 +189,7 @@
                                   name: 'mainimg',
                                   render: function (data, type, full, meta) {
                                       return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
+                                      // return `<img src="assets/'restaurantImages/${data}" class="img-fluid">`;
                                   }
                               },
                             { 

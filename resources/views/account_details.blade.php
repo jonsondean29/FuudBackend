@@ -59,7 +59,7 @@
                                           @if($sData['cust_profile_pic'])
                                             <img class="img-70 rounded-circle" id="ProfileImageModel" alt="Profile Img" src="{{asset('profileImages/'.$sData['cust_profile_pic'])}}">
                                           @else
-                                             <img class="img-70 rounded-circle"src="{{asset('default-profile.png') }} " alt="">
+                                             <img class="img-70 rounded-circle"src="{{asset('assets/images/dashboard-4/user.png') }} " alt="">
                                            @endif
 
                                             </button>  

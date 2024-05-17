@@ -219,7 +219,7 @@ alt="">
 @else
 <div class="profile-image-rounded-image rounded-circle overflow-hidden">
 <img class="img-thumbnail rounded-circle"
-src="{{asset('default-profile.png') }} "
+src="{{asset('assets/images/dashboard-4/user.png') }}"
 alt="">
 </div>
 
@@ -401,8 +401,11 @@ alt=""></a>
 
 <li class="sidebar-list"><i class="fa fa-thumb-tack"> </i>
 <a class="sidebar-link sidebar-title " href="#">
-<svg width="800px" height="800px" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-<path fill="#000000" d="M128 352.576V352a288 288 0 0 1 491.072-204.224 192 192 0 0 1 274.24 204.48 64 64 0 0 1 57.216 74.24C921.6 600.512 850.048 710.656 736 756.992V800a96 96 0 0 1-96 96H384a96 96 0 0 1-96-96v-43.008c-114.048-46.336-185.6-156.48-214.528-330.496A64 64 0 0 1 128 352.64zm64-.576h64a160 160 0 0 1 320 0h64a224 224 0 0 0-448 0zm128 0h192a96 96 0 0 0-192 0zm439.424 0h68.544A128.256 128.256 0 0 0 704 192c-15.36 0-29.952 2.688-43.52 7.616 11.328 18.176 20.672 37.76 27.84 58.304A64.128 64.128 0 0 1 759.424 352zM672 768H352v32a32 32 0 0 0 32 32h256a32 32 0 0 0 32-32v-32zm-342.528-64h365.056c101.504-32.64 165.76-124.928 192.896-288H136.576c27.136 163.072 91.392 255.36 192.896 288z"/></svg><span>Restaurants </span></a>
+    <svg class="stroke-icon">
+        <use href="{{asset('assets/svg/icon-sprite.svg#stroke-restaurants')}}"></use>
+    </svg>
+
+<span>Restaurants </span></a>
 <ul class="sidebar-submenu">
 @if(session('customer_type') === 1 || session('customer_type') === 2 )
     <li><a href="{{route('rest.add_restaurant')}}">Add
@@ -544,6 +547,7 @@ List</a></li>
         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 2h2v6h-2zM11 22h2v-6h-2zM4.22 4.22l1.42 1.42L6.64 6.64M19.78 19.78l-1.42-1.42-1.42-1.42M2 12h6v2H2zM22 12h-6v2h6zM4.22 19.78l1.42-1.42 1.42-1.42M19.78 4.22l-1.42 1.42-1.42 1.42"/>
+                
                 <circle cx="12" cy="12" r="3"/>
               </svg>
               
@@ -565,7 +569,7 @@ List</a></li>
 @endif
 
 
-         {{-- ! added the tags management   --}}
+         {{-- ! added the reviews management   --}}
          @if(session('customer_type') === 1 )
          <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
                      <a class="sidebar-link sidebar-title "
@@ -592,7 +596,28 @@ List</a></li>
                         </ul>
             
                     </li>
-         </li>                                 
+         </li>               
+
+         
+         {{-- ! added the community management   --}}
+         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
+                     <a class="sidebar-link sidebar-title "
+                         href="#">
+                          <svg class="stroke-icon">
+                            <use href="{{asset('assets/svg/icon-sprite.svg#stroke-community')}}"></use>
+                            </svg>
+                          
+                    
+                         <span>Community</span></a>
+
+                     <ul class="sidebar-submenu">
+                        <li><a href="{{route('comm.view_community_posts')}}">Community Chats</a></li>
+                        {{-- <li><a href="{{route('review.view_review_all_list')}}">Community Re</a></li> --}}
+                        </ul>
+            
+                    </li>
+         </li>               
+
          @endif
     
 
