@@ -5,6 +5,7 @@ use App\Http\Controllers\AdsManagementController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\CategoryManagement;
+use App\Http\Controllers\CommunityPostController;
 use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
@@ -60,7 +61,7 @@ Route::get('open-customer-account', [AuthenticationController::class ,'openCusto
 // *================ Login and Authentication End Here ==================
 
 // *================Admin Panel Main Page ========================
-Route::get('fuud-admin-panel', [AdminPanelMainpage::class ,'admiPanelMainPage'])->name('customer.admin_panel')->middleware(SanitizeInput::class);
+Route::get('fuud-panel', [AdminPanelMainpage::class ,'admiPanelMainPage'])->name('customer.admin_panel')->middleware(SanitizeInput::class);
 Route::get('get-total-vists-months', [AdminPanelMainpage::class ,'getTotalVistsMonths'])->name('admin.get_total_vists_months')->middleware(SanitizeInput::class);
 Route::get('get-vists-current-months', [AdminPanelMainpage::class ,'getVistsCurrentMonths'])->name('admin.get_vists_current_months')->middleware(SanitizeInput::class);
 
@@ -315,7 +316,7 @@ Route::controller(CouponsController::class)->group(function(){
 Route::controller(PushNotificationController::class)->group(function(){
     
     Route::get('new-push-notification', 'openNewNotification' )->name('push.open_new_push_notification') ;
-    Route::post('get-fcm-notification-token', 'getFCMNotificationToken' )->name('push.get_fcm_notification_token') ;
+    Route::get('get-fcm-notification-token', 'getFCMNotificationToken' )->name('push.get_fcm_notification_token') ;
     Route::post('send-push-notification-users', 'sendPushNotificationToSelected' )->name('push.send_push_notification_to_users') ;
 
     Route::get('view-added-notification-list', 'viewAddedNotificationList' )->name('push.view_added_notification_list') ;
@@ -396,6 +397,25 @@ Route::controller(ReviewManageController::class)->group(function(){
 
     Route::post('freeze-unfreeze-reviews', 'freezeUnfreezeFunctioanlity' )->name('review.freeze_unfreeze_functioanlity') ;
     Route::post('register-restaurant-review', 'registerRestaurantReview' )->name('review.register_review_data') ;
+    
+})->middleware(SanitizeInput::class);
+
+
+// *=============== reviews  configuration end here=========================
+
+
+
+// *=============== community  configuration start here=========================
+Route::controller(CommunityPostController::class)->group(function(){
+    
+    Route::get('view-community-posts', 'viewCommunityPostsUsers' )->name('comm.view_community_posts') ;
+    Route::get('view-all-community-post', 'fetchAllCommunityPosts' )->name('comm.fetch_all_community_post') ;
+    Route::get('single-community-post', 'showSingleCoomunityPost' )->name('comm.single_community_post') ;
+    Route::post('community-post-reply', 'saveComunityPostReply' )->name('comm.community_post_reply') ;
+
+    // Route::get('single-community-post', 'showSingleCoomunityPost' )->name('comm.') ;
+
+
     
 })->middleware(SanitizeInput::class);
 

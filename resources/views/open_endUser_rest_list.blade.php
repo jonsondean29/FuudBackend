@@ -62,7 +62,8 @@
             <div class="row">
           <div class="col-xl-12 set-col-12 box-col-12">
             <div class="card">
-              <div class="blog-box blog-shadow "><img class="img-fluid" src="https://static.vecteezy.com/system/resources/previews/000/701/690/original/abstract-polygonal-banner-background-vector.jpg" alt="">
+              <div class="blog-box blog-shadow ">
+                <img class="img-fluid" src="https://static.vecteezy.com/system/resources/previews/000/701/690/original/abstract-polygonal-banner-background-vector.jpg" alt="">
                 <div class="blog-details">
                   <p>@php
                     echo date('j F Y')

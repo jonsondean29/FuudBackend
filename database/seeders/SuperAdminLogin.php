@@ -7,6 +7,7 @@ use App\Models\AuthenticationCustModel;
 use Exception;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class SuperAdminLogin extends Seeder
@@ -17,6 +18,14 @@ class SuperAdminLogin extends Seeder
     public function run(): void
     {
         try{
+
+            $sRole = 'super_admin_details' ;
+
+            if (DB::table('seeder_track_list')->where('seeder_name', $sRole)->exists()) {
+                return; 
+            }
+    
+
             $sCust = new AuthenticationCustModel() ;
             $sCust->cust_first_name = 'Super' ;
             $sCust->cust_last_name = 'Admin' ;
@@ -32,6 +41,14 @@ class SuperAdminLogin extends Seeder
             $sCust->added_on = now() ;
 
             $sCust->save() ;
+
+            DB::table('seeder_track_list')->insert([
+                'seeder_name' => $sRole,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+
         }catch(Exception $e){
             session(['errorRegistraion' => config('workflow.E2') ]) ;
             ErrorLogger::logError($e->getMessage());

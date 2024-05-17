@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('fuud_user_roles', function (Blueprint $table) {
-            $table->id(); 
-            $table->string('type'); 
-            $table->timestamps();
+        Schema::table('community', function (Blueprint $table) {
+
+            $table->foreign('creatorid')->references('id')->on('user')->onDelete('cascade');
+            $table->timestamps() ;
         });
     }
 
@@ -23,6 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fuud_user_roles');
+        Schema::table('community', function (Blueprint $table) {
+            //
+        });
     }
 };
