@@ -6,6 +6,7 @@ use App\Helpers\ErrorLogger;
 use App\Models\BookingManagemnetModel;
 use App\Models\RegistrationUserModel;
 use App\Models\RestaurantManagementModel;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon as SupportCarbon;
@@ -54,64 +55,80 @@ class AdminPanelMainpage extends Controller
             //             ->count();
             // array_push($sPanelInfo , array('overallGuests' => $sOverallGuest)) ;
 
-            $sTotalBookingToday  = '' ;
+            //! todays bookings for the Guests Here
+
+            $sTotalBookingToday  = 0 ;
                 if(session('parent_id') !== null && session('parent_id')){
-                        $sTotalBookingToday = DB::table("{$this->sBooking} as rest")
-                                ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id') 
-                                ->where('rest.added_by', session('customer_id'))
-                                ->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
-                                ->count() ;
+                  
+                    $sTotalBookingToday = DB::table("{$this->sBooking} as book")
+                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id')
+                                        ->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                        
+                                        ->leftJoin('fuud_restaurant_users as ru', function($join) {
+                                            $join->whereRaw('FIND_IN_SET(user.rest_id, ru.user_rest_mapping)');
+                                        })
+
+                                        // ->where('rest.added_by', session('parent_id'))
+                                        ->where('ru.id', session('customer_id'))
+                                        ->whereBetween('book.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')])
+                                        ->count();
+                
                     }else{
 
+                        $sResultBooking = DB::table("{$this->sBooking} as book")
+                            ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id');
+                            
+                            if (session('customer_type') === 2) {
+                                $sResultBooking->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                    ->where('rest.added_by', session('customer_id'));
+                            }
+                            $sTotalBookingToday  =  $sResultBooking->whereBetween('book.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
+                                ->count() ;  
 
-                        
-                        $sResultBooking = DB::table("{$this->sBooking} as rest")
-                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id') 
-                        ->leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'rest.added_by') ;
-
-                        if(session('customer_type') !== 1){
-                            $sTotalBookingToday =   $sResultBooking               
-                            ->where(function($query) {
-                                        $query->where('resUser.parent_id', session('customer_id'))
-                                        ->orWhere('rest.added_by', session('parent_id'));
-                                    });
-                        }
-
-                      $sTotalBookingToday  =  $sResultBooking->whereBetween('rest.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
-                        ->count() ;  
-                        
-                         // ->where('resUser.parent_id' , session('customer_id'))
-                        // dd($sTotalBookingToday->toSql()) ;
                     }
 
             array_push($sPanelInfo , array('totalBooktoday' => $sTotalBookingToday)) ;
+                
 
 
-            //! todays guest for the today 
-            $sTotalGuestToday = '' ;
+            //!====== todays guest for the today 
+            $sTotalGuestToday = 0 ;
+
             if(session('parent_id') !== null && session('parent_id')){
-                        $sTotalGuestToday = RegistrationUserModel::where('added_by', session('customer_id'))
-                        ->whereBetween('created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')])->count() ;
+
+                        $sTotalGuestToday = DB::table('fuud_registered_users as user')
+                                            ->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+
+                                            ->leftJoin('fuud_restaurant_users as ru', function($join) {
+                                                $join->whereRaw('FIND_IN_SET(user.rest_id, ru.user_rest_mapping)');
+                                            })
+                                                
+                                            ->where('ru.id', session('customer_id'))
+                                            ->whereBetween('user.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')])
+                                            ->count() ;
+                     
                 }else{
                     
-                    $sTotalGuestToday = RegistrationUserModel::leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'fuud_registered_users.added_by')
-                    ->where(function($query) {
-                        $query->where('fuud_registered_users.added_by', session('customer_id'))
-                        ->orWhere('resUser.parent_id', session('customer_id'));
-                    }) 
-                    ->whereBetween('fuud_registered_users.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')])
-                   ->count() ;
+
+                        $sResultBooking = DB::table("fuud_registered_users as users") ;
+                        
+                        if (session('customer_type') === 2) {
+                            $sResultBooking->leftJoin('restaurants as rest', 'rest.id', '=', 'users.rest_id')
+                                ->where('rest.added_by', session('customer_id'));
+                        }
+
+                        $sTotalBookingToday  =  $sResultBooking->whereBetween('users.created_at', [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]) 
+                            ->count() ;  
                    
                 }
                 
             array_push($sPanelInfo , array('totalGuestToday' => $sTotalGuestToday)) ;
 
-            // dd($sPanelInfo);
 
             return view('index',['panelData' => $sPanelInfo ]) ;
                 
         }catch(Exception $e){
-
+            echo  $e->getMessage() ;die;
             session(['msg' => "{{config('workflow.E2}}" ]) ;
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
@@ -131,81 +148,84 @@ class AdminPanelMainpage extends Controller
                 $sPastMontLast  =  strtotime($req->lastMothlast) ; 
 
 
-             
-                // $sPastMonthVisits = DB::table('restaurant_business_hours as rest')
-                //                     ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                //                    // ->where('rest.added_by' , session('customer_id'))
-                //                     ->where(function($query) {
-                //                         $query->where('rest.added_by', session('customer_id'))
-                //                             ->orWhere('rest.added_by', session('parent_id'));
-                //                     })
-                //                     ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sPastMontFirst) )
-                //                     ->where('rest.created_at' , '<=',date('Y-m-d 00:00:00', $sPastMontLast) )
-                //                     ->count() ;
-                
                 //! past month visits here
                 $sPastMonthVisits = '' ;
+                
+                $startOfLastMonth = Carbon::now()->subMonth()->startOfMonth()->toDateString() . ' 00:00:00';
+                $endOfLastMonth = Carbon::now()->subMonth()->endOfMonth()->toDateString() . ' 23:59:59';
+
+
+
                 if(session('parent_id') !== null &&  session('parent_id') ){
+
                     
-                        $sPastMonthVisits = DB::table("{$this->sBooking} as rest")
-                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                        ->where('rest.added_by' , session('customer_id'))
-                        ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sPastMontFirst) )
-                        ->where('rest.created_at' , '<=',date('Y-m-d 23:59:59', $sPastMontLast) )
-                        ->count() ;
+                    $sPastMonthVisits =  DB::table("{$this->sBooking} as book")
+                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id') 
+                                        ->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                        
+                                        ->leftJoin('fuud_restaurant_users as ru', function($join) {
+                                            $join->whereRaw('FIND_IN_SET(user.rest_id, ru.user_rest_mapping)');
+                                        })
+                                        
+                                        
+                                        ->where('ru.id', session('customer_id'))
+                                        ->whereBetween('user.created_at', [$startOfLastMonth, $endOfLastMonth])
+                                        ->count() ;
+                        
                 }else{
                 
-                    $sPastMonthVisits = DB::table("{$this->sBooking} as rest")
-                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                                        ->leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'user.added_by')
+                    $sPatVisit   =  DB::table("{$this->sBooking} as book")
+                                                ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id') ;
+
+
+                                                if (session('customer_type') === 2) {
+                                                    $sPatVisit->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                                        ->where('rest.added_by', session('customer_id'));
+                                                }
+
+
                     
-                                        ->where(function($query) {
-                                                    $query->where('resUser.parent_id', session('customer_id'))
-                                                    ->orWhere('rest.added_by', session('customer_id'));
-                                                })
-                                             // ->leftJoin('fuud_restaurant_users as restuser', 'restuser.id', '=', 'rest.added_by')
-                                             // ->where(function($query) {
-                                             //     $query->where('rest.added_by', session('customer_id'))
-                                             //           ->orWhere('restuser.parent_id', session('customer_id'));
-                                             // })
-                                        ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sPastMontFirst) )
-                                        ->where('rest.created_at' , '<=',date('Y-m-d 23:59:59', $sPastMontLast) )
-                                        ->count() ;
+
+                    $sPastMonthVisits  = $sPatVisit->whereBetween('user.created_at', [$startOfLastMonth, $endOfLastMonth])
+                                        ->count() ; 
                 }
 
-                //! current month visits here
-                $sCurrMonthVisits = '' ;
-                if(session('parent_id') !== null &&  session('parent_id') ){
-                    $sCurrMonthVisits = DB::table("{$this->sBooking} as rest")
-                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                                        ->where('rest.added_by' , session('customer_id'))
-                                        ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sCurrMontFirst) )
-                                        ->where('rest.created_at' , '<=',date('Y-m-d 23:59:59', $sCurrMontLast) )
-                                        ->count() ;
-                }else{
-                    // $sCurrMonthVisits = DB::table("{$this->sBooking} as rest")
-                    // ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                    // // ->where(function($query) {
-                    // //     $query->where('rest.added_by', session('customer_id'))
-                    // //         ->orWhere('rest.added_by', session('parent_id'));
-                    // // })
-                    // ->where('rest.added_by', session('customer_id'))
-                    // ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sCurrMontFirst) )
-                    // ->where('rest.created_at' , '<=',date('Y-m-d 23:59:59', $sCurrMontLast) )
-                    // ->count() ;
-                    
-                    $sCurrMonthVisits = DB::table("{$this->sBooking} as rest")
-                    ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'rest.id')
-                    ->leftJoin('fuud_restaurant_users as resUser', 'resUser.id', '=', 'rest.added_by')
+                //!======== current month visits here
+                
 
-                    ->where(function($query) {
-                                $query->where('resUser.parent_id', session('customer_id'))
-                                ->orWhere('rest.added_by', session('customer_id'));
-                            })
-                   // ->where('rest.added_by', session('customer_id'))
-                    ->where('rest.created_at' , '>=',date('Y-m-d 00:00:00', $sCurrMontFirst) )
-                    ->where('rest.created_at' , '<=',date('Y-m-d 23:59:59', $sCurrMontLast) )
-                    ->count() ;
+                $sCurrMonthVisits = '' ;
+                $startOfCurrentMonth = Carbon::now()->startOfMonth()->toDateString() . ' 00:00:00';
+                $endOfCurrentMonth = Carbon::now()->endOfMonth()->toDateString() . ' 23:59:59';
+
+
+                if(session('parent_id') !== null &&  session('parent_id') ){
+
+                    $sCurrMonthVisits = DB::table("{$this->sBooking} as book")
+                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id')
+                                        ->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                    
+                                        ->leftJoin('fuud_restaurant_users as ru', function($join) {
+                                            $join->whereRaw('FIND_IN_SET(user.rest_id, ru.user_rest_mapping)');
+                                        })
+
+                                        ->where('ru.id', session('customer_id'))
+                                        ->whereBetween('user.created_at', [$startOfCurrentMonth, $endOfCurrentMonth])
+                                        ->count();
+                
+                }else{
+
+                        $sCurrVisit   = DB::table("{$this->sBooking} as book")
+                                        ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id') ;
+
+
+                                        if (session('customer_type') === 2) {
+                                            $sCurrVisit->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
+                                                ->where('rest.added_by', session('customer_id'));
+                                        }
+
+
+                        $sCurrMonthVisits  = $sCurrVisit->whereBetween('user.created_at', [$startOfCurrentMonth, $endOfCurrentMonth])
+                                            ->count() ;         
                 }
 
 
@@ -216,7 +236,7 @@ class AdminPanelMainpage extends Controller
                     return response()->json(['status' => false ,'PastMonthVists' =>  0 , 'CurrMonthVists' =>  0 ]) ;
                 }
             }catch(Exception $e){
-
+                echo $e->getMessage();die;
               //  session(['msg' => "{{config('workflow.E2}}" ]) ;
                 ErrorLogger::logError($e->getMessage());
                 return response()->json(['status' => false ,'PastMonthVists' =>  0 , 'CurrMonthVists' =>  0 ]) ;
@@ -244,43 +264,41 @@ class AdminPanelMainpage extends Controller
                         $visitsData = '' ;
 
                         if(session('parent_id') !== null &&  session('parent_id') ){
-                            $visitsData  = DB::table("{$this->sBooking} as rest")
-                                    ->select(DB::raw('DAY(created_at) as day'), DB::raw('COUNT(*) as visit_count'))
-                                    ->where('added_by',session('customer_id')) 
-                                    ->whereMonth('created_at', $currentMonth)
-                                    ->whereYear('created_at', $currentYear)
-                                    ->groupBy(DB::raw('DAY(created_at)'))
-                                    ->pluck('visit_count', 'day')
+                            $visitsData  = DB::table("{$this->sBooking} as book")
+                                            ->select(DB::raw('DAY(book.created_at) as day'), DB::raw('COUNT(*) as visit_count'))
+                                            ->leftJoin('fuud_registered_users as user', 'user.reg_user_id', '=', 'book.user_id')
+                                            ->leftJoin('restaurants as rest', 'rest.id', '=', 'user.rest_id')
 
-                                    ->toArray();
+                                            ->leftJoin('fuud_restaurant_users as ru', function($join) {
+                                                $join->whereRaw('FIND_IN_SET(user.rest_id, ru.user_rest_mapping)');
+                                            })
+
+                                            ->where('ru.id', session('customer_id'))
+                                            ->whereMonth('book.created_at', $currentMonth)
+                                            ->whereYear('book.created_at', $currentYear)
+                                            ->groupBy(DB::raw('DAY(book.created_at)'))
+                                            ->pluck('visit_count', 'day')
+                                            ->toArray();
+
                         }else{
-                            // $visitsData  = DB::table("{$this->sBooking} as rest")
-                            // ->select(DB::raw('DAY(created_at) as day'), DB::raw('COUNT(*) as visit_count'))
-                            // ->where(function($query) {
-                            //     $query->where('added_by', session('customer_id'))
-                            //         ->orWhere('added_by', session('parent_id'));
-                            // })
-                            // ->whereMonth('created_at', $currentMonth)
-                            // ->whereYear('created_at', $currentYear)
-                            // ->groupBy(DB::raw('DAY(created_at)'))
-                            // ->pluck('visit_count', 'day')
-                            // ->toArray();
 
-                            $visitsData  = DB::table("{$this->sBooking} as rest")
-                            ->leftJoin('fuud_restaurant_users as restuser', 'restuser.id', '=', 'rest.added_by')
-                            ->select(DB::raw('DAY(rest.created_at) as day'), 
-                                     DB::raw('COUNT(*) as visit_count'))
-                            ->where(function($query) {
-                                $query->where('rest.added_by', session('customer_id'))
-                                      ->orWhere('restuser.parent_id', session('customer_id'));
-                            })
-                            ->whereMonth('rest.created_at', $currentMonth)
-                            ->whereYear('rest.created_at', $currentYear)
-                            ->groupBy(DB::raw('DAY(rest.created_at)'))
-                            ->pluck('visit_count', 'day')
-                            ->toArray();
+
+                            $sVsData = DB::table("{$this->sBooking} as book")
+                                       ->leftJoin('fuud_registered_users as restuser', 'book.user_id', '=', 'restuser.reg_user_id');
                         
-
+                        if (session('customer_type') === 2) {
+                            $sVsData->leftJoin('restaurants as rest', 'rest.id', '=', 'restuser.rest_id')
+                                ->where('rest.added_by', session('customer_id'));
+                        }
+                        
+                        $visitsData = $sVsData
+                                    ->select(DB::raw('DAY(book.created_at) as day'), DB::raw('COUNT(*) as visit_count'))
+                                    ->whereMonth('book.created_at', $currentMonth)
+                                    ->whereYear('book.created_at', $currentYear)
+                                    ->groupBy(DB::raw('DAY(book.created_at)'))
+                                    ->pluck('visit_count', 'day')
+                                    ->toArray();
+                            
                         }
 
                         //! Formatting data and setting all days here 
