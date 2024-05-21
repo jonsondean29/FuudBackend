@@ -52,8 +52,8 @@
 
 
                              <div class="form-group">
-                                <label for="tabble_no">Table No</label>
-                                <input type="text" class="form-control" id="tabble_no" name="tabble_no" value="{{$formData['table_no'] }}">
+                                <label for="table_no">Table No</label>
+                                <input type="text" class="form-control" id="table_no" name="table_no" value="{{$formData['table_no'] }}">
                             </div>
 
                              <div class="form-group">

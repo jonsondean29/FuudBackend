@@ -6,7 +6,7 @@
             <div class="col-12 p-0">
                 <div class="login-card login-dark">
                     <div>
-                        <div><a class="logo" href="index.php"><img
+                        <div><a class="logo" ><img
                                     class="img-fluid for-light"
                                     src="assets/images/logo.png"
                                     alt="looginpage"><img

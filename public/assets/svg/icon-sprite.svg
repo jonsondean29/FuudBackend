@@ -484,19 +484,15 @@
         <path d="M8.19647 14.2884H4.25447C3.88547 14.2884 3.57947 13.9824 3.57947 13.6134C3.57947 13.2444 3.88547 12.9384 4.25447 12.9384H8.19647C8.56547 12.9384 8.87147 13.2444 8.87147 13.6134C8.87147 13.9824 8.56547 14.2884 8.19647 14.2884Z"/>
     </symbol>
 
-    <symbol id="stroke-table" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M17.4166 8.70837V7.12504C17.4166 3.16671 15.8333 1.58337 11.8749 1.58337H7.12492C3.16659 1.58337 1.58325 3.16671 1.58325 7.12504V11.875C1.58325 15.8334 3.16659 17.4167 7.12492 17.4167H7.91658" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <g opacity="0.4">
-        <path d="M1.60718 6.72913H17.4167" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M1.60718 12.2709H9.50007" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <g opacity="0.4">
-        <path d="M6.73706 17.4087V1.59125" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M12.2788 9.49207V1.59125" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <path d="M14.8278 11.6138L11.5424 14.8991C11.4158 15.0258 11.297 15.2712 11.2653 15.4454L11.0833 16.7041C11.0199 17.1554 11.3366 17.48 11.7879 17.4087L13.0466 17.2267C13.2207 17.2029 13.4662 17.0763 13.5928 16.9496L16.8783 13.6642C17.4403 13.1021 17.7095 12.4371 16.8783 11.6058C16.0549 10.7825 15.3978 11.0438 14.8278 11.6138Z" stroke-opacity="0.8" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14.3608 12.0808C14.6379 13.0783 15.4217 13.8541 16.4192 14.1391" stroke-opacity="0.8" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <symbol id="stroke-table" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="10" width="14" height="7" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="7" y="3" width="10" height="7" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="7" y1="17" x2="7" y2="21" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="17" y1="17" x2="17" y2="21" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+
+
     <symbol id="fill-table" viewBox="0 0 19 19" xmlns="http://www.w3.org/2000/svg">
         <path d="M16.1131 11.0771C15.3193 10.2833 14.6919 10.5403 14.1476 11.0771L11.0104 14.2143C10.8894 14.3352 10.776 14.5696 10.7458 14.7359L10.5719 15.9379C10.5114 16.3687 10.8138 16.6787 11.2447 16.6107L12.4467 16.4368C12.613 16.4141 12.8473 16.2932 12.9683 16.1722L16.1055 13.035C16.6574 12.4983 16.9068 11.8708 16.1131 11.0771Z"/>
         <path d="M6.33077 1.62756V6.5035H1.44727V5.98945C1.44727 3.26045 3.07258 1.63513 5.80159 1.63513H6.33077V1.62756Z"/>
