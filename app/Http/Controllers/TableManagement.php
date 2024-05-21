@@ -107,7 +107,7 @@ class TableManagement extends Controller
                 //     $query->where('tab.added_by', session('customer_id'))
                 //         ->orWhere('tab.added_by', session('parent_id'));
                 // })
-                ->where('res.added_by', session('customer_id')) 
+                ->where('res.added_by', session('parent_id')) 
                 ->where('tab.deleted', '=', '1')
                 ->where('users.id' , session('customer_id'))
                 ->whereNotNull('users.user_rest_mapping') 
@@ -181,10 +181,14 @@ class TableManagement extends Controller
 
         try{
         $sTabId = $req->query('tabId');
+
+        if($sTabId == null && !$sTabId ){
+                return redirect()->route('customer.admin_panel') ;
+        }
         
         $sTab = TableManagementModel::where('restaurant_tables.id',$sTabId)
         ->leftJoin('restaurants as res', 'restaurant_tables.rest_id', '=', 'res.id')
-        ->where('restaurant_tables.added_by' , session('customer_id'))
+        // ->where('restaurant_tables.added_by' , session('customer_id'))
         ->select('restaurant_tables.*', 'res.name as restaurant_name')
         ->get();
         
@@ -209,12 +213,14 @@ class TableManagement extends Controller
              $req->merge(['added_by' => session('customer_id')]);
              $req->merge(['deleted' => $sDeleted ]);
         
-        
+            //  dd($req->all());
              // Fetch the record you want to update
              $table = TableManagementModel::findOrFail($req->id);
 
              // Update the record with new values from the request
              $sResult = $table->update($req->all());
+
+            //  dd(  $sResult);
 
              if( $sResult ){
                 session(['msg' => config('workflow.S2')]) ;
@@ -224,6 +230,7 @@ class TableManagement extends Controller
                 return redirect()->back() ;
              }
             } catch(Exception $e){
+                echo $e->getMessage();die;
                 session(['msg' => config('workflow.E1')]) ;
                 ErrorLogger::logError($e->getMessage());
                 return redirect()->back() ;

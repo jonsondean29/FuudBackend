@@ -75,14 +75,8 @@
 
     {{--!==========Boxes starts here ========================== --}}
 
-    {{-- @foreach($panelData as $item ) --}}
-
-     {{-- @foreach($item as $key => $value) --}}
         @php
-           // $totalRest = $panelData[0]['totalRest'] ?? null;
-           // $overallBooking = $panelData[1]['overallBooking'] ?? null;
-            
-          //  $overallGuests = $panelData[3]['overallGuests'] ?? null;
+
             $totalBooktoday = $panelData[0]['totalBooktoday'] ?? null;
             $totalGuestToday = $panelData[1]['totalGuestToday'] ?? null;
         @endphp
@@ -113,31 +107,8 @@
                             </div>
                         </div>
                     </div>
-                    {{-- <div class="col-xl-12">
-                        <div class="card widget-1">
-                            <div class="card-body">
-                                <div class="widget-content">
-                                    <div class="widget-round primary">
-                                        <div class="bg-round">
-                                            <svg class="svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#tag') }}"></use>
-                                            </svg>
-                                            <svg class="half-circle svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#halfcircle') }}"></use>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4>{{$totalGuestToday}} </h4><span class="f-light">Today's  Guests</span>
-                                    </div>
-                                </div>
-                                <div class="font-primary f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div> --}}
-                </div>
             </div>
+    </div>
             
             
             <div class="col-xxl-auto col-xl-3 col-sm-6 box-col-6">
@@ -165,36 +136,14 @@
                             </div>
                         </div>
                     </div>
-                    {{-- <div class="col-xl-12">
-                        <div class="card widget-1">
-                            <div class="card-body">
-                                <div class="widget-content">
-                                    <div class="widget-round success">
-                                        <div class="bg-round">
-                                            <svg class="svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#rate') }}"></use>
-                                            </svg>
-                                            <svg class="half-circle svg-fill">
-                                                <use xlink:href="{{ asset('assets/svg/icon-sprite.svg#halfcircle') }}"></use>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4>{{$overallGuests}} </h4><span class="f-light">Overall Guests</span>
-                                    </div>
-                                </div>
-                                <div class="font-success f-w-500"><i class="icon-arrow-up icon-rotate me-1"></i><span>+70%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div> --}}
+
 
                 </div>
             </div>
 
 
              {{-- <div class="col-xxl-auto col-xl-12 col-sm-6 box-col-6">
-                <div class="row">
+                < class="row">
                     <div class="col-xl-12">
                         <div class="card widget-1">
                             <div class="card-body">
@@ -231,40 +180,44 @@
                             </div>
                         </div>
                     </div> --}}
-                </div>
-            </div>
-            {{-- @endforeach     --}}
-        {{-- @endforeach --}}
-        
+                
+            
+                {{-- @endforeach     --}}
+            {{-- @endforeach --}}
+            
 
+        </div>
+    </div>
         {{--!==========Boxes ends here ========================== --}}
 
-                <div class="col-xxl-auto col-xl-8 col-sm-6 ">
-                    <div class="row">
-                        <div class="col-xl-8">
-                            <div class="card">
-                                <div class="card-header">Search User</div>
-                                <div class="card-body text-start">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
-                                                <div class="input-group flatpicker-calender me-3">
-                                                    <label class="input-group-text mb-0" for="fromDate">By Booking ID</label>
-                                                    <input type="text" id="userorderId" class="form-control" placeholder="#EEEEE9999999" />
-                                                </div>
-                                                <div class="input-group flatpicker-calender mb-3">
-                                                    <label class="input-group-text mb-0" for="toDate">By Email ID</label>
-                                                    <input type="email" id="useremailId" class="form-control" placeholder="test@gmail.com" />
-                                                    <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
-                                                </div> 
+            <div class="col-xxl-auto col-xl-8 col-sm-6 ">
+                <div class="row">
+                    <div class="col-xl-8">
+                        <div class="card">
+                            <div class="card-header">Search User</div>
+                            <div class="card-body text-start">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+                                            <div class="input-group flatpicker-calender me-3">
+                                                <label class="input-group-text mb-0" for="fromDate">By Booking ID</label>
+                                                <input type="text" id="userorderId" class="form-control" placeholder="#EEEEE9999999" />
                                             </div>
+                                            <div class="input-group flatpicker-calender mb-3">
+                                                <label class="input-group-text mb-0" for="toDate">By Email ID</label>
+                                                <input type="email" id="useremailId" class="form-control" placeholder="test@gmail.com" />
+                                                <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
+                                            </div> 
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div> 
-                    </div>
+                        </div>
+                    </div> 
                 </div>
+            </div>
+
+        
 
 
             {{--!================GRAPH STARTS HERE===================  --}}
@@ -301,81 +254,6 @@
                             </div>
 
 
-                            {{-- <div class="col-xl-3 col-md-12 col-sm-5 p-0">
-                                <div class="row g-sm-4 g-2">
-                                    <div class="col-xl-12 col-md-4">
-                                        <div class="light-card balance-card widget-hover">
-                                            <div class="svg-box">
-                                                <svg class="svg-fill">
-                                                    <use href="{{ asset('assets/svg/icon-sprite.svg#income') }}"></use>
-                                                </svg>
-                                            </div>
-                                            <div>
-                                                <span class="f-light">Income</span>
-                                                <h6 class="mt-1 mb-0">$22,678</h6>
-                                            </div>
-                                            <div class="ms-auto text-end">
-                                                <div class="dropdown icon-dropdown">
-                                                    <button class="btn dropdown-toggle" id="incomedropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-more-alt"></i></button>
-                                                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="incomedropdown">
-                                                        <a class="dropdown-item" href="#">Today</a>
-                                                        <a class="dropdown-item" href="#">Tomorrow</a>
-                                                        <a class="dropdown-item" href="#">Yesterday</a>
-                                                    </div>
-                                                </div>
-                                                <span class="font-success">+$456</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-12 col-md-4">
-                                        <div class="light-card balance-card widget-hover">
-                                            <div class="svg-box">
-                                                <svg class="svg-fill">
-                                                    <use href="{{ asset('assets/svg/icon-sprite.svg#expense') }}"></use>
-                                                </svg>
-                                            </div>
-                                            <div>
-                                                <span class="f-light">Expense</span>
-                                                <h6 class="mt-1 mb-0">$12,057</h6>
-                                            </div>
-                                            <div class="ms-auto text-end">
-                                                <div class="dropdown icon-dropdown">
-                                                    <button class="btn dropdown-toggle" id="expensedropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-more-alt"></i></button>
-                                                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="expensedropdown">
-                                                        <a class="dropdown-item" href="#">Today</a>
-                                                        <a class="dropdown-item" href="#">Tomorrow</a>
-                                                        <a class="dropdown-item" href="#">Yesterday</a>
-                                                    </div>
-                                                </div>
-                                                <span class="font-danger">+$256</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-12 col-md-4">
-                                        <div class="light-card balance-card widget-hover">
-                                            <div class="svg-box">
-                                                <svg class="svg-fill">
-                                                    <use href="{{ asset('assets/svg/icon-sprite.svg#doller-return') }}"></use>
-                                                </svg>
-                                            </div>
-                                            <div>
-                                                <span class="f-light">Cashback</span>
-                                                <h6 class="mt-1 mb-0">8,475</h6>
-                                            </div>
-                                            <div class="ms-auto text-end">
-                                                <div class="dropdown icon-dropdown">
-                                                    <button class="btn dropdown-toggle" id="cashbackdropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-more-alt"></i></button>
-                                                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="cashbackdropdown">
-                                                        <a class="dropdown-item" href="#">Today</a>
-                                                        <a class="dropdown-item" href="#">Tomorrow</a>
-                                                        <a class="dropdown-item" href="#">Yesterday</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> --}}
                         </div>
                     </div>
 
@@ -386,54 +264,6 @@
              {{--!================GRAPH ENDS HERE===================  --}}
 
 
-                {{--!========PIE Start charts =====================  --}}
-                {{-- <div class="col-xxl-4 col-xl-7 col-md-6 col-sm-5 box-col-6">
-            <div class="card height-equal">
-                <div class="card-header card-no-border">
-                    <div class="header-top">
-                        <h5>Recent Orders</h5>
-                        <div class="card-header-right-icon">
-                            <div class="dropdown icon-dropdown">
-                                <button class="btn dropdown-toggle" id="recentdropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-more-alt"></i></button>
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="recentdropdown">
-                                    <a class="dropdown-item" href="#">Weekly</a>
-                                    <a class="dropdown-item" href="#">Monthly</a>
-                                    <a class="dropdown-item" href="#">Yearly</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body pt-0">
-                    <div class="row recent-wrapper">
-                        <div class="col-xl-6">
-                            <div class="recent-chart">
-                                <div id="recentchart"></div>
-                            </div>
-                        </div>
-                        <div class="col-xl-6">
-                            <ul class="order-content">
-                                <li>
-                                    <span class="recent-circle bg-primary"></span>
-                                    <div>
-                                        <span class="f-light f-w-500">Cancelled</span>
-                                        <h4 class="mt-1 mb-0">2,302<span class="f-light f-14 f-w-400 ms-1">(Last 6 Month)</span></h4>
-                                    </div>
-                                </li>
-                                <li>
-                                    <span class="recent-circle bg-info"></span>
-                                    <div>
-                                        <span class="f-light f-w-500">Delivered</span>
-                                        <h4 class="mt-1 mb-0">9,302<span class="f-light f-14 f-w-400 ms-1">(Last 6 Month)</span></h4>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div> --}}
-        {{--!========PIE ends charts =====================  --}}
 
 
             {{--!================GRAPH STARTS HERE===================  --}}
@@ -479,225 +309,9 @@
                 </div>
             </div>
              {{--!================GRAPH ENDS HERE===================  --}}
-            
-            
-            
-        
-        
-        
-        {{-- <div class="col-xxl-4 col-xl-5 col-md-6 col-sm-7 notification box-col-6">
-            <div class="card height-equal">
-                <div class="card-header card-no-border">
-                    <div class="header-top">
-                        <h5 class="m-0">Activity</h5>
-                        <div class="card-header-right-icon">
-                            <div class="dropdown">
-                                <button class="btn dropdown-toggle" id="dropdownMenuButton" type="button" data-bs-toggle="dropdown" aria-expanded="false">Today</button>
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" href="#">Today</a>
-                                    <a class="dropdown-item" href="#">Tomorrow</a>
-                                    <a class="dropdown-item" href="#">Yesterday</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body pt-0">
-                    <ul>
-                        <li class="d-flex">
-                            <div class="activity-dot-primary"></div>
-                            <div class="w-100 ms-3">
-                                <p class="d-flex justify-content-between mb-2">
-                                    <span class="date-content light-background">8th March, 2022</span>
-                                    <span>1 day ago</span>
-                                </p>
-                                <h6>Updated Product<span class="dot-notification"></span></h6>
-                                <p class="f-light">Quisque a consequat ante sit amet magna...</p>
-                            </div>
-                        </li>
-                        <li class="d-flex">
-                            <div class="activity-dot-warning"></div>
-                            <div class="w-100 ms-3">
-                                <p class="d-flex justify-content-between mb-2">
-                                    <span class="date-content light-background">15th Oct, 2022</span>
-                                    <span>Today</span>
-                                </p>
-                                <h6>Tello just like your product<span class="dot-notification"></span></h6>
-                                <p>Quisque a consequat ante sit amet magna...</p>
-                            </div>
-                        </li>
-                        <li class="d-flex">
-                            <div class="activity-dot-secondary"></div>
-                            <div class="w-100 ms-3">
-                                <p class="d-flex justify-content-between mb-2">
-                                    <span class="date-content light-background">20th Sep, 2022</span>
-                                    <span>12:00 PM</span>
-                                </p>
-                                <h6>Tello just like your product<span class="dot-notification"></span></h6>
-                                <p>Quisque a consequat ante sit amet magna...</p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div> --}}
-        
 
 
-        {{-- <div class="col-xxl-4 col-md-6 appointment-sec box-col-6">
-            <div class="appointment">
-        <div class="card">
-            <div class="card-header card-no-border">
-                <div class="header-top">
-                    <h5 class="m-0">Recent Sales</h5>
-                    <div class="card-header-right-icon">
-                        <div class="dropdown">
-                            <button class="btn dropdown-toggle" id="recentButton" type="button" data-bs-toggle="dropdown" aria-expanded="false">Today</button>
-                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="recentButton">
-                                <a class="dropdown-item" href="#">Today</a>
-                                <a class="dropdown-item" href="#">Tomorrow</a>
-                                <a class="dropdown-item" href="#">Yesterday</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card-body pt-0">
-                <div class="appointment-table table-responsive">
-                    <table class="table table-bordernone">
-                        <tbody>
-                            <tr>
-                                <td><img class="img-fluid img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/1.jpg') }}" alt="user"></td>
-                                <td class="img-content-box"><a class="d-block f-w-500" href="user-profile.php">Jane Cooper</a><span class="f-light">10 minutes ago</span></td>
-                                <td class="text-end">
-                                    <p class="m-0 font-success">$200.00</p>
-                                </td>
-                            </tr>
-                            <!-- Additional rows here -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-            </div>
-        </div> --}}
 
-        {{-- <div class="col-xxl-4 col-md-6 box-col-6">
-    <div class="card">
-        <div class="card-header card-no-border">
-            <div class="header-top">
-                <h5 class="m-0">Timeline</h5>
-                <div class="card-header-right-icon">
-                    <div class="dropdown">
-                        <button class="btn dropdown-toggle" id="dropdownschedules" type="button" data-bs-toggle="dropdown" aria-expanded="false">Today</button>
-                        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownschedules">
-                            <a class="dropdown-item" href="#">Today</a>
-                            <a class="dropdown-item" href="#">Tomorrow</a>
-                            <a class="dropdown-item" href="#">Yesterday</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="card-body pt-0">
-            <div class="schedule-container">
-                <div id="schedulechart"></div>
-            </div>
-        </div>
-            </div>
-        </div>
-
-
-    <div class="col-xxl-3 col-md-6 box-col-6 col-ed-none wow zoomIn">
-        <div class="card purchase-card">
-        <img class="img-fluid" src="{{ asset('assets/images/dashboard/purchase.png') }}" alt="vector mens with laptop">
-        <div class="card-body pt-3">
-            <h6 class="mb-3">Buy <a href="#">Pro Account </a>to Explore Premium Features</h6>
-            <a class="purchase-btn btn btn-primary btn-hover-effect f-w-500" href="https://1.envato.market/3GVzd" target="_blank">Purchase Now</a>
-        </div>
-    </div>
-        </div>
-
-        <div class="col-xxl-4 col-md-6 box-col-6 col-ed-6">
-            <div class="row">
-        <div class="col-xl-12">
-            <div class="card">
-                <div class="card-header card-no-border">
-                    <div class="header-top">
-                        <h5>Total Users</h5>
-                        <div class="dropdown icon-dropdown">
-                            <button class="btn dropdown-toggle" id="userdropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-more-alt"></i></button>
-                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="userdropdown">
-                                <a class="dropdown-item" href="#">Weekly</a>
-                                <a class="dropdown-item" href="#">Monthly</a>
-                                <a class="dropdown-item" href="#">Yearly</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body pt-0">
-                    <ul class="user-list">
-                        <!-- User list items -->
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-12">
-            <div class="card growth-wrap">
-                <!-- Card content for followers growth -->
-            </div>
-        </div>
-            </div>
-        </div> --}}
-
-      {{-- <div class="col-xxl-5 col-lg-8 col-md-11 box-col-8 col-ed-6">
-        <div class="card papernote-wrap">
-        <div class="card-header card-no-border">
-            <div class="header-top">
-                <h5>PaperNote</h5>
-                <a class="f-light d-flex align-items-center" href="#">View project <i class="f-w-700 icon-arrow-top-right"></i></a>
-            </div>
-        </div>
-        <div class="card-body pt-0">
-            <img class="banner-img img-fluid" src="{{ asset('assets/images/dashboard/papernote.jpg') }}" alt="multicolor background">
-            <div class="note-content mt-sm-4 mt-2">
-                <p>Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis enim velit mollit.</p>
-                <div class="note-labels">
-                    <ul>
-                        <li><span class="badge badge-light-primary">SAAS</span></li>
-                        <li><span class="badge badge-light-success">E-Commerce</span></li>
-                        <li><span class="badge badge-light-warning">Crypto</span></li>
-                        <li><span class="badge badge-light-info">Project</span></li>
-                        <li><span class="badge badge-light-secondary">NFT</span></li>
-                        <li><span class="badge badge-light-light">+9</span></li>
-                    </ul>
-                    <div class="last-label"><span class="badge badge-light-success">Inprogress</span></div>
-                </div>
-                <div class="mt-sm-4 mt-2 user-details">
-                    <div class="customers">
-                        <ul>
-                            <li class="d-inline-block"><img class="img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/1.jpg') }}" alt="user"></li>
-                            <li class="d-inline-block"><img class="img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/6.jpg') }}" alt="user"></li>
-                            <li class="d-inline-block"><img class="img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/7.jpg') }}" alt="user"></li>
-                            <li class="d-inline-block"><img class="img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/3.jpg') }}" alt="user"></li>
-                            <li class="d-inline-block"><img class="img-40 rounded-circle" src="{{ asset('assets/images/dashboard/user/8.jpg') }}" alt="user"></li>
-                            <li class="d-inline-block">
-                                <div class="light-card"><span class="f-w-500">+5</span></div>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <h5 class="mb-0 font-primary f-18 me-1">$239,098</h5>
-                        <span class="f-light f-w-500">(Budget)</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    </div> --}}
-
- </div>
-    </div>
 
 </div>
 @endsection
@@ -842,6 +456,21 @@
                         ]
                     };
 
+
+                    // Define colors for dark and light modes
+                    // const darkColors = {
+                    //     backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    //     borderColor: 'rgba(54, 162, 235, 1)',
+                    //     hoverBackgroundColor: 'rgba(54, 162, 235, 0.4)',
+                    //     hoverBorderColor: 'rgba(54, 162, 235, 1)'
+                    // };
+
+                    // const lightColors = {
+                    //     backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    //     borderColor: 'rgba(255, 99, 132, 1)',
+                    //     hoverBackgroundColor: 'rgba(255, 99, 132, 0.4)',
+                    //     hoverBorderColor: 'rgba(255, 99, 132, 1)'
+                    // };
                     // Chart.js configuration
                     const ctx = document.getElementById('monthDaysVisitCharts').getContext('2d');
                     const visitsChart = new Chart(ctx, {

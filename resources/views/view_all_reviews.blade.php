@@ -105,9 +105,9 @@
                                 render: function (data, type, row) {
                                     let disabled = row.is_disabled ;
                                     
-                                    let freeze = `<li class="update"><button class="btn btn-success freezeUnfreezeBtn btn-xs" style="cursor:pointer;" data-freeze-type='freeze' data-id=${data}>Enabled</button></li>`;
+                                    let freeze = `<li class="update"><button class="btn btn-success freezeUnfreezeBtn btn-xs" style="cursor:pointer;" data-freeze-type='freeze' data-id=${data}>Allow</button></li>`;
 
-                                    let unfreeeze = `<li class="delete"><button class="btn btn-danger freezeUnfreezeBtn btn-xs" style="cursor:pointer;" data-freeze-type='unfreeze' data-id=${data}>Disabled</button></li>`;
+                                    let unfreeeze = `<li class="delete"><button class="btn btn-danger freezeUnfreezeBtn btn-xs" style="cursor:pointer;" data-freeze-type='unfreeze' data-id=${data}>Disallow</button></li>`;
 
                                     let template = disabled == 0 ? freeze : unfreeeze;
                                    

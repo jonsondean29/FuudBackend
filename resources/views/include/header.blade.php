@@ -340,21 +340,48 @@ alt=""></a>
     {{--! create owner  of restaurant --}}
     
     @if(session('customer_type') === 1)
-    <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a
-            class="sidebar-link sidebar-title "     href="#">
-            <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12,2c1.1046,0 2,0.8954 2,2c0,1.1046 -0.8954,2 -2,2c-1.10457,0 -2,-0.89543 -2,-2c0,-1.1046 0.89543,-2 2,-2Zm-3,7a2,2 0 1,1 4,0a2,2 0 1,1 -4,0Zm8,2.5a4.5,4.5 0 0,0 -4.5,-4.5h-1a4.5,4.5 0 0,0 -4.5,4.5v9.5a0.5,0.5 0 0,0 0.5,0.5h9.5a0.5,0.5 0 0,0 0.5,-0.5Zm-6.5,7h-2v-2h2Zm0,-3h-2v-3h2Z"/>
-            </svg>
-            
-            <span>Manage Owners</span></a>
+        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a
+                class="sidebar-link sidebar-title "     href="#">
+                {{-- <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12,2c1.1046,0 2,0.8954 2,2c0,1.1046 -0.8954,2 -2,2c-1.10457,0 -2,-0.89543 -2,-2c0,-1.1046 0.89543,-2 2,-2Zm-3,7a2,2 0 1,1 4,0a2,2 0 1,1 -4,0Zm8,2.5a4.5,4.5 0 0,0 -4.5,-4.5h-1a4.5,4.5 0 0,0 -4.5,4.5v9.5a0.5,0.5 0 0,0 0.5,0.5h9.5a0.5,0.5 0 0,0 0.5,-0.5Zm-6.5,7h-2v-2h2Zm0,-3h-2v-3h2Z"/>
+                </svg> --}}
 
-        <ul class="sidebar-submenu">
-            <li><a href="{{ route('customer.new_owner_registraion') }}">Create Owner</a></li>
-            <li><a href="{{route('customer.view_owner_list')}}">View  Owner List</a></li>
-        </ul>
-    </li>
+                <svg class="stroke-icon">
+                    <use href="{{asset('assets/svg/icon-sprite.svg#stroke-user')}}"></use>
+                    </svg>
+                
+                <span>Manage Owners</span></a>
 
-@endif
+            <ul class="sidebar-submenu">
+                <li><a href="{{ route('customer.new_owner_registraion') }}">Create Owner</a></li>
+                <li><a href="{{route('customer.view_owner_list')}}">View  Owner List</a></li>
+            </ul>
+        </li>
+
+    @endif
+
+    
+
+    @if(session('customer_type') === 2 )
+    {{-- ! added the users   --}}
+
+        <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a
+                class="sidebar-link sidebar-title "     href="#">
+                <svg class="stroke-icon">
+                    <use href="{{asset('assets/svg/icon-sprite.svg#customers')}}"></use>
+                </svg>
+                
+                <span>Manage Users</span></a>
+
+            <ul class="sidebar-submenu">
+                <li><a href="{{ route('user.add_restaurant_users') }}">Create Rerstaurant Users</a></li>
+                <li><a href="{{ route('user.view_restaurant_users') }}">View Rerstaurant Users</a></li>
+                
+            </ul>
+
+        </li>
+
+    @endif
 
 
                     {{-- ! added the category   --}}
@@ -363,23 +390,12 @@ alt=""></a>
                     <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
                                     <a class="sidebar-link sidebar-title link-nav"
                                         href="{{ route('catg.open_category_management') }}">
-                                        <svg width="800px" height="800px" viewBox="0 0 48 48"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <title>category</title>
-                                            <g id="Layer_2" data-name="Layer 2">
-                                                <g id="invisible_box" data-name="invisible box">
-                                                    <rect width="48" height="48" fill="none" />
-                                                </g>
-                                                <g id="icons_Q2" data-name="icons Q2">
-                                                    <path
-                                                        d="M24,7.7,29.3,16H18.6L24,7.7M24,2a2.1,2.1,0,0,0-1.7,1L13.2,17a2.3,2.3,0,0,0,0,2,1.9,1.9,0,0,0,1.7,1H33a2.1,2.1,0,0,0,1.7-1,1.8,1.8,0,0,0,0-2l-9-14A1.9,1.9,0,0,0,24,2Z" />
-                                                    <path
-                                                        d="M43,43H29a2,2,0,0,1-2-2V27a2,2,0,0,1,2-2H43a2,2,0,0,1,2,2V41A2,2,0,0,1,43,43ZM31,39H41V29H31Z" />
-                                                    <path
-                                                        d="M13,28a6,6,0,1,1-6,6,6,6,0,0,1,6-6m0-4A10,10,0,1,0,23,34,10,10,0,0,0,13,24Z" />
-                                                </g>
-                                            </g>
+
+                                        <svg class="stroke-icon">
+                                            <use href="{{asset('assets/svg/icon-sprite.svg#product-category')}}"></use>
                                         </svg>
+
+                                        
                                         <span>Category</span></a>
                     </li>
                                                             
@@ -391,9 +407,10 @@ alt=""></a>
                             <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
                                         <a class="sidebar-link sidebar-title link-nav"
                                             href="{{ route('tags.open_tags_manager') }}">
-                                            <?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'>
-                                            <svg enable-background="new 0 0 32 32" height="32px" id="Layer_1" version="1.1" viewBox="0 0 32 32" width="32px" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="tag"><path clip-rule="evenodd" d="M31.391,13.883l-5-8c-0.73-1.169-2.012-1.88-3.391-1.88H4   c-2.209,0-4,1.791-4,4v16c0,2.209,1.791,4,4,4h19c1.379,0,2.66-0.711,3.391-1.881l5-8C32.203,16.827,32.203,15.18,31.391,13.883z    M29.695,17.062l-5,8.002c-0.367,0.588-1.002,0.939-1.695,0.939H4c-1.103,0-2-0.898-2-2v-16c0-1.103,0.897-2,2-2h19   c0.693,0,1.328,0.352,1.695,0.939l5,8C30.098,15.587,30.098,16.419,29.695,17.062z" fill="#333333" fill-rule="evenodd"/><path clip-rule="evenodd" d="M23,13.003c-1.658,0-3,1.343-3,3c0,1.657,1.342,3,3,3   c1.656,0,3-1.344,3-3C26,14.346,24.656,13.003,23,13.003z M23,18.004c-1.105,0-2-0.896-2-2c0-1.104,0.895-2,2-2   c1.104,0,2,0.896,2,2C25,17.107,24.104,18.004,23,18.004z" fill="#333333" fill-rule="evenodd"/></g></svg>
-                                        <span>Tags Management</span></a>
+                                            <svg class="stroke-icon">
+                                                <use href="{{asset('assets/svg/icon-sprite.svg#pintag')}}"></use>
+                                            </svg>
+                                            <span>Tags Management</span></a>
                             </li>                                 
                         @endif
 
@@ -417,50 +434,36 @@ alt=""></a>
 </li>
 
 
-<li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-<svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9,6a1,1,0,0,1,1-1h4a1,1,0,0,1,0,2H10A1,1,0,0,1,9,6ZM23,2a1,1,0,0,1-1,1H21V22a1,1,0,0,1-2,0V11H5V22a1,1,0,0,1-2,0V3H2A1,1,0,0,1,2,1H22A1,1,0,0,1,23,2ZM19,3H5V9H19Z"/></svg><span>Tables Management</span></a>
+    <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
+        <svg class="stroke-icon">
+            <use href="{{asset('assets/svg/icon-sprite.svg#stroke-table')}}"></use>
+        </svg>
+    
+    <span>Tables Management</span></a>
 
-<ul class="sidebar-submenu">
-<li><a href="{{route('tab.add_tables')}}" style="text-decoration: none;">Add Tables </a></li>
-<li><a href="{{route('tab.view_table_list')}}" style="text-decoration: none;">Table List</a></li>
-<li><a href="{{route('tab.open_table_space_management')}}" style="text-decoration: none;">Table Space Manage</a></li>
-</ul>
-</li>
+    <ul class="sidebar-submenu">
+    <li><a href="{{route('tab.add_tables')}}" style="text-decoration: none;">Add Tables </a></li>
+    <li><a href="{{route('tab.view_table_list')}}" style="text-decoration: none;">Table List</a></li>
+    <li><a href="{{route('tab.open_table_space_management')}}" style="text-decoration: none;">Table Space Manage</a></li>
+    </ul>
+    </li>
 
-<li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-<svg width="800px" height="800px" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M6.5 1C5.39543 1 4.5 1.89543 4.5 3V4C4.5 5.10457 5.39543 6 6.5 6C6.49244 7.33293 6.70057 8.9592 7.32744 10.3992C7.73965 11.346 8.59008 12.5774 9.98932 13.0034C10.0225 13.0284 9.96615 12.9757 10 13C8.42517 13.5 7.31142 14.6412 6.68214 15.7596C5.59109 17.6987 5.27103 20.0819 5.65721 22.1857C4.97378 22.5037 4.5 23.1965 4.5 24V25C4.5 26.1046 5.39543 27 6.5 27H21.5C22.6046 27 23.5 26.1046 23.5 25V24C23.5 23.1071 22.9149 22.3509 22.1072 22.0938C22.4676 20.0128 22.1411 17.6705 21.0659 15.7596C20.4224 14.616 19.3229 13.5985 18 13C19 12.5 20.0387 11.4069 20.5232 10.4528C21.2625 8.99716 21.5084 7.35122 21.4996 6C22.6042 6 23.5 5.10457 23.5 4V3C23.5 1.89543 22.6046 1 21.5 1H6.5ZM7.65878 22H20.0893C20.4487 20.2867 20.2 18.2992 19.3229 16.7404C18.4265 15.1472 16.8826 14 14.5631 14H13.1849C10.8654 14 9.32158 15.1472 8.42517 16.7404C7.54805 18.2992 7.29935 20.2867 7.65878 22ZM14.4918 12C15.6839 12 16.5643 11.7107 17.2234 11.285C17.8869 10.8564 18.3812 10.2536 18.74 9.54716C19.309 8.42699 19.5087 7.09828 19.4999 6H8.50014C8.49258 7.11659 8.66671 8.46495 9.16121 9.60085C9.47455 10.3206 9.89841 10.9142 10.4453 11.3264C10.9803 11.7296 11.6861 12 12.6499 12H14.4918ZM6.5 3H21.5V4H6.5V3ZM6.5 24H21.5V25H6.5V24Z" fill="#000000" fill-rule="evenodd"/></svg><span>Open Hours</span></a>
+    <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
+        <svg class="stroke-icon">
+            <use href="{{asset('assets/svg/icon-sprite.svg#24-hour')}}"></use>
+        </svg>
+        <span>Open Hours</span></a>
 
-<ul class="sidebar-submenu">
-<li><a href="{{route('time.add_open_hours')}}">Add Available Time </a></li>
-<li><a href="{{route('time.add_slots_time')}}">Add Time Slots </a></li>
-<li><a href="{{route('time.view_aval_time')}}">Available Time List</a></li>
-</ul>
+    <ul class="sidebar-submenu">
+    <li><a href="{{route('time.add_open_hours')}}">Add Available Time </a></li>
+    <li><a href="{{route('time.add_slots_time')}}">Add Time Slots </a></li>
+    <li><a href="{{route('time.view_aval_time')}}">Available Time List</a></li>
+    </ul>
 
-</li>
+    </li>
 
+    
 
-
-
-                                @if(session('customer_type') === 2 )
-                                    {{-- ! added the users   --}}
-                                
-                                    <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a
-                                            class="sidebar-link sidebar-title "     href="#">
-                                            <svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M12,2a3,3,0,0,1,3,3v3a3,3,0,0,1-3,3H9a3,3,0,0,1-3-3V5a3,3,0,0,1,3-3h3m0-2H9a5,5,0,0,0-5,5v3a5,5,0,0,0,5,5h3a5,5,0,0,0,5-5V5a5,5,0,0,0-5-5ZM23,20V18a3,3,0,0,0-3-3H18V9a3,3,0,0,0-3-3H9A3,3,0,0,0,6,9v6H4a3,3,0,0,0-3,3v2a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1Zm-4-2V11H5v7a1,1,0,0,0,1,1H18a1,1,0,0,0,1-1Z"/>
-                                            </svg>
-                                            
-                                            <span>Manage Users</span></a>
-
-                                        <ul class="sidebar-submenu">
-                                            <li><a href="{{ route('user.add_restaurant_users') }}">Create Rerstaurant Users</a></li>
-                                            <li><a href="{{ route('user.view_restaurant_users') }}">View Rerstaurant Users</a></li>
-                                            
-                                        </ul>
-
-                                    </li>
-
-                                @endif
 
 
 
@@ -490,7 +493,11 @@ List</a></li>
 
 
 <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-<svg fill="#000000" width="800px" height="800px" viewBox="0 0 24 24" data-name="Layer 1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"><title/><path d="M18,5V3a1,1,0,0,0-2,0V5H8V3A1,1,0,0,0,6,3V5H2V21H22V5Zm2,14H4V7H20ZM9,10H7v2H9Zm0,4H7v2H9Zm8-4H11v2h6Zm0,4H11v2h6Z"/></svg><span>Booking</span></a>
+    <svg class="stroke-icon">
+        <use href="{{asset('assets/svg/icon-sprite.svg#bookings')}}"></use>
+    </svg>
+
+<span>Booking</span></a>
     <ul class="sidebar-submenu">
     <li><a href="{{route('book.open_customer_booking_form')}}">Add User Bookings </a></li>
     <li><a href="{{route('book.view_bookings_list')}}">View  Booking List</a></li>
@@ -503,17 +510,13 @@ List</a></li>
 @if(session('customer_type') === 1 )
 
         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" stroke="none" />
-                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" fill="none" />
-                <line x1="6" y1="12" x2="18" y2="12" stroke="black" stroke-width="2" />
-                <line x1="6" y1="8" x2="18" y2="8" stroke="black" stroke-width="2" />
-                <line x1="6" y1="16" x2="18" y2="16" stroke="black" stroke-width="2" />
-                <circle cx="6" cy="12" r="1" fill="black" />
-                <circle cx="18" cy="12" r="1" fill="black" />
+            <svg class="stroke-icon">
+                <use href="{{asset('assets/svg/icon-sprite.svg#course-2')}}"></use>
             </svg>
+
             
         <span>Coupons Management</span></a>
+        
 
         <ul class="sidebar-submenu">
             <li><a href="{{route('coupon.open_coupon_management')}}">Add Coupons</a></li>
@@ -523,14 +526,9 @@ List</a></li>
         </li>
         
         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 22H13V20H11V22ZM7 20H9V18H7V20ZM15 20H17V18H15V20ZM12 2C9.5 2 7.45 3.22 6 5C6 5 4 7 4 11V15C4 15.55 4.45 16 5 16H19C19.55 16 20 15.55 20 15V11C20 7 18 5 18 5C16.55 3.22 14.5 2 12 2Z" stroke="none" />
-                <path d="M12 2C9.5 2 7.45 3.22 6 5C6 5 4 7 4 11V15C4 15.55 4.45 16 5 16H19C19.55 16 20 15.55 20 15V11C20 7 18 5 18 5C16.55 3.22 14.5 2 12 2Z" fill="none" />
-                <path d="M9 17C9 18.1046 9.89543 19 11 19C12.1046 19 13 18.1046 13 17" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M7 11C7 10.4477 7.44772 10 8 10H16C16.5523 10 17 10.4477 17 11V14C17 15.1046 16.1046 16 15 16H9C7.89543 16 7 15.1046 7 14V11Z" fill="none" />
-                <path d="M12 19V22M12 22V19M12 19L9 16M12 19L15 16" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <svg class="stroke-icon">
+                <use href="{{asset('assets/svg/icon-sprite.svg#notification')}}"></use>
             </svg>
-            
 
         <span>Push Notification</span></a>
 
@@ -545,13 +543,10 @@ List</a></li>
 
                 
         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 2h2v6h-2zM11 22h2v-6h-2zM4.22 4.22l1.42 1.42L6.64 6.64M19.78 19.78l-1.42-1.42-1.42-1.42M2 12h6v2H2zM22 12h-6v2h6zM4.22 19.78l1.42-1.42 1.42-1.42M19.78 4.22l-1.42 1.42-1.42 1.42"/>
-                
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              
-            
+            <svg class="stroke-icon">
+                <use href="{{asset('assets/svg/icon-sprite.svg#stroke-animation')}}"></use>
+            </svg>
+
 
         <span>Ads Manager</span></a>
 
@@ -574,7 +569,7 @@ List</a></li>
          <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
                      <a class="sidebar-link sidebar-title "
                          href="#">
-                         <?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'>
+                         {{-- <?xml version="1.0" ?><!DOCTYPE svg  PUBLIC '-//W3C//DTD SVG 1.1//EN'  'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'>
                          <svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter">
                             <!-- Speech bubble -->
                             <path d="M21,15a2,2,0,0,0-2-2H5a2,2,0,0,0-2,2V19a2,2,0,0,0,2,2H7v3l4-3h8A2,2,0,0,0,21,19Z" fill="#f0f0f0"></path>
@@ -585,9 +580,15 @@ List</a></li>
                             <!-- Gear icon remains the same -->
                             <circle cx="12" cy="12" r="3"></circle>
                             <path d="M19.74,14H22V10H19.74l0-.14a8.17,8.17,0,0,0-.82-1.92l1.6-1.6L17.66,3.51l-1.6,1.6A8,8,0,0,0,14,4.25V2H10V4.25a8,8,0,0,0-2.06.86l-1.6-1.6L3.51,6.34l1.6,1.6a8.17,8.17,0,0,0-.82,1.92l0,.14H2v4H4.26l0,.14a8.17,8.17,0,0,0,.82,1.92l-1.6,1.6,2.83,2.83,1.6-1.6a8,8,0,0,0,2.06.86V22h4V19.75a8,8,0,0,0,2.06-.86l1.6,1.6,2.83-2.83-1.6-1.6a8.17,8.17,0,0,0,.82-1.92Z"></path>
-                          </svg>
+                          </svg> --}}
+
+                          <svg class="stroke-icon">
+                            <use href="{{asset('assets/svg/icon-sprite.svg#stroke-chat')}}"></use>
+                         </svg>
                           
                     
+                          
+                          
                          <span>Reviews</span></a>
 
                      <ul class="sidebar-submenu">
@@ -625,8 +626,10 @@ List</a></li>
 @if(session('customer_type') === 1 || session('customer_type') === 2 )
 
 <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title link-nav" href="{{route('customer.open_customer_account_details')}}">
-<svg width="800px" height="800px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter">
-<circle cx="12" cy="12" r="3"></circle><path d="M19.74,14H22V10H19.74l0-.14a8.17,8.17,0,0,0-.82-1.92l1.6-1.6L17.66,3.51l-1.6,1.6A8,8,0,0,0,14,4.25V2H10V4.25a8,8,0,0,0-2.06.86l-1.6-1.6L3.51,6.34l1.6,1.6a8.17,8.17,0,0,0-.82,1.92l0,.14H2v4H4.26l0,.14a8.17,8.17,0,0,0,.82,1.92l-1.6,1.6,2.83,2.83,1.6-1.6a8,8,0,0,0,2.06.86V22h4V19.75a8,8,0,0,0,2.06-.86l1.6,1.6,2.83-2.83-1.6-1.6a8.17,8.17,0,0,0,.82-1.92Z"></path></svg><span>Settings</span></a>
+    <svg class="stroke-icon">
+        <use href="{{asset('assets/svg/icon-sprite.svg#stroke-ui-kits')}}"></use>
+    </svg>
+<span>Settings</span></a>
 </li>
 
 @endif
