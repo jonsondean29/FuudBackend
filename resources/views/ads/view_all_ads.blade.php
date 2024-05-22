@@ -1,6 +1,21 @@
 @extends('include.main_container')
 
 @section('main_panel_container')
+
+<style>
+  .modal.fade .modal-dialog {
+      transform: translate(0, -100%);
+      transition: transform 0.3s ease-out;
+  }
+  .modal.fade.show .modal-dialog {
+      transform: translate(0, 0);
+  }
+  .highlight {
+      background-color: yellow;
+      transition: background-color 0.5s ease;
+  }
+</style>
+
 <div class="page-body">
           <div class="container-fluid">
             <div class="page-title">
@@ -32,9 +47,14 @@
                           <tr>
                             <th>Sr No</th>
                             <th>Ad Title</th>
+                            <th>Restaurant Connections</th>
                             <th>Ad Description</th>
                             <th>View on</th>
                             <th>Ad Placement</th>
+                            <th>Target URL</th>
+                            <th>Ad Image</th>
+                            <th>Ad Start On</th>
+                            <th>Ad End On</th>
 							              <th>Actions</th>
 
                           </tr>
@@ -48,8 +68,33 @@
                 </div>
               </div>
 
-			  </div>
+			      </div>
           </div>
+
+
+          <!-- Modal --> 
+          <div class="modal fade" id="restaurantsModal" tabindex="-1" role="dialog" aria-labelledby="restaurantsModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="restaurantsModalLabel">Restaurants List</h5>
+                        {{-- <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button> --}}
+                    </div>
+                    <div class="modal-body">
+                        <ol id="restaurantsList" class="p-2 m-2 list-group">
+                            <!-- Restaurant names will be appended here -->
+                        </ol>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+          </div>
+
+          
           <!-- Container-fluid Ends-->
         </div>
         <!-- footer start-->
@@ -62,7 +107,10 @@
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
 
+
+
 <script>
+    
 
   $(document).ready(() => {
 
@@ -82,24 +130,119 @@
                                             
                                     
                                               let adData =  response.data ;
+
+                                              console.log(adData) ;
                                             
                                               
                                               adsViewTable.DataTable({
-                                                "scrollX": true,
+                                                // "scrollX": true,
                                                 // "pagingType": "full_numbers" ,
                                                 data: adData,
                                                 
                                                   columns: [
                                                       { data: null }, 
-                                                      { data: 'ad_title'}, 
-                                                      { data: 'ad_description' },
-                                                      { data: 'ad_view' },
-                                                      { data: 'ad_placement' ,
+                                                      { data: 'ad_title' ,
+                                                      render : function(data, type,row){
+                                                            return data == '' || data == null ?  'N/A' : data  ;
+                                                          }
+                                                      }, 
+                                                      { data: 'restroid' ,
+                                                      render: function(data, type, row) {
+                                                                let getAllRestCount = data.split(',').length;
+                                                                if (data == '' || data == null) {
+                                                                    return 'N/A';
+                                                                } else {
+                                                                    return `<span class="details-icon" data-toggle="popover" data-id="${row.id}" data-restaurants="${data}" 
+                                                                              data-content="Click to view details" style="cursor:pointer;">
+                                                                                ${getAllRestCount} <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                            </span>`;
+                                                                }
+                                                            }
+
+                                                      },
+
+                                                      { data: 'ad_description' ,
+                                                          render : function(data, type,row){
+                                                            let maxWords =  20 ;
+                                                            
+                                                                    if (data && data.length > 0) {
+                                                                          const words = data.split(' ');
+                                                                          const shortDescription = words.slice(0, maxWords).join(' ');
+                                                                        
+                                                                          if (words.length > maxWords) {
+
+                                                                              return shortDescription + "...";
+                                                                            } else {
+                                                                              return data;
+                                                                            }
+                                                                    }else{
+                                                                        
+                                                                        if(data != '' || data != null){
+                                                                          return 'N/A' ;
+                                                                        }
+                                                                      
+                                                                    }
+                                                     
+                                                          }
+                                                        },
+                                                      { data: 'ad_view' ,
+                                                           render : function(data, type,row){
+                                                            return data == '' || data == null ?  'Banner' : data  ;
+                                                          } },
+                                                      { data: 'adsposition' ,
                                                           render : function(data, type,row){
                                                             return data == '' || data == null ?  'N/A' : data  ;
                                                           }
 
                                                       },
+                                                      { data: 'target_url'  ,
+                                                      
+                                                          render : function(data, type,row){
+                                                            return data == '' || data == null ?  'N/A' : data  ;
+                                                          }
+
+                                                      },
+                                                      { 
+                                                          data: 'Image Added' ,
+                                                          render : function(data,type,row){
+                                                            return data ?  `<img src="{{ asset('assets/ads/${data}')}}" class="img-fluid">` :  'N/A' ;
+                                                          }
+
+                                                       },
+                                                       { 
+                                                        data: 'startedon'  ,
+                                                          render :function(data,type,row){
+
+                                                            if(data){
+                                                              const datePart = data.split(' ')[0];
+                                                              const [year, month, day] = datePart.split('-'); 
+
+                                                              return `${day}-${month}-${year}` ;
+
+                                                            }else{
+                                                              return  "N/A"  ;
+                                                            }
+                                                          
+                                                          }
+
+                                                       },
+                                                       { data: 'endon' ,
+                                                       
+                                                       render :function(data,type,row){
+
+                                                          if(data){
+                                                            const datePart = data.split(' ')[0];
+                                                            const [year, month, day] = datePart.split('-'); 
+
+                                                            return `${day}-${month}-${year}` ;
+
+                                                          }else{
+                                                            return  "N/A"  ;
+                                                          }
+
+                                                          }
+
+                                                        },
                                                       { 
                                                           data: 'id',
                                                           render: function (data, type, row) {
@@ -212,7 +355,69 @@
         //! function  call here
     fetchAllAds() ;
 
+
   })
+
+
+  $(document).ready(function() {
+    // Initialize the popover
+    $('[data-toggle="popover"]').popover({
+        trigger: 'hover', 
+        placement: 'top' 
+    });
+
+    // Event listener for the details icon click
+    $(document).on('click', '.details-icon', function(e) {
+        let $this = $(this);
+
+        // Highlight the clicked element
+        $this.addClass('highlight');
+        setTimeout(function() {
+            $this.removeClass('highlight');
+        }, 2000); 
+
+        let params = {
+            id: $this.data('id'),
+        };
+
+        // Fetch data from the server
+        axios.get("{{route('ads.getMappedAdsRetaurant')}}", { params })
+            .then(response => {
+
+              let rest =  response.data.data ;
+
+              if(response.data.status){
+
+                    $('#restaurantsList').empty() ;
+
+                        $.each(rest, (index,val) =>{
+                          let list =  `<li >${val.name}</li>` ;
+                              $('#restaurantsList').append(
+                                list
+                              )
+                          
+                        })
+
+                      $('#restaurantsModal').modal('show');
+                }else{
+
+                    NotifyMsg(response.data.msg)  ;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+
+
+        // Hide the popover
+        $this.popover('hide');
+
+        // Show the modal
+        $('#restaurantsModal').modal('show');
+    });
+});
+
+
 
 </script>
 

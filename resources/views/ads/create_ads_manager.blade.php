@@ -47,6 +47,19 @@
                          
                             <form method="POST" action="" enctype="multipart/form-data">
                                 @csrf
+                                {{-- <div class=" mt-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="markAllRegisterUserCheck" name="all_rest" style="cursor: pointer;">
+                                        <label class="form-check-label" for="markAllRegisterUserCheck">Select All Restaurants</label>
+                                    </div>
+                                </div> --}}
+                            
+
+                                <div class="form-group" id='restListContainer'>
+                                    <label for="restroid">Restaurant <span class="required-indicator">*</span></label>
+                                      <select  id="restroid" class="form-control" name="restroid[]" required multiple>
+                                    </select>
+                                  </div>
 
                                 <div class="form-group  mt-3">
                                     <label for="title">Ads View</label>
@@ -71,7 +84,7 @@
                                         </div>
                                     </div>
 
-                                <div class="form-group mt-3">
+                                <div class="form-group mt-3" id='titleContainer'>
                                     <label for="title">Ad Title <span class="required-indicator">*</span></label>
                                     <input type="text" class="form-control" id="ad_title" name="ad_title" required>
                                 </div>
@@ -79,20 +92,21 @@
                                     <label for="description">Ad Description <span class="required-indicator">*</span></label>
                                     <textarea class="form-control" id="ad_description" name="ad_description" rows="4" required></textarea>
                                 </div>
+                        
+                                <div class="form-group   mt-3 showWithPAgeAd" id='ad_placement_container' >
+                                    <label for="adsposition">Ad Placement <span class="required-indicator">*</span></label>
+                                    <select class="form-control" name="adsposition" id="adsposition" style='cursor: pointer;'>
 
-                                <div class="form-group   mt-3" id='ad_placement_container'>
-                                    <label for="ad_placement">Ad Placement <span class="required-indicator">*</span></label>
-                                    <select class="form-control" name="ad_placement" id="ad_placement" style='cursor: pointer;'>
-                                        <option value='top'>Top</option>
-                                        <option value='bottom'>Bottom</option>
-                                        <option value='right_side'>Right Side</option>
-                                        <option value='left_side'>Left Side</option>
-                             
-                                        
+                                        <!-- Loop throught the ads config page   -->
+                                        @foreach (config('adsmanager') as $key => $val)
+                                            <option value="{{ $key}}">{{ucfirst($key)}}</option>
+                                        @endforeach
+        
+                                  
                                     </select>
                                 </div>
 
-                                <div class="form-group  mt-3" id='ad_image_container'>
+                                <div class="form-group  mt-4" id='ad_image_container'>
                                     <label for="" >Images<span class="required-indicator">*</span> (use .jpg , .png , .jpeg images only)</label>
                                     <br/> 
                                         
@@ -103,21 +117,29 @@
                                     {{-- <img id="preview" src="#" alt="Image Preview"> --}}
                                 </div>
 
+                                
+                                <div class="form-group mt-3">
+                                    <label for="startedon">Start Ad On<span class="required-indicator">*</span></label>
+                                    <input type="date" class="form-control" id="startedon" name="startedon" required>
+                                </div>
+
+                                <div class="form-group mt-4">
+                                    <label for="endon">End  Ad On </label>
+                                    <input type="date" class="form-control" id="endon" name="endon">
+                                </div>
+
                                     
 
-                                <div class="form-group  mt-3">
-                                    <label for="url">Target URL <span class="required-indicator">*</span></label>
-                                    <input type="url" class="form-control" id="target_url" name="target_url" required>
+                                <div class="form-group  mt-4 showWithPAgeAd" >
+                                    <label for="url">Target URL (Optional)</label>
+                                    <input type="url" class="form-control" id="target_url" name="target_url" >
                                 </div>
                                
-                                <div class="row mt-2">
+                                <div class="row mt-4">
                                     <div class="col">
                                         <div class="text-end"><button type="button" id='createAdBtn'
-                                                class="btn btn-outline-dark me-3"
-                                               >Create Ad</button>
-                                                <a
-                                                class="btn btn-outline-danger"
-                                                href="{{route('customer.admin_panel')}}">Discard</a></div>
+                                                class="btn btn-outline-dark me-3">Create Ad</button>
+                                                <a class="btn btn-outline-danger" href="{{route('customer.admin_panel')}}">Discard</a></div>
                                     </div>
                                 </div>
                             </form>
@@ -137,7 +159,61 @@
 
 @push('main_panel_scripts')
 <script>
+
+
+$(document).on('click', '#markAllRegisterUserCheck', function() {
+                    if ($(this).prop('checked')) {
+                        $('#restroid').prop('disabled', true).trigger('change');
+                    
+                        $('#restListContainer').hide() ;
+                        $('#user_restroidid').empty() ;
+                    } else {
+                        $('#restroid').prop('disabled', false).trigger('change');
+                        $('#restListContainer').show() ;
+                        fetchAllUserUniqueEmail() ;
+                    }
+                });
+
   $(document).ready(()=>{
+
+    $('#restroid').select2() ;
+    const fetchRestaurant = () =>{
+
+        $.ajax({
+            type : "GET" ,
+            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+            success:(data)=>{
+                  //! Iterate over the received data and append options to select box
+                   $.each(data, function(index, item) {
+                     $('#restroid').append($('<option>', {
+                       value: item.id,
+                       text: item.name
+                     }));
+                   });
+                     //! check the select refresh now 
+                    $('#restroid').select2();
+                  },
+                   error: function(xhr, status, error) {
+                     console.error('Error fetching data:', error);
+                  }
+        })
+   }
+
+   fetchRestaurant() ;
+
+   //! date applied for the start and end 
+   flatpickr("#startedon", {
+            inline: true,
+            minDate: "today",
+            dateFormat: "d-m-Y",
+            defaultDate: "today",
+    });
+    flatpickr("#endon", {
+            inline: true,
+            minDate: "today",
+            dateFormat: "d-m-Y",
+            defaultDate: "today",
+    });
 
 
     const EnableDisabledImages = () =>{
@@ -181,8 +257,12 @@
         // $('#ad_type').val() ;
 
         if($('#ad_view').val() === 'banner'){
-            $('#ad_placement_container').hide() ;   
+            // $('#ad_placement_container').hide() ;   
+
+            $('.showWithPAgeAd').hide() ;
             $('#ad_type_container').hide() ; 
+            $('#titleContainer').hide() ; 
+            
         }
 
         $('#ad_view').on('change' , (e)=>{
@@ -204,12 +284,16 @@
                 $('#ad_type_container').hide() ; 
                 $('#ad_image_container').show()  ;
                 $('#ad_description_container').hide() ;
+                $('.showWithPAgeAd').hide() ;
+                $('#titleContainer').hide() ; 
 
             }else{
                 selectPlacementTag.show() ;
                 $('#ad_image_container').hide()  ;
                 $('#ad_type_container').show() ; 
                 $('#ad_description_container').show() ;
+                $('.showWithPAgeAd').show() ;
+                $('#titleContainer').show() ; 
             }
 
         })
@@ -224,7 +308,8 @@
             const adTitle  = $('#ad_title').val() ;
             const description  = $('#ad_description').val() ;
             const url = $('#target_url').val() ;
-            let adPlacement = $('#ad_placement').val() ;
+            let adPlacement = $('#adsposition').val() ;
+            const restroid = $('#restroid').val() ;
             
             const addType = $('.ad_type:checked').val();
 
@@ -233,10 +318,10 @@
             let msg = '' ;
             let error = false ;
 
-            if(!url &&  url === ''){
-                msg = "TargetUrl Can't  be Empty " ;
-                error = true ;
-            }
+            // if(!url &&  url === ''){
+            //     msg = "TargetUrl Can't  be Empty " ;
+            //     error = true ;
+            // }
 
 
             if(!adTitle &&  adTitle === ''){
@@ -255,7 +340,7 @@
                     }
             }else{
                 console.log($('#image_type').val()) ;
-                // if($('#image_type').val() === 'imageType'){
+
                     if($('#image_type').is(':checked')){
 
                         if(image === ''){
@@ -279,14 +364,18 @@
             }
 
             let formData = new FormData() ;
-            
+            formData.append('restroid' , restroid) ;
             formData.append('ad_view' , adView) ;
             formData.append('ad_title' , adTitle) ;
             formData.append('ad_description' , description) ;
             formData.append('target_url' , url) ;
-            formData.append('ad_placement' , adPlacement) ;
+            formData.append('adsposition' , adPlacement) ;
             formData.append('ad_image' , image) ;
             formData.append('ad_type' , addType) ; 
+
+            formData.append('startedon' , $('#startedon').val()) ;
+            formData.append('endon' , $('#endon').val()) ; 
+
             formData.append('_token', "{{csrf_token()}}");
 
             

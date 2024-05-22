@@ -92,7 +92,12 @@
                             { data: null }, 
                             { data: 'userName'}, 
                             { data: 'restName' },
-                            { data: 'rating' },
+                            { 
+                              data: 'rating' ,
+                              render : function (data,type,row){
+                                    return data == '' || data == null ? 'N/A' :  parseFloat(data).toFixed(1) ;
+                                }
+                            },
                             { 
                                 data: 'comments',
                                 render : function (data,type,row){

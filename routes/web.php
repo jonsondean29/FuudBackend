@@ -352,8 +352,9 @@ Route::controller(AdsManagementController::class)->group(function(){
     Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
     Route::post('modify-ad-data', 'modifyAdsData' )->name('ads.modify_ad_data') ;
     Route::post('enable-disabled-ad', 'enbalDisabledAds' )->name('ads.disabled_enabled_functioanlity') ;
+    Route::get('get-ads-mapped-restaurants', 'getAllMappedRestuarants' )->name('ads.getMappedAdsRetaurant') ;
 
-
+    
 
 })->middleware(SanitizeInput::class);
 

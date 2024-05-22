@@ -1,6 +1,36 @@
 @extends('include.main_container')
 
 @section('main_panel_container')
+<style>
+      .profileImage {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        font-size: 16px;
+        background: #512DA8;
+        color: #fff;
+        text-align: center;
+        line-height: 40px;
+        padding: 8px;
+      }
+
+
+    [data-letters]:before {
+        content:attr(data-letters);
+        display:inline-block;
+        width:2em;
+        height:2em;
+        line-height:2.19em;
+        text-align:center;
+        border-radius:50%;
+        background:grey;
+        vertical-align:middle;
+        color:white;
+      }
+
+
+</style>
+
 <div class="page-body">
     <div class="container-fluid">
       <div class="page-title">
@@ -17,20 +47,24 @@
               <li class="breadcrumb-item">Community</li>
               <li class="breadcrumb-item active">Community User Chats</li>
             </ol>
+
           </div>
         </div>
+          
+
+          {{--! add the image here   --}}
+          <div class='w-100'   >
+            <img class="img-fluid w-100 " src="assets/images/knowledgebase/bg_1.jpg" alt="community-post">
+        </div>
+
       </div>
+      
     </div>
 
     <!-- Container-fluid starts-->
     <div class="container-fluid">
       <div class="row">
 
-            <div class='w-100' style="height: ">
-                {{-- <img class="img-fluid w-100 " src="assets/images/landing/home-bg.jpg" alt="blog-main"> --}}
-                {{-- <img class="img-fluid w-100 " src="assets/images/dashboard-3/bg.jpg" alt="blog-main"> --}}
-                <img class="img-fluid w-100 " src="assets/images/knowledgebase/bg_1.jpg" alt="community-post">
-            </div>
         
         <div class="col-sm-12">
           <div class="blog-single">
@@ -85,31 +119,45 @@
               <hr>
               <ul>
                 {{-- {{ dd($finalPostModel/)}} --}}
-                @foreach ($finalPostModel as $key => $replies)
+                {{-- @foreach ($finalPostModel as $key => $replies)
                         @foreach ($replies['replies'] as $key => $reply)
                             <li>
                                 <div class="d-flex align-self-center">
-                                    <img class="align-self-center" src="assets/images/blog/comment.jpg" alt="Generic placeholder image">
-                                    {{-- <img class="align-self-center" src="assets/images/user/user.png" alt="Generic placeholder image"> --}}
-                     
+
+                                    <span class="align-self-center" id="profileImage"></span>
+
                                     <div class="flex-grow-1">
                                     <div class="row">
                                         <div class="col-md-4">
-                                        <h6 class="mt-0"> {{ $reply['is_admin_reply'] == 1 ?'Super Admin' :  $reply['username']  }}  <span>{{$reply['is_admin_reply'] != 1 ?  "( User )"  : ""}} </span></h6>
+                                          <h6 class="mt-0" class='repliedUserName'> {{ $reply['is_admin_reply'] == 1 ? 'Super Admin' :  $reply['username']  }}  <span>{{$reply['is_admin_reply'] != 1 ?  "( User )"  : ""}}</span></h6>
                                         </div>
-                                        {{-- <div class="col-md-8">
-                                        <ul class="comment-social float-start float-md-end">
-                                            <li><i class="icofont icofont-thumbs-up"></i>02 Hits</li>
-                                            <li><i class="icofont icofont-ui-chat"></i>598 Comments</li>
-                                        </ul>
-                                        </div> --}}
+
                                     </div>
                                     <p>{{ ucwords($reply['description']) }}</p>
                                     </div>
                                 </div>
                             </li>
                         @endforeach        
+                @endforeach --}}
+
+                @foreach ($finalPostModel as $key => $replies)
+                @foreach ($replies['replies'] as $key => $reply)
+                    <li>
+                        <div class="d-flex align-self-center">
+                            <!-- Use a unique class for profile images to differentiate -->
+                            <span class="align-self-center profileImage m-2"></span>
+                            <div class="flex-grow-1">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <h6 class="mt-0 repliedUserName">{{ $reply['is_admin_reply'] == 1 ? 'Super Admin' : $reply['username'] }} <span>{{ $reply['is_admin_reply'] != 1 ? "( User )" : "" }}</span></h6>
+                                    </div>
+                                </div>
+                                <p>{{ ucwords($reply['description']) }}</p>
+                            </div>
+                        </div>
+                    </li>
                 @endforeach
+            @endforeach
 
                 {{--! reply under reply here --}}
                 {{-- <li>
@@ -145,16 +193,6 @@
                               <form method="POST" action='{{route('comm.community_post_reply')}}' >
                                 @csrf 
                                  <div class="row">
-                                    {{-- <div class="col-lg-12">
-                                       <div class="form-inner name mb-4">
-                                          <input type="text" class="form-control" placeholder="Enter your name" required="">
-                                       </div>
-                                    </div> --}}
-                                    {{-- <div class="col-lg-6">
-                                       <div class="form-inner email mb-4">
-                                          <input type="text" class="form-control" placeholder="Enter your email" required="">
-                                       </div>
-                                    </div> --}}
                                     <input type='hidden' name='communityid'  value="{{$finalPostModel[0]['post']['id']}}" />
                                     {{-- {{dd($finalPostModel[0]['post']['id'])}} --}}
 
@@ -196,9 +234,38 @@
 
 <script>
 
+  $(document).ready(function() {
+    $(".profileImage").each(function(index) {
+                let firstName = $(this).closest(".d-flex").find(".repliedUserName").text().trim();
+                let initials = firstName.charAt(0) + firstName.charAt(1);
+
+                // Set text and background color for the profile image span
+                $(this).text(initials);
+                let color = stringToColor(initials);
+                $(this).css("background", color);
+            });
+
+            function stringToColor(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+                }
+                let color = '#';
+                for (let i = 0; i < 3 ; i++) {
+                    let value = (hash >> (i * 8)) & 0xFF;
+                    
+                    color += ('000000' + value.toString(16)).substr(-2);
+                }
+                return color;
+
+            }
+  });
+
+
+
   $(document).ready(() => {
-              const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-              NotifyMsg(sessionMsg , 3000) ;
+          const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+          NotifyMsg(sessionMsg , 3000) ;
 
 
   })
