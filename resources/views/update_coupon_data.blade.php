@@ -34,57 +34,81 @@
                         {{--! =================== form starts here ============================
                         ======================================================================= --}}
 
-                        {{-- {{ dd($data)}} --}}
+                  
+                        {{-- {{dd($data['coupon']->code)}} --}}
 
+                        @php
+                        
+                          $value =   $data['coupon'] ;
+                          $restaurants =  $data['restaurants'] ;
+
+                        @endphp
+
+                       
                         <form id='couponForm'  method="post" action="{{route('coupon.modify_coupon_restaurants')}}" enctype="multipart/form-data">
                           @csrf
 
-                            <input type='hidden' name='couponId'  value="{{$data->id }}" required >
-                          <div class="form-group">
+                            <input type='hidden' name='couponId'  value="{{$value->id }}" required >
+
+                            <div class="form-group mt-3">
+                              <label for="code">Choose All Restaurants </label>
+                              <input type="checkbox"   data-toggle="toggle" data-onstyle="info" name='markAllRestaurants' id='markAllRestaurants'>
+                            </div>
+
+                          <div class="form-group mt-3" id='restroIdContainer'>
                             <label for="restroid">Restaurant <span class="required-indicator">*</span></label>
-                              <select  id="restroid" class="form-control" name="restroid" required>
+                                <select  id="restroid" class="form-control" name="restroid[]" required multiple style="cursor: pointer;">
+                                  
                             </select>
                           </div>
 
                             <div class="form-group mt-3">
                                <label for="code">Coupon Code  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="code" name="code" placeholder='TEST10' value="{{$data->code}}" required >
+                               <input type="text" class="form-control" id="code" name="code" placeholder='TEST10' value="{{$value->code}}" required >
                              </div>
-
-                             <div  class="input-group-wrapper mt-3">
-                                <lable for='discount'>Discount  <span class="required-indicator">*</span></lable>
-                                    <div class="input-group ">  
-                                        <input class="form-control" type="number"  id="discount" value="{{(int) $data->discount}}" name='discount'>
-                                        <label class="input-group-text mb-0">%</label>
-                                    </div>
-        
-                                
+                              
+                             <div class="input-group-wrapper mt-3">
+                              <label for="discount">Discount <span class="required-indicator">*</span></label>
+                              <div class="input-group">
+                                <input class="form-control" type="number" id="discount" name="discount" placeholder="Enter Discount Value" value="{{$value->discount}}">
+                                <select class="input-group-text mb-0" id="discount-type" name="discounttype" style="cursor: pointer;">
+                                  <option value="percent"  {{$value->discounttype === 'percent'  ? 'selected' : '' }}>%</option>
+                                  <option value="amount" {{$value->discounttype === 'amount'  ? 'selected' : '' }}>Amount</option>
+                                </select>
                               </div>
+                            </div>
 
                              <div class="form-group mt-3">
                                 <label for="details">Coupon Details <span class="text-secondary">(Optional)</span></label>
-                                <input type="text" class="form-control" id="details" name="details" value="{{$data->details}}"  >
+                                <input type="text" class="form-control" id="details" name="details" value="{{$value->details}}"  >
                               </div>
+
+                              
+
+                              <div class="form-group mt-3">
+                                <p class="alert alert-warning">Enter Zero (0) for Unlimited Usage upto the date period .</p>
+                                <label for="details">Coupon Usage Limit </label>
+                                <input type="number" class="form-control" min='0'  id="noofusage" name="noofusage" value="{{$value->noofusage}}"  >
+                              </div>
+ 
  
                               <div class="form-group mt-3">
                                 <label for="startdate">Start Date  <span class="required-indicator">*</span></label>
-                                <input type="date" class="form-control" id="startdate" name="startdate" value="{{date('d-m-Y' , strtotime($data->startdate))}}"  required >
+                                <input type="date" class="form-control" id="startdate" name="startdate" value="{{date('d-m-Y' , strtotime($value->startdate))}}"  required >
                               </div>
  
                               <div class="form-group mt-3">
                                 <label for="enddate">End Date <span class="required-indicator">*</span></label>
-                                <input type="date" class="form-control" id="enddate" name="enddate" value="{{date('d-m-Y' , strtotime($data->enddate))}}" required >
+                                <input type="date" class="form-control" id="enddate" name="enddate" value="{{date('d-m-Y' , strtotime($value->enddate))}}" required >
                               </div>
 
                              
                               <div class="row mt-3">
                                 <div class="col">
                                     <div class="text-end"><button type="submit"
-                                            class="btn btn-primary me-3"
+                                            class="btn btn-outline-dark me-3"
                                            >Update</button>
-                                            <a
-                                            class="btn btn-danger"
-                                            href="{{route('customer.admin_panel')}}">Discard</a></div>
+                                            <a class="btn btn-outline-danger"  href="{{route('customer.admin_panel')}}">Discard</a></div>
                                 </div>
                             </div>
                         </form>
@@ -101,6 +125,9 @@
 @endsection
 
 @push('main_panel_scripts')
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
+
 <script>
   $(document).ready(()=>{
 
@@ -109,6 +136,37 @@
                 if($('#discount').val() > 100 ){
                     NotifyMsg("Discount Can't be More than 100%", 3500) ;
                     return false ;
+                }
+            })
+
+            // console.log( "maker " ,))
+
+            let getAllSelected = @json($value) ;
+
+
+            if(parseInt(getAllSelected.all_restro_selected) === 1  ){
+
+              $('#markAllRestaurants').bootstrapToggle('on');
+              // $('.toggle-group').change('toggle-on') ;
+              
+
+                  $('#restroIdContainer').hide() ;
+                  $('#restroid').empty() ;
+            }
+
+            //! apply the restaurant types
+            $('#markAllRestaurants').change(function() {
+                let isChecked =   $(this).prop('checked') ;
+
+                if(isChecked){
+                  $('#restroid').prop('disabled', true).trigger('change');
+                  $('#restroIdContainer').hide() ;
+                  $('#restroid').empty() ;
+                }else{
+                  $('#restroid').prop('disabled', false).trigger('change');
+                  $('#restroIdContainer').show() ;
+                  fetchRestaurant() ;
+
                 }
             })
 
@@ -136,10 +194,15 @@
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{
-            let coupon = @json($data) ;
+          let couponRest = @json($restaurants) ;
+          let getRestIds = [] ;
 
-        let getRestId = coupon.restroid ;
-        console.log("Rest " , getRestId)
+          $.each(couponRest , (index, val) =>{
+            getRestIds.push(val.id.toString()) ;
+          })
+
+
+
         $.ajax({
             type : "GET" ,
             url  : "{{ route('rest.fetch_restaurant_list')}}" ,
@@ -152,8 +215,23 @@
                      }));
                    });
                      //! check the select refresh now 
-                     $('#restroid').val(getRestId) ;
                     $('#restroid').select2();
+
+                    $('#restroid').empty();
+                        let selectElement =  document.getElementById('restroid') ;
+                            data.forEach(obj => {
+                            let option = document.createElement('option');
+                            option.value = obj.id;
+                            option.text = obj.name;
+                            if (getRestIds.includes(obj.id.toString())) {
+                                option.selected = true;
+                            }
+                            // Assuming 'selectElement' is your select element
+                            selectElement.appendChild(option);
+                        });
+
+                        $('#restroid').select2();
+                        
                   },
                    error: function(xhr, status, error) {
                      console.error('Error fetching data:', error);

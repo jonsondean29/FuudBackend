@@ -170,8 +170,8 @@
                                    if(data.is_deleted){
 
                                       //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
+                                      const sessionMsg = "{{config('workflow.S4')}}" ;
+                                      NotifyMsg(sessionMsg) ;
 
                                     //! fetch the data 
                                      setTimeout(()=>{

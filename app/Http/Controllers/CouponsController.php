@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
 use App\Models\CouponsModel;
+use App\Models\RestaurantManagementModel;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Calculation\Financial\Coupons;
 
 class CouponsController extends Controller
 {
+    protected $sCouponMapping = 'couponforrestaurant' ;
+
     public function openCouponAddPage(){
 
         return view('add_coupon') ;
@@ -19,28 +24,74 @@ class CouponsController extends Controller
 
         try{
             
-            // dd($req->all()) ;
+
             $sValidatedData = $req->validate([
                 'code' => 'required|string|max:255',
                 'details' => 'nullable',
-                'restroid' => 'required|integer',
+                'restroid' => 'nullable',
                 'startdate' => 'required|date',
                 'enddate' => 'required|date',
                 'discount'  => 'required|integer' ,
-               
+                'noofusage' =>  'required|integer' ,
+                'discounttype'  => 'required|string' ,
+                'markAllRestaurants' => 'nullable' ,
+                'type'  => 'nullable' ,
+
             ]);
 
-            // 'created_at' and 'updated_at' 
+            
+            $sGetallRestroid = [] ;
+
+
+            if(isset($sValidatedData['restroid'])){
+                $sGetallRestroid =  $sValidatedData['restroid'] ;
+            }
+
+            if($sValidatedData['noofusage'] == 0){
+                $sValidatedData['type'] =  'unlimited' ;
+            }
+
+            if(isset($sValidatedData['markAllRestaurants']) && $sValidatedData['markAllRestaurants'] === 'on' ){
+                $sValidatedData['all_restro_selected'] =  '1' ;
+            }
+
+
+            $sValidatedData['restroid'] =  0 ;
 
             $sValidatedData['created_by'] = session('customer_id') ;
-            $sValidatedData['createdon'] = now() ;
+            $sValidatedData['createdon'] = date('Y-m-d' , strtotime($sValidatedData['startdate'])) ;
             $sValidatedData['startdate'] =  date('Y-m-d' , strtotime($sValidatedData['startdate'])) ;
             $sValidatedData['enddate'] = date('Y-m-d' , strtotime($sValidatedData['enddate'])) ;
-            // $sValidatedData['created_at'] = now() ;
-            // $sValidatedData['updated_at'] = now() ;
+
             $sResult = CouponsModel::create($sValidatedData)   ;
 
             if($sResult){
+                
+                if(isset($sValidatedData['markAllRestaurants']) && $sValidatedData['markAllRestaurants'] === 'on' ){
+                    $sGeAllRest  = RestaurantManagementModel::pluck('id')->toArray();
+
+                    foreach ($sGeAllRest as $key => $value) {
+                            $sAdd = DB::table("{$this->sCouponMapping}")
+                                    ->insert([
+                                        'restaurantid' => (int)$value ,
+                                        'couponId'  =>  $sResult->id ,
+                                    ]);
+                    }
+                    
+
+                }else{
+                    foreach ($sGetallRestroid as $key => $value) {
+                        $sAdd = DB::table("{$this->sCouponMapping}")
+                                ->insert([
+                                    'restaurantid' => (int)$value ,
+                                    'couponId'  =>  $sResult->id ,
+                                ]);
+                    }
+                
+
+
+                }
+
                 session(['msg' => config('workflow.S1')]) ;
                 return redirect()->back() ;
             }else{
@@ -100,10 +151,17 @@ class CouponsController extends Controller
             $sResult = CouponsModel::where('id' , $sId )->delete() ;
 
             if($sResult){
-                return response()->json(['status' => true , 'is_deleted'=> true ]) ;
-            }else{
-                return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
+                $sCoupon  = DB::table("{$this->sCouponMapping}")
+                            ->where('couponId' , $sId)->delete() ;
+
+                if($sCoupon){
+                    return response()->json(['status' => true , 'is_deleted'=> true ]) ;
+                }else{
+                    return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
+                }
             }
+
+
 
         }catch(Exception $e){
             
@@ -118,16 +176,39 @@ class CouponsController extends Controller
         try{
             $sId = $req->couponId ;
 
-            $sCoupon = CouponsModel::where('id'  , $sId)->first() ;
+            if(!$sId){
+                return redirect()->route('customer.admin_panel');
+            }
+
+            $sCoupon = CouponsModel::find($sId);
+
+            if ($sCoupon) {
+                $sGetAllRestIds = DB::table($this->sCouponMapping)
+                                    ->where('couponId', $sId)
+                                    ->pluck('restaurantid')
+                                    ->toArray();
+            
+                $sRestDetails = RestaurantManagementModel::whereIn('id', $sGetAllRestIds)
+                                                         ->select('name', 'id')
+                                                         ->get()
+                                                         ->toArray();
+
+                $sFinalArray = [
+                    'coupon' => $sCoupon,
+                    'restaurants' => $sRestDetails
+                ];
+
+  
 
             if($sCoupon){
-                return view('update_coupon_data' , ['data' => $sCoupon]) ;
+                return view('update_coupon_data' , ['data' => $sFinalArray]) ;
             }
             
+        }
         }catch(Exception $e){
-            
+            echo $e->getMessage();die;
             ErrorLogger::logError($e->getMessage());
-            return response()->back() ;
+            return redirect()->back() ;
           }
     }
 
@@ -139,32 +220,118 @@ class CouponsController extends Controller
             $sValidatedData = $req->validate([
                 'code' => 'required|string|max:255',
                 'details' => 'nullable',
-                'restroid' => 'required|integer',
+                'restroid' => 'nullable',
                 'startdate' => 'required|date',
                 'enddate' => 'required|date',
-                'discount'  => 'required|integer' ,
+                'discount'  => 'required' ,
+                'noofusage' =>  'required|integer' ,
+                'discounttype'  => 'required|string' ,
+                // 'markAllRestaurants' => 'nullable' ,
+                'type'  => 'nullable' ,
                
             ]);
+            
+            $sGetallRestroid = [] ;
 
+            // dd($sValidatedData['markAllRestaurants']) ;
+            $sMarkAllRestaurants = $req->markAllRestaurants ;
+
+            if(isset($sValidatedData['restroid'])){
+                $sGetallRestroid =  $sValidatedData['restroid'] ;
+            }
+            // dd($sGetallRestroid) ;
+
+            if($sValidatedData['noofusage'] == 0){
+                $sValidatedData['type'] =  'unlimited' ;
+            }
+
+            if(isset($sMarkAllRestaurants) && $sMarkAllRestaurants  === 'on' ){
+                $sValidatedData['all_restro_selected'] =  '1' ;
+            }
+
+
+            $sValidatedData['restroid'] =  0 ;
+
+            $sValidatedData['created_by'] = session('customer_id') ;
+            $sValidatedData['createdon'] = date('Y-m-d' , strtotime($sValidatedData['startdate'])) ;
             $sValidatedData['startdate'] =  date('Y-m-d' , strtotime($sValidatedData['startdate'])) ;
             $sValidatedData['enddate'] = date('Y-m-d' , strtotime($sValidatedData['enddate'])) ;
           
             $sResult = CouponsModel::where('id' , $sId )->update($sValidatedData)   ;
 
             if($sResult){
-                session(['msg' => config('workflow.S2')]) ;
+
+                $sDeleteOldMapping =  DB::table($this->sCouponMapping)->where('couponId' , $sId )->delete();
+                
+                if( isset($sMarkAllRestaurants)){
+                    $sGeAllRest  = RestaurantManagementModel::pluck('id')->toArray();
+
+                    foreach ($sGeAllRest as $key => $value) {
+                            $sAdd = DB::table("{$this->sCouponMapping}")
+                                    ->insert([
+                                        'restaurantid' => (int)$value ,
+                                        'couponId'  =>   $sId,
+                                    ]);
+                    }
+                    
+
+                }else{
+                    foreach ($sGetallRestroid as $key => $value) {
+                        $sAdd = DB::table($this->sCouponMapping)
+                                ->insert([
+                                    'restaurantid' => (int)$value , 
+                                    'couponId'  =>   $sId ,
+                                ]);
+                    }
+                }
+
+                session(['msg' => config('workflow.S1')]) ;
                 return redirect()->back() ;
             }else{
                 session(['msg' => config('workflow.E1')]) ;
-                return redirect()->back() ;
             }
-
-        }catch(Exception $e){
-           
             
+        }catch(Exception $e){
+            session(['msg' => config('workflow.E2')]) ;
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
           }
 
+    }
+
+
+    //! get restaurants from the ids
+    public function fetchMappedRestuarants(Request $req){
+
+        try{
+
+            // dd($req->all()) ;
+            $sRestID = $req->id ;
+
+            // $sTodaysDate = date('Y-m-d') ;
+
+            $sGetAllCoupons = CouponsModel::leftJoin("{$this->sCouponMapping} as rc",'rc.couponId' , '=' , 'coupons.id')
+                                    ->where('rc.restaurantid'  , $sRestID )
+                                    ->whereRaw('DATE(coupons.startdate) <= ?', [Carbon::now()->toDateString()])
+                                    ->whereRaw('DATE(coupons.enddate) >= ?', [Carbon::now()->toDateString()])
+                                    ->select('rc.restaurantid' ,'coupons.id' ,'coupons.type' ,'coupons.code' ,'coupons.details' ,'coupons.discount','coupons.startdate' , 'coupons.enddate' ,
+                                                'coupons.discounttype' ,'coupons.noofusage' , 'coupons.discounttype')
+                                    ->get()  ;
+            
+
+
+            if($sGetAllCoupons){
+                return response()->json(['status' => true , 'data'=> $sGetAllCoupons ]) ;
+            }else{
+                return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
+            }
+
+        }catch(Exception $e){
+            echo  $e->getMessage();die;
+            session(['msg' => config('workflow.E2')]) ;
+            ErrorLogger::logError($e->getMessage());
+            return redirect()->back() ;
+          }
+        
     }
 }
