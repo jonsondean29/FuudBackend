@@ -48,12 +48,19 @@
 
                             @foreach ($data as $val)
 
-                             {{-- {{ dd( $data ) }} --}}
                             
                                 <form method="POST" action="{{route('ads.modify_ad_data')}}" enctype="multipart/form-data">
                                     @csrf
 
                                     <input  type="hidden" name='ad_id'  value="{{$val->id}}" />
+
+                                    <div class="form-group">
+                                        <label for="restroid">Restaurant <span class="required-indicator">*</span></label>
+                                          <select  id="restroid" class="form-control" name="restroid[]" required style="cursor: pointer;" multiple>
+                                            {{-- <option value="{{$val->restroid}}">{{$val->restName}}</option> --}}
+                                        </select>
+                                    </div>
+
 
                                     <div class="form-group  mt-3">
                                         <label for="title">Ads View</label>
@@ -99,15 +106,24 @@
                                         </div>
                                     
                                     @endif
-
+                                    
 
                                     <div class="form-group   mt-3" id='ad_placement_container'>
-                                        <label for="ad_placement">Ad Placement <span class="required-indicator">*</span></label>
-                                        <select class="form-control" name="ad_placement" id="ad_placement" style='cursor: pointer;'>
-                                            <option value='top' {{ ( $val->ad_placement == 'top') ? 'selected' : '' }}>Top</option>
+                                        <label for="adsposition">Ad Placement <span class="required-indicator">*</span></label>
+                                        <select class="form-control" name="adsposition" id="adsposition" style='cursor: pointer;'>
+                                            {{-- <option value='top' {{ ( $val->ad_placement == 'top') ? 'selected' : '' }}>Top</option>
                                             <option value='bottom' {{ ( $val->ad_placement == 'bottom') ? 'selected' : '' }}>Bottom</option>
                                             <option value='right_side' {{ ( $val->ad_placement == 'right_side') ? 'selected' : '' }}>Right Side</option>
-                                            <option value='left_side' {{ ( $val->ad_placement == 'left_side') ? 'selected' : '' }}>Left Side</option>
+                                            <option value='left_side' {{ ( $val->ad_placement == 'left_side') ? 'selected' : '' }}>Left Side</option> --}}
+                                            
+                                            {{-- @foreach (config('adsmanager') as $keys => $item)
+                                                <option value="{{ $keys}}"  {{  $item === $val->adsposition ? 'Selected' : ''   }} >{{ ucfirst($keys) }}</option>
+                                            @endforeach --}}
+
+                                            @foreach (config('adsmanager') as $keys => $item)
+                                                <option value="{{ $keys }}" {{ $keys == $val->adsposition ? 'selected' : '' }}>{{ ucfirst($keys) }}</option>
+                                            @endforeach
+
                                         </select>
                                         
 
@@ -134,11 +150,21 @@
 
                                     {{-- @endif --}}
 
+                                                    
+                                    <div class="form-group mt-4">
+                                        <label for="startedon">Start Ad On<span class="required-indicator">*</span></label>
+                                        <input type="date" class="form-control" id="startedon" name="startedon" required>
+                                    </div>
+                                        {{-- {{  dd(date('d-m-Y' , strtotime($val->endon))) }} --}}
+                                    <div class="form-group mt-4">
+                                        <label for="endon">End  Ad On </label>
+                                        <input type="date" class="form-control" id="endon" name="endon" >
+                                    </div>
                                         
 
-                                    <div class="form-group  mt-3">
-                                        <label for="url">Target URL <span class="required-indicator">*</span></label>
-                                        <input type="text" class="form-control" id="target_url" name="target_url" value="{{$val->target_url}}"" required>
+                                    <div class="form-group  mt-4">
+                                        <label for="url">Target URL (Optional)</label>
+                                        <input type="text" class="form-control" id="target_url" name="target_url" value="{{$val->target_url}}" >
                                     </div>
                                 
                                     <div class="row mt-2">
@@ -146,9 +172,7 @@
                                             <div class="text-end"><button type="submit" 
                                                     class="btn btn-outline-dark me-3"
                                                 >Update Ad</button>
-                                                    <a
-                                                    class="btn btn-outline-danger"
-                                                    href="{{route('customer.admin_panel')}}">Discard</a></div>
+                                                    <a class="btn btn-outline-danger" href="{{route('customer.admin_panel')}}">Discard</a></div>
                                         </div>
                                     </div>
                                 </form>
@@ -171,6 +195,34 @@
 @push('main_panel_scripts')
 <script>
   $(document).ready(()=>{
+
+            // const endonDate = '{{ date('Y-m-d', strtotime($val->endon)) }}';
+            // $("#endon").val(endonDate);
+
+            let  getDate = @json($data) ;
+    
+            let startOn = "{{ date('d-m-Y', strtotime($data[0]->startedon)) }}";
+            let endOn = "{{ date('d-m-Y', strtotime($data[0]->endon)) }}";
+            console.log(startOn  ,endOn )
+
+
+               flatpickr("#startedon", {
+                    inline: true,
+                    minDate: "today",
+                    dateFormat: "d-m-Y",
+                    defaultDate: startOn ,
+            });
+
+            flatpickr("#endon", {
+                    inline: true,
+                    minDate: "today",
+                    dateFormat: "d-m-Y",
+                    defaultDate:  endOn ,
+            });
+
+
+
+
 
     
     //! call the notification method
@@ -262,105 +314,50 @@
 
     EnableDisabledImages() ;
 
-    // $('#createAdBtn').click((e)=>{
-        
-    //         let adView   = $('#ad_view').val() ;
-    //         const adTitle  = $('#ad_title').val() ;
-    //         const description  = $('#ad_description').val() ;
-    //         const url = $('#target_url').val() ;
-    //         let adPlacement = $('#ad_placement').val() ;
-            
-    //         const addType = $('.ad_type:checked').val();
+    const fetchRestaurant = () =>{
+        let getRest  =  @json($data) ;
+  
 
-    //         let image = $('#adImage').prop('files')[0]; 
-    //     // console.log(addType)
-    //         let msg = '' ;
-    //         let error = false ;
+        getRest = getRest[0].restroid.split(",");
+        console.log(getRest)
 
-    //         if(!url &&  url === ''){
-    //             msg = "TargetUrl Can't  be Empty " ;
-    //             error = true ;
-    //         }
+        $.ajax({
+            type : "GET" ,
+            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+            success:(data)=>{
+                  //! Iterate over the received data and append options to select box
+                   $.each(data, function(index, item) {
+                     $('#restroid').append($('<option>', {
+                       value: item.id,
+                       text: item.name
+                     }));
+                   });
+                     //! check the select refresh now 
+                    $('#restroid').select2();
 
+                    $('#restroid').empty();
+                        let selectElement =  document.getElementById('restroid') ;
+                            data.forEach(obj => {
+                            let option = document.createElement('option');
+                            option.value = obj.id;
+                            option.text = obj.name;
+                            if (getRest.includes(obj.id.toString())) {
+                                option.selected = true;
+                            }
+                            // Assuming 'selectElement' is your select element
+                            selectElement.appendChild(option);
+                        });
 
-    //         if(!adTitle &&  adTitle === ''){
-    //             msg = "Ad Title Can't  be Empty " ;
-    //             error = true ;
-    //         }
-
-
-    //         if(adView === 'banner'){
-    //             // console.log(image)
-    //             if(image === ''){
-    //                     console.log("Sdfs " ,image)
-    //                     msg = "Banner Image Can't  be Empty " ;
-    //                     NotifyMsg(msg , 3200) ;
-    //                     return false ;
-    //                 }
-    //         }else{
-    //             console.log($('#image_type').val()) ;
-    //             // if($('#image_type').val() === 'imageType'){
-    //                 if($('#image_type').is(':checked')){
-
-    //                     if(image === ''){
-                            
-    //                         msg = "Ad Image Can't  be Empty " ;
-    //                         NotifyMsg(msg , 3200) ;
-    //                         return false ;
-    //                     }
-    //             }else{
-    //                 if(!description &&  description === ''){
-    //                     msg = "Ad Description Can't  be Empty " ;
-    //                     error = true ;
-    //                 }
-    //             }
-
-    //         }
-
-    //         if(error){
-    //            NotifyMsg(msg , 3200) ;
-    //            return false ;
-    //         }
-
-    //         let formData = new FormData() ;
-            
-    //         formData.append('ad_view' , adView) ;
-    //         formData.append('ad_title' , adTitle) ;
-    //         formData.append('ad_description' , description) ;
-    //         formData.append('target_url' , url) ;
-    //         formData.append('ad_placement' , adPlacement) ;
-    //         formData.append('ad_image' , image) ;
-    //         formData.append('ad_type' , addType) ; 
-    //         formData.append('_token', "{{csrf_token()}}");
-
-            
-    //         console.log("SDf " ,formData ) ;
-    //         $.ajax({
-    //             type:"POST" ,
-    //             url :"{{route('ads.register_newly_created_ads')}}" ,
-    //             data : formData ,
-    //             processData: false,
-    //             contentType: false,
-    //             success:(data)=>{
-
-    //                 if(data.status){
-    //                     NotifyMsg('Ad Created Successfully' , 3000) ;
-
-    //                     window.location.href= "{{route('ads.open_ads_view')}}" ;
-    //                     return false ;
-    //                 }
-
-    //                 if(data.status ===  false ){
-    //                     NotifyMsg(data.msg , 3200) ;
-    //                     return false ;
-    //                 }
-
-                
-    //             }
-    //         })
-    // })
-
-
+                        $('#restroid').select2();
+                        
+                  },
+                   error: function(xhr, status, error) {
+                     console.error('Error fetching data:', error);
+                  }
+        })
+   }
+  
+   fetchRestaurant() ;
 
   })
 </script>

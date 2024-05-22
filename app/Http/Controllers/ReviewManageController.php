@@ -85,10 +85,13 @@ class ReviewManageController extends Controller
 
             try{
 
+                // dd($req->all()) ;
+
                 $sReview = DB::table('restaurantreview')->insert([
                     'userid' => '0' ,
                     'userName' => $req->userName ,
                     'restaurantid' => $req->rest_id ,
+                    'rating'  =>  number_format((float)$req->rating2 , 1, '.', '') , 
                     'comments' => $req->comments ,
                     'createdon' => now() , 
                     'parentuserid' => session('customer_id') ,

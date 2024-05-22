@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
 use App\Models\AdsManagementModel;
+use App\Models\RestaurantManagementModel;
+use App\Models\RestaurantUserModel;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,13 +23,16 @@ class AdsManagementController extends Controller
     public function registerNewCreatedAds(Request $req){
 
         try{
+            // dd($req->all()) ;
 
             $sGetTitle = $req->ad_title ;
             $sGetDescription = $req->ad_description ? $req->ad_description : "N/A" ;
             $sGetView = $req->ad_view ;
             $sGetType = $req->ad_type ;
             $sGetTargetUrl = $req->target_url ;
-            $sGetPlacement =  $sGetView == 'banner' ? "" : $req->ad_placement ;
+            $sGetPlacement =  $sGetView == 'banner' ? "" : $req->adsposition ;
+            $startDate = $req->startedon ;
+            $endDate = $req->endon ;
 
             $sGetSelector = '' ;
 
@@ -43,13 +48,21 @@ class AdsManagementController extends Controller
             }
 
             $sAdModel = new AdsManagementModel() ;
+
+            $sAdModel->restroid =     $req->restroid  ;
             $sAdModel->ad_title =     $sGetTitle  ;
             $sAdModel->ad_description =   $sGetDescription ;
             $sAdModel->ad_view =     $sGetView   ;
             $sAdModel->ad_type = $sGetView == 'banner' ? "imageType" : 'textType' ;
             $sAdModel->target_url = $sGetTargetUrl  ;
-            $sAdModel->ad_placement  = $sGetPlacement  ;
+            $sAdModel->adsposition  = $sGetPlacement  ;
             $sAdModel->ad_placement_selector =  $sGetSelector ;
+
+            $sAdModel->startedon =  date('Y-m-d' , strtotime($startDate)) ;
+            $sAdModel->endon =    date('Y-m-d' , strtotime($endDate)) ;;
+
+            $sAdModel->createdon  =  now() ;
+            $sAdModel->isactive =  1 ;
 
 
             if ($req->file('ad_image')) {
@@ -146,11 +159,60 @@ class AdsManagementController extends Controller
     }
 
     public function updateAdpageOpen(Request $req){
+        try{
 
-        $sId = $req->query('adId') ;
-        $sAdModel =  AdsManagementModel::where('id' , $sId)->get() ;
+            $sId = $req->query('adId') ;
 
-        return view('ads.update_selected_ad' , ['data' => $sAdModel ]) ;
+            if(!$sId){
+                return redirect()->route('customer.admin_panel') ;
+            }
+
+            $sAdModel =  AdsManagementModel::leftJoin('restaurants as rest', function($join) {
+                            $join->whereRaw('FIND_IN_SET(rest.id, restroads.restroid)');
+                        })
+                        ->select(
+                            'restroads.id',
+                            'restroads.restroid',
+                            'restroads.ad_title',
+                            'restroads.ad_description',
+                            'restroads.ad_view',
+                            'restroads.ad_image' ,
+                            'restroads.adsposition' ,
+                            'restroads.ad_type' ,
+                            'restroads.startedon' ,
+                            'restroads.endon' ,
+                            DB::raw('GROUP_CONCAT(rest.name ORDER BY rest.name ASC) as restNames')
+                        )
+                        ->where('restroads.id', $sId)
+                        ->groupBy(
+                            'restroads.id',
+                            'restroads.ad_title',
+                            'restroads.restroid',
+                            'restroads.ad_view',
+                            'restroads.ad_description' ,
+                            'restroads.ad_image' ,
+                            'restroads.ad_description' , 
+                            'restroads.adsposition' ,
+                            'restroads.ad_type' ,
+                            'restroads.startedon' ,
+                            'restroads.endon' ,
+                        )
+                        ->get();
+            
+            
+
+                    // dd($sAdModel) ;
+
+
+
+            return view('ads.update_selected_ad' , ['data' => $sAdModel ]) ;
+            
+        }catch(Exception $e){
+            echo $e->getMessage();die;
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false  ,'msg' => config('workflow.E2') ]) ;
+
+        }
 
     }
 
@@ -160,16 +222,20 @@ class AdsManagementController extends Controller
             try{
                 $sAdID = $req->ad_id ;
 
-                // dd($req->all()) ;
-                $sAdModel =  AdsManagementModel::where('id' , $sAdID)->first() ;
 
+                $sAdModel =  AdsManagementModel::where('id' , $sAdID)->first() ;
+            
                 $sGetTitle = $req->ad_title ;
                 $sGetDescription = $req->ad_description ? $req->ad_description : "N/A" ;
                 $sGetView = $req->ad_view ;
                 $sGetType = $req->ad_type ;
                 $sGetTargetUrl = $req->target_url ;
-                $sGetPlacement =  $sGetView == 'banner' ? "" : $req->ad_placement ;
-                // $sGetImage = $req->ad_image ;
+                $sGetPlacement =  $sGetView == 'banner' ? "" : $req->adsposition ;
+                $startDate = $req->startedon ;
+                $endDate = $req->endon ;
+                $sRestroIds = implode(',' ,$req->restroid )  ;
+                
+    
                 $sGetSelector = '' ;
     
     
@@ -183,17 +249,23 @@ class AdsManagementController extends Controller
                         }
                 }
     
-
+                $sAdModel->restroid =     $sRestroIds   ;
                 $sAdModel->ad_title =     $sGetTitle  ;
                 $sAdModel->ad_description =   $sGetDescription ;
                 $sAdModel->ad_view =     $sGetView   ;
 
                 $sGetTypeMain =  $sGetView == 'banner'  ? "imageType" : $sGetType ;
-                // dd($sGetType) ;
+
                 $sAdModel->ad_type = $sGetTypeMain ;
                 $sAdModel->target_url = $sGetTargetUrl  ;
-                $sAdModel->ad_placement  = $sGetPlacement  ;
+                $sAdModel->adsposition  = $sGetPlacement  ;
                 $sAdModel->ad_placement_selector =  $sGetSelector ;
+
+                $sAdModel->startedon =  date('Y-m-d' , strtotime($startDate)) ;
+                $sAdModel->endon =    date('Y-m-d' , strtotime($endDate)) ;;
+    
+                $sAdModel->createdon  =  now() ;
+                $sAdModel->isactive =  1 ;
     
                 if($sGetTypeMain != 'textType'){
                     if ($req->file('ad_image')) {
@@ -248,8 +320,9 @@ class AdsManagementController extends Controller
     
                 $sResult = false ;
     
-                $sRevModel  = DB::table('smart_ads')->where('id', $sReviewId) ;
-    
+                $sRevModel  = DB::table('restroads')->where('id', $sReviewId) ;
+
+
                 if($sDisabled === 'play'){
                   $sResult =   $sRevModel->update([
                         'is_disabled' => '1'
@@ -259,7 +332,7 @@ class AdsManagementController extends Controller
                         'is_disabled' => '0'
                     ]) ;
                 }
-    
+                
                         
                 if($sResult){
                     return response()->json(['status' => true ]) ;
@@ -268,9 +341,39 @@ class AdsManagementController extends Controller
                 }
     
                 }catch(Exception $e){
+                    echo  $e->getMessage();die;
                     ErrorLogger::logError($e->getMessage());
                     return response()->json(['status' => false ,  'msg' => config('workflow.E2') ]) ;
                         
                 }
+        }
+
+
+        public function getAllMappedRestuarants(Request $req){
+            
+
+            try{
+
+                $sAdModel =  AdsManagementModel::where('id' , $req->id)->select('restroid')->first() ;
+
+                $sRestroids =  explode(',' ,  $sAdModel->restroid) ;
+  
+
+                $sRestaurasnts = RestaurantManagementModel::whereIn('id' , $sRestroids)->select('id','name')->get() ;
+
+
+                if($sRestaurasnts){
+                    return response()->json(['status' => true   , 'data' => $sRestaurasnts ]) ;
+                }else{
+                    return response()->json(['status' => false ,  'msg' => config('workflow.E1')]) ;
+                }
+             
+            }catch(Exception $e){
+                echo  $e->getMessage();die;
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false ,  'msg' => config('workflow.E2') ]) ;
+                    
+            }
+
         }
 }
