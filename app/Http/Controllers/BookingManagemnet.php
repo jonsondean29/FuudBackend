@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\CssSelector\Node\FunctionNode;
 
+use function Laravel\Prompts\table;
+
 class BookingManagemnet extends Controller
 {
 
@@ -63,6 +65,8 @@ class BookingManagemnet extends Controller
     
     //! book table as a guest user
     public function bookTableUserGuests(Request $req){
+
+        // dd($req->all()) ;
 
 
         try{
@@ -116,6 +120,15 @@ class BookingManagemnet extends Controller
             
             
             if($sRegUser->reg_user_id){
+
+                      //! apply the coupon here
+                    $sCoup = DB::table('couponsuses')
+                            ->insert([
+                                'couponid' => $req->restCouponId ,
+                                'userid'  =>  $sRegUser->reg_user_id ,
+                                'createdon' => date('Y-m-d H:i:s') ,
+                                'updatedon' => date('Y-m-d H:i:s')
+                            ]);
                 
                 $sBook = new BookingManagemnetModel() ;
                 $sBook->user_id = $sRegUser->reg_user_id ;

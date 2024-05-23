@@ -2,6 +2,134 @@
 
 @section('main_panel_container')
 
+<style>
+    .coupon-list {
+        list-style-type: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-around;
+    }
+
+    .coupon-item {
+        width: 300px ;
+        margin-bottom: 20px;
+    }
+
+    .coupon-card {
+        /* background: linear-gradient(135deg, #7158fe, #9d4de6); */
+        /* background: linear-gradient(135deg, #7f69fb, #aa68e9); */
+        background: linear-gradient(135deg, #a996fe, #be8afd); 
+        color: #fff;
+        text-align: center;
+        padding: 40px 80px;
+        border-radius: 15px;
+        box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+        transition: background 0.3s ease-in-out;
+    }
+
+
+
+    .coupon-card.selected {
+        background: linear-gradient(135deg, #7158fe, #983cee); 
+    }
+
+    /* .coupon-card.not-selected {
+        background: linear-gradient(135deg, #b8a8fe, #c49af9); 
+    } */
+
+    .logo {
+        width: 80px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .coupon-card h3 {
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 40px;
+    }
+
+    .coupon-card p {
+        font-size: 15px;
+    }
+
+    .coupon-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    .circle1,
+    .circle2 {
+        background: #f0fff3;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .circle1 {
+        left: -25px;
+    }
+
+    .circle2 {
+        right: -25px;
+    }
+
+    .coupon-card-header {
+        background-color: #f0f9ff;
+    }
+    .coupon-card-header:hover {
+        background-color: #d9ebf7;
+    }
+    .coupon-card-body {
+        max-height: 300px; 
+        overflow-y: auto; 
+        transition: max-height 0.3s ease-in-out;
+    }
+    .collapse.show {
+        max-height: 500px;
+    }
+
+    /* Ensure the accordion stays within the container */
+    #accordion {
+        overflow-y: auto; 
+    }
+
+    .coupon-list {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .coupon-item {
+        margin-bottom: 20px;
+    }
+
+    .coupon-card {
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    /* Ensure radio buttons are displayed inline */
+    .coupon-row {
+        display: flex;
+        align-items: center;
+    }
+
+
+    .coupon-row input[type="radio"] {
+        margin-right: 10px;
+    }
+
+</style>
+
 {{--! some custom css styles  --}}
 <style>
 
@@ -129,79 +257,106 @@
                                                 {{-- <p class="mt-2 mb-2 alert " id='availableTimeSlotMsg'></p>
                                                 <div class="row" id="timeSlots"></div> --}}
 
-                                                {{--! time slots for selected restaurant here  --}}
-                                                <div class="w-100" id='reservAvalSlugTimeSlots' style="display:none; margin: 0 -3rem 0 0;">
-                                                        <div class="row ">
-                                                            <div class="col-md-15 p-0">
-                                                                <div class="login-card login-dark">
-                                                                    <div class="col-md-15 mx-auto">
-                                                                        <!-- data for the the timeslots show here  -->
-                                                                        <div class="card">
-                                                                            <div class="card-body">
-                                                                                <div class="row  g-4" id="reservMainSlotContainer">
+                                                {{--! ====================Applying the Coupons here =========================
+                                                    =========================================================================  --}}
 
-                                                                                    <div class="col-12">
-                                                                                        <h6 id ='reservAvailDayName'>Saturday, 4 May</h6>
-                                                                                    </div>
 
-                                                                                <div class="row  g-4" id='reservAvailTimeSlotContainer'>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="card">
-                                                                                            <div class="card-body">
-                                                                                                <div
-                                                                                                    class="widget-content text-center mx-auto">
-                                                                                                    <div>
-                                                                                                        <h6>18:00</h6><span
-                                                                                                            class="f-light">Dining
-                                                                                                            Room</span>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
 
-                                                                                </div>
-                                                                            </div>
-
+                                                            <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
+                                                                <div class="accordion-item">
+                                                                    <h2 class="accordion-header" id="flush-headingThree">
+                                                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+                                                                            View Coupons
+                                                                        </button>
+                                                                    </h2>
+                                                                    <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree" data-bs-parent="#couponsAccordiansCollapse">
+                                                                        <div class="accordion-body">
+                                                                  
+                                                                            <ul class="coupon-list" id="restcouponListAccordian">
+                                                                                
+                                                                            </ul>
+                                                                            {{-- <i class="fa-solid fa-eraser"></i> --}}
+                                                                            <button class='btn btn-outline-dark btn-xs' id='clearCoupons'>Clear</button>
                                                                         </div>
-
-                                                                    {{--! add the other cards for the time slots here  --}}
-                                                                        <div class="">
-                                                                            <div class="card-header">
-                                                                                Other dates with available Time
-                                                                            </div>
-
-                                                                        
-                                                                    
-                                                                    {{--! to fetch and predict the future 7  dates   --}}
-                                                                    <div id="predictionArrayContainer">
-                                                                        {{-- <div class="card"> --}}
-                                                                            {{-- <div class="card-body"> --}}
-                                                                                <div class="row  g-4">
-                                                                                    <div class="col-md-12">
-                                                                                        <h6 id='predictionArrayDayHeader'></h6>
-                                                                                    </div>
-
-                                                                                    {{-- <div class="col-md-2">
-                                                                                        <div class="card alert-dark">
-                                                                                            <div class="card-body">
-                                                                                                <div
-                                                                                                    class="widget-content text-center mx-auto">
-                                                                                                    <div>
-                                                                                                        <h6></h6><span
-                                                                                                            class="text-white"></span>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div> --}}
-
-                                                                                </div>
-                                                                            {{-- </div> --}}
-                                                                        {{-- </div> --}}
                                                                     </div>
-                                                </div>
+                                                                </div>
+                                                            </div>
+                                                            
+
+
+                                                                        {{--! time slots for selected restaurant here  --}}
+                                                                        <div class="w-100" id='reservAvalSlugTimeSlots' style="display:none; margin: 0 -3rem 0 0;">
+                                                                                <div class="row ">
+                                                                                    <div class="col-md-15 p-0">
+                                                                                        <div class="login-card login-dark">
+                                                                                            <div class="col-md-15 mx-auto">
+                                                                                                <!-- data for the the timeslots show here  -->
+                                                                                                <div class="card">
+                                                                                                    <div class="card-body">
+                                                                                                        <div class="row  g-4" id="reservMainSlotContainer">
+
+                                                                                                            <div class="col-12">
+                                                                                                                <h6 id ='reservAvailDayName'>Saturday, 4 May</h6>
+                                                                                                            </div>
+
+                                                                                                        <div class="row  g-4" id='reservAvailTimeSlotContainer'>
+                                                                                                            <div class="col-md-6">
+                                                                                                                <div class="card">
+                                                                                                                    <div class="card-body">
+                                                                                                                        <div
+                                                                                                                            class="widget-content text-center mx-auto">
+                                                                                                                            <div>
+                                                                                                                                <h6>18:00</h6><span
+                                                                                                                                    class="f-light">Dining
+                                                                                                                                    Room</span>
+                                                                                                                            </div>
+                                                                                                                        </div>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                        </div>
+
+                                                                                                        </div>
+                                                                                                    </div>
+
+                                                                                                </div>
+
+                                                                                            {{--! add the other cards for the time slots here  --}}
+                                                                                                <div class="">
+                                                                                                    <div class="card-header">
+                                                                                                        Other dates with available Time
+                                                                                                    </div>
+
+                                                                                                
+                                                                                            
+                                                                                            {{--! to fetch and predict the future 7  dates   --}}
+                                                                                            <div id="predictionArrayContainer">
+                                                                                                {{-- <div class="card"> --}}
+                                                                                                    {{-- <div class="card-body"> --}}
+                                                                                                        <div class="row  g-4">
+                                                                                                            <div class="col-md-12">
+                                                                                                                <h6 id='predictionArrayDayHeader'></h6>
+                                                                                                            </div>
+
+                                                                                                            {{-- <div class="col-md-2">
+                                                                                                                <div class="card alert-dark">
+                                                                                                                    <div class="card-body">
+                                                                                                                        <div
+                                                                                                                            class="widget-content text-center mx-auto">
+                                                                                                                            <div>
+                                                                                                                                <h6></h6><span
+                                                                                                                                    class="text-white"></span>
+                                                                                                                            </div>
+                                                                                                                        </div>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                            </div> --}}
+
+                                                                                                        </div>
+                                                                                                    {{-- </div> --}}
+                                                                                                {{-- </div> --}}
+                                                                                            </div>
+                                                                        </div>
 
                                                                     </div>
                                                                 </div>
@@ -426,6 +581,9 @@
                                                     formDataGuest.append('_token' , "{{csrf_token()}}")
                                                     formDataGuest.append('availFlag' , true )
 
+                                                    let selectedCoupon = document.querySelector('input[name="restCoupon"]:checked');
+                                                    formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
+
                                                     
                                                     console.log(formDataGuest) ;
 
@@ -563,6 +721,85 @@
 
                                 });
 
+
+                //!============================================================================================
+                //!============================================================================================ 
+                //!            fetch all the coupons to the mapped restauranrts 
+                //!============================================================================================
+                //!============================================================================================
+
+
+                function fetchRestaurentCoupons(restId ){
+
+                    const params =  {
+                        id: restId ,
+                    };
+
+                    let couoponListAccordian = $('#restcouponListAccordian') ;
+
+                    couoponListAccordian.empty()  ;
+
+                    $('#couponsAccordiansCollapse').show() ;
+
+                    axios.get("{{route('coupons.fetch_mapped_restaurants_coupons')}}" , {params}).then((response)=>{
+                        let Data  = response.data ;
+                        coupons = Data.data ;
+                        // console.log(coupons)
+
+
+
+                        $('#clearCoupons').click((e)=>{
+                            e.preventDefault() ;
+                            let radios = document.querySelectorAll('input[name="coupon"]');
+                            radios.forEach(function(radio) {
+                                radio.checked = false;
+                            });
+
+                            const couponCards = document.querySelectorAll('.coupon-card');
+                                   
+                                   couponCards.forEach(card => {
+                  
+                                    card.classList.remove('selected');
+                                       
+                                   
+                                })
+                        })
+
+                        //! appeding the coupons data here 
+                        $.each(coupons , (index,val)=>{
+                            let template = `   <li class="coupon-item"  data-coupon-id='${val.id}'>
+                                                    <div class="coupon-card" id="${index + 1}">
+                                                         <div class="circle1"></div>
+                                                         <div class="circle2"></div>
+                                                         <h6>${val.code}</h6>
+                                                         <p style='font-size:0.6rem;'>${val.discount} ${val.discounttype === 'precent' ? '%' : 'Amount' } Discount </p>
+                                                         <div class="coupon-row">
+                                                             <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id='couponSelect' data-id =${index + 1} />
+                                                        </div>
+                                                    </div>
+                                                </li>`;
+                            couoponListAccordian.append(template) ;
+                        })
+                                    $(document).on('click' , '#couponSelect',(e)=>{
+
+                                        let selectedId = $(e.target).data('id') ;
+                                        const couponCards = document.querySelectorAll('.coupon-card');
+                                   
+                                                couponCards.forEach(card => {
+                                                    if (parseInt(card.id) === selectedId) {
+                                                        card.classList.add('selected');
+                                                        card.classList.remove('not-selected');
+                                                    } else {
+                                                        card.classList.remove('selected');
+                                                        card.classList.add('not-selected');
+                                                    }
+                                                });
+                                    })
+
+                    })
+
+                }
+
         function submitGuestFormData(isRegister ='0'){
             
             //! restaurant change functionality with its time avail slots
@@ -603,6 +840,8 @@
                     const { monthName, date: day  , year} = getMonthNameAndDate(getDefaultDate);
                    // console.log(getDayWithDate , monthName , day , year);
                     
+                    fetchRestaurentCoupons(restaurant , getDefaultDate) ;
+                   
                     //! fetch time slot with the restaurant id
                     fetchRestSlotsWithDate(restaurant , getDayWithDate , monthName , day , year , getDefaultDate  ) ;
 
@@ -621,6 +860,8 @@
                 
                 }
             });
+
+            
 
             function getDayWithSelectedDate(getSelectedDate){
                         //! get the day with selected date
@@ -867,7 +1108,7 @@
         }
         
         //! manage timer
-        manageBookingTimer() ;
+        // manageBookingTimer() ;
         
 
         //! exit form button

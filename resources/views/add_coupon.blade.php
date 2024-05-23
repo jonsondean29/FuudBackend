@@ -37,10 +37,15 @@
                         <form id='couponForm'  method="post" action="{{route('coupon.register_coupon_restaurants')}}" enctype="multipart/form-data">
                           @csrf
 
-
                           <div class="form-group">
+                            <label for="code">Choose All Restaurants </label>
+                            <input type="checkbox"  data-toggle="toggle" data-onstyle="info" name='markAllRestaurants' id='markAllRestaurants'>
+                          </div>
+                   
+
+                          <div class="form-group mt-3" id='restroIdContainer'>
                             <label for="restroid">Restaurant <span class="required-indicator">*</span></label>
-                              <select  id="restroid" class="form-control" name="restroid" required>
+                              <select  id="restroid" class="form-control" name="restroid[]" required multiple>
                             </select>
                           </div>
 
@@ -49,21 +54,29 @@
                                <input type="text" class="form-control" id="code" name="code" placeholder='TEST10' required >
                              </div>
 
-                             <div  class="input-group-wrapper mt-3">
-                                <lable for='discount'>Discount  <span class="required-indicator">*</span></lable>
-                                    <div class="input-group ">
-                                       
-                                        <input class="form-control" type="number"  id="discount" name='discount'>
-                                        <label class="input-group-text mb-0">%</label>
-                                    </div>
-        
-                              
+                             <div class="input-group-wrapper mt-3">
+                              <label for="discount">Discount <span class="required-indicator">*</span></label>
+                              <div class="input-group">
+                                <input class="form-control" type="number" id="discount" name="discount" placeholder="Enter Discount Value">
+                                <select class="input-group-text mb-0" id="discount-type" name="discounttype" style="cursor: pointer;">
+                                  <option value="percent">%</option>
+                                  <option value="amount">Amount</option>
+                                </select>
                               </div>
-
+                            </div>
+                            
                              <div class="form-group mt-3">
                                 <label for="details">Coupon Details <span class="text-secondary">(Optional)</span></label>
                                 <input type="text" class="form-control" id="details" name="details"  >
                               </div>
+
+
+                              <div class="form-group mt-3">
+                                <p class="alert alert-warning">Enter Zero (0) for Unlimited Usage upto the date period .</p>
+                                <label for="details">Coupon Usage Limit </label>
+                                <input type="number" class="form-control" min='0'  id="noofusage" name="noofusage"  >
+                              </div>
+ 
  
                               <div class="form-group mt-3">
                                 <label for="startdate">Start Date  <span class="required-indicator">*</span></label>
@@ -76,13 +89,13 @@
                               </div>
 
                              
-                              <div class="row mt-3">
+                              <div class="row mt-4">
                                 <div class="col">
                                     <div class="text-end"><button type="submit"
-                                            class="btn btn-primary me-3"
-                                           >Save</button>
+                                            class="btn btn-outline-dark me-3"
+                                           >Create</button>
                                             <a
-                                            class="btn btn-danger"
+                                            class="btn btn-outline-danger"
                                             href="{{route('customer.admin_panel')}}">Discard</a></div>
                                 </div>
                             </div>
@@ -100,6 +113,8 @@
 @endsection
 
 @push('main_panel_scripts')
+<link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/css/bootstrap4-toggle.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
 <script>
   $(document).ready(()=>{
 
@@ -111,16 +126,33 @@
                 }
             })
 
+            $('#markAllRestaurants').change(function() {
+                let isChecked =   $(this).prop('checked') ;
+                // console.log("sdfd " , isChecked ) ;
+                if(isChecked){
+                  $('#restroid').prop('disabled', true).trigger('change');
+                  $('#restroIdContainer').hide() ;
+                  $('#restroid').empty() ;
+                }else{
+                  $('#restroid').prop('disabled', false).trigger('change');
+                  $('#restroIdContainer').show() ;
+                  fetchRestaurant() ;
+
+                }
+            })
 
                   
         flatpickr("#startdate", {
-				dateFormat: "d-m-Y",
-				defaultDate: 'today',
+          dateFormat: "d-m-Y",
+          minDate: "today",
+          defaultDate: 'today',
+        
 				});
 
 
             flatpickr("#enddate", {
             dateFormat: "d-m-Y",
+            minDate: "today",
             defaultDate: "today",
             });
 

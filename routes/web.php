@@ -302,6 +302,8 @@ Route::controller(CouponsController::class)->group(function(){
     Route::post('remove-coupons-for-restaurant' ,'removeCouponForRestaurant')->name('coupon.remove_coupon_for_restaurant') ;
     Route::get('update-coupon-data' ,'updateSingleCouponData')->name('coupon.update_coupon_data_single') ;
     Route::post('modify-coupon-sinlge-data' ,'modifySingleCouponData')->name('coupon.modify_coupon_restaurants') ;
+    Route::get('fetch-restaurant-coupons' ,'fetchMappedRestuarants')->name('coupons.fetch_mapped_restaurants_coupons') ;
+    
     
     
 })->middleware(SanitizeInput::class);
