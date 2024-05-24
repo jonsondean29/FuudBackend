@@ -108,9 +108,9 @@ class EndUserBookingController extends Controller
     public function showEndUserSuccessfullPage(Request $req){
 
         $sBookingId =  $req->query('bookId') ;
-        // if(!$sBookingId){
-        //     return response('Page Not Found!!', 404);
-        // }
+        if(!$sBookingId){
+            return response('Page Not Found!!', 404);
+        }
 
         $sGetuser = DB::table("fuud_registered_users as reg")->leftJoin("fuud_booking_management as book" , 'reg.reg_user_id','=','book.user_id')
                     ->leftJoin('restaurants as rest' ,'rest.id','=','reg.rest_id')
