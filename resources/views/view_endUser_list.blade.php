@@ -221,7 +221,7 @@
                                     "emptyTable": "No data available"
                                 },
                                 "fnRowCallback": function(nRow, aData, iDisplayIndex) {
-                                    // Dynamically generate Sr No
+
                                     $("td:first", nRow).html(iDisplayIndex + 1);
                                     return nRow;
                                 },

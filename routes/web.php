@@ -9,6 +9,7 @@ use App\Http\Controllers\CommunityPostController;
 use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
+use App\Http\Controllers\PDFController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RestaurantManagement;
 use App\Http\Controllers\RestaurantUserController;
@@ -426,3 +427,19 @@ Route::controller(CommunityPostController::class)->group(function(){
 
 
 // *=============== reviews  configuration end here=========================
+
+
+
+// *=============== PDF  configuration start here=========================
+
+Route::controller(PDFController::class)->group(function(){
+    
+    Route::get('booking-invoice-pdf', 'printUserInvoice' )->name('pdf.invoice_pdf') ;
+    
+})->middleware(SanitizeInput::class);
+
+
+
+// *=============== PDF  configuration ends here=========================
+
+

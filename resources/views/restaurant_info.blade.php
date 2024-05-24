@@ -207,6 +207,9 @@
          
         </div>
     </div>
+    {{-- <button onclick="printPage()">Print Page</button> --}}
+
+
     <!-- Container-fluid Ends-->
 </div>
 
@@ -219,6 +222,8 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
+
+
 
 <script>
 

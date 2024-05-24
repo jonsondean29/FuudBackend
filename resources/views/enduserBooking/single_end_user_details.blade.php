@@ -79,7 +79,7 @@ table.dataTable.no-border thead th {
       <div class="page-title">
         <div class="row">
           <div class="col-6">
-            <h4>End User Details</h4>
+            <h4>User Details</h4>
           </div>
           <div class="col-6">
             <ol class="breadcrumb">
