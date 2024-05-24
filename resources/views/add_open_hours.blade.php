@@ -71,7 +71,7 @@ input:disabled {
                                       <div class="row">
                                             <div class="col-4 day-checkbox">
                                                 <div class="form-check form-switch">
-                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultMonday" onclick="toggleTimes('monday')">
+                                                    <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultMonday" onclick="toggleTimes('monday')">
                                                     <label class="form-check-label" for="flexSwitchCheckDefaultMonday">OFF</label>
                                                     <label class="form-check-label" for="monday_startTime">Monday</label>
                                                 </div>
@@ -88,7 +88,7 @@ input:disabled {
                                 <div class="row">
                                         <div class="col-4 day-checkbox">
                                             <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultTuesday" onclick="toggleTimes('tuesday')">
+                                                <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultTuesday" onclick="toggleTimes('tuesday')">
                                                 <label class="form-check-label" for="flexSwitchCheckDefaultTuesday">OFF</label>
                                                 <label class="form-check-label" for="tuesday_startTime">Tuesday</label>
                                             </div>
@@ -105,7 +105,7 @@ input:disabled {
                                     <div class="row">
                                         <div class="col-4 day-checkbox">
                                             <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultWednesday" onclick="toggleTimes('wednesday')">
+                                                <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultWednesday" onclick="toggleTimes('wednesday')">
                                                 <label class="form-check-label" for="flexSwitchCheckDefaultWednesday">OFF</label>
                                                 <label class="form-check-label" for="wednesday_startTime">Wednesday</label>
                                             </div>
@@ -125,7 +125,7 @@ input:disabled {
                                         <div class="row">
                                             <div class="col-4 day-checkbox">
                                                 <div class="form-check form-switch">
-                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultThursday" onclick="toggleTimes('thursday')">
+                                                    <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultThursday" onclick="toggleTimes('thursday')">
                                                     <label class="form-check-label" for="flexSwitchCheckDefaultThursday">OFF</label>
                                                     <label class="form-check-label" for="thursday_startTime">Thursday</label>
                                 
@@ -143,7 +143,7 @@ input:disabled {
                                        <div class="row">
                                         <div class="col-4 day-checkbox">
                                             <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultFriday" onclick="toggleTimes('friday')">
+                                                <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultFriday" onclick="toggleTimes('friday')">
                                                 <label class="form-check-label" for="flexSwitchCheckDefaultFriday">OFF</label>
                                                 <label class="form-check-label" for="friday_startTime">Friday</label>
                                             </div>
@@ -159,7 +159,7 @@ input:disabled {
                                         <div class="row">
                                             <div class="col-4 day-checkbox">
                                                 <div class="form-check form-switch">
-                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSaturday" onclick="toggleTimes('saturday')">
+                                                    <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultSaturday" onclick="toggleTimes('saturday')">
                                                     <label class="form-check-label" for="flexSwitchCheckDefaultSaturday">OFF</label>
                                                     <label class="form-check-label" for="saturday_startTime">Saturday</label>
                                                 </div>
@@ -175,7 +175,7 @@ input:disabled {
                                         <div class="row">
                                             <div class="col-4 day-checkbox">
                                                 <div class="form-check form-switch">
-                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefaultSunday" onclick="toggleTimes('sunday')">
+                                                    <input class="form-check-input" type="checkbox" style="cursor:pointer;"" id="flexSwitchCheckDefaultSunday" onclick="toggleTimes('sunday')">
                                                     <label class="form-check-label" for="flexSwitchCheckDefaultSunday">OFF</label>
                                                     <label class="form-check-label" for="sunday_startTime">Sunday</label>
                                                 </div>
@@ -200,8 +200,8 @@ input:disabled {
                             <div class="row mt-2">
                                 <div class="col">
                                     <div class="text-end">
-                                     <button type="submit" class="btn btn-primary">Save</button>
-                                        <a href="{{route('customer.admin_panel')}}" class="btn btn-danger">Discard</a>
+                                     <button type="submit" class="btn btn-outline-primary">Save</button>
+                                        <a href="{{route('customer.admin_panel')}}" class="btn btn-outline-danger">Discard</a>
                                             </div>
                                 </div>
                             </div>
@@ -296,6 +296,7 @@ input:disabled {
             url  : "{{ route('time.fetch_restaurants_timeMapping')}}" ,
             data: {key: 'AvalForTime'} ,
             success:(data)=>{
+                console.log(data)
                   //! Iterate over the received data and append options to select box
                    $.each(data, function(index, item) {
                      $('#restaurant_id').append($('<option>', {

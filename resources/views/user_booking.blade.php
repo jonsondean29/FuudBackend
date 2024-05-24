@@ -128,6 +128,30 @@
         margin-right: 10px;
     }
 
+    .apply-button {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        background-color: rgba(255, 255, 255, 0.2);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem ;
+        cursor: pointer;
+        border-radius: 0.2rem ;
+        transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        text-align: center;
+    }
+
+    .apply-button input[type="radio"] {
+        display: none;
+    }
+
+    .apply-button:hover {
+        background-color: rgba(255, 255, 255, 0.4);
+        border-color: rgba(255, 255, 255, 1);
+        color: rgba(255, 255, 255, 1);
+    }
+
+
 </style>
 
 {{--! some custom css styles  --}}
@@ -262,25 +286,6 @@
 
 
 
-                                                            <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
-                                                                <div class="accordion-item">
-                                                                    <h2 class="accordion-header" id="flush-headingThree">
-                                                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
-                                                                            View Coupons
-                                                                        </button>
-                                                                    </h2>
-                                                                    <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree" data-bs-parent="#couponsAccordiansCollapse">
-                                                                        <div class="accordion-body">
-                                                                  
-                                                                            <ul class="coupon-list" id="restcouponListAccordian">
-                                                                                
-                                                                            </ul>
-                                                                            {{-- <i class="fa-solid fa-eraser"></i> --}}
-                                                                            <button class='btn btn-outline-dark btn-xs' id='clearCoupons'>Clear</button>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
                                                             
 
 
@@ -378,7 +383,28 @@
                                                     </div>
                                                 </div>
 
-                                                 <div class="row mt-3">
+                                                
+                                                <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
+                                                    <div class="accordion-item">
+                                                        <h2 class="accordion-header" id="flush-headingThree">
+                                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+                                                                View Coupons
+                                                            </button>
+                                                        </h2>
+                                                        <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree" data-bs-parent="#couponsAccordiansCollapse">
+                                                            <div class="accordion-body">
+                                                      
+                                                                <ul class="coupon-list" id="restcouponListAccordian">
+                                                                    
+                                                                </ul>
+                                                                {{-- <i class="fa-solid fa-eraser"></i> --}}
+                                                                <button class='btn btn-outline-dark btn-xs' id='clearCoupons'>Remove Coupon</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                 <div class="row mt-4">
                                                     <div class="col">
                                                         <div class="text-end">
                                                                <input type="button"
@@ -563,8 +589,7 @@
                                                     let latitudes = latitude ;
                                                     let  longitudes = longitude ;
 
-                                                    // console.log(latitude ,longitudes ) ;
-                                                  //  return ;
+
 
                                                     let url = "https://www.google.com/maps?q=" + latitudes + "," + longitudes;
                                                 
@@ -750,7 +775,7 @@
 
                         $('#clearCoupons').click((e)=>{
                             e.preventDefault() ;
-                            let radios = document.querySelectorAll('input[name="coupon"]');
+                            let radios = document.querySelectorAll('input[name="restCoupon"]');
                             radios.forEach(function(radio) {
                                 radio.checked = false;
                             });
@@ -768,13 +793,18 @@
                         //! appeding the coupons data here 
                         $.each(coupons , (index,val)=>{
                             let template = `   <li class="coupon-item"  data-coupon-id='${val.id}'>
-                                                    <div class="coupon-card" id="${index + 1}">
+                                                    <div class="coupon-card" id="${index + 1}"> 
                                                          <div class="circle1"></div>
                                                          <div class="circle2"></div>
                                                          <h6>${val.code}</h6>
                                                          <p style='font-size:0.6rem;'>${val.discount} ${val.discounttype === 'precent' ? '%' : 'Amount' } Discount </p>
                                                          <div class="coupon-row">
-                                                             <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id='couponSelect' data-id =${index + 1} />
+                                                            <label class="apply-button">
+                                                                    <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id="couponSelect" data-id="${index + 1}" />
+                                                                    <span>Apply</span>
+                                                                </label>
+
+
                                                         </div>
                                                     </div>
                                                 </li>`;
@@ -840,7 +870,7 @@
                     const { monthName, date: day  , year} = getMonthNameAndDate(getDefaultDate);
                    // console.log(getDayWithDate , monthName , day , year);
                     
-                    fetchRestaurentCoupons(restaurant , getDefaultDate) ;
+                    fetchRestaurentCoupons(restaurant) ;
                    
                     //! fetch time slot with the restaurant id
                     fetchRestSlotsWithDate(restaurant , getDayWithDate , monthName , day , year , getDefaultDate  ) ;

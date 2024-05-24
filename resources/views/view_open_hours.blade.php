@@ -219,7 +219,7 @@
     }
 
 
-    $('.viewTimeListTable').on('click' , '.removeTabList' ,(e)=>{
+                            $('.viewTimeListTable').on('click' , '.removeTabList' ,(e)=>{
                                const getId = e.target.dataset.id ;
 
                                $('#spinner-container').show() ;
@@ -230,11 +230,12 @@
                                 data:{scheduleId: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{
                                   $('#spinner-container').hide() ;
+                                  console.log(data) 
 
                                    if(data.is_deleted){
 
                                       //! call the notification method
-                                     let sessionMsg = "{{ config('workflow.S4') }}" ;
+                                     let sessionMsg = "Timing Deleted Successfully" ;
                                      NotifyMsg(sessionMsg) ;
 
                                     //! fetch the data 

@@ -180,6 +180,158 @@
 
 	  </style>
 
+<style>
+    .coupon-list {
+        list-style-type: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-around;
+    }
+
+    .coupon-item {
+        width: 300px ;
+        margin-bottom: 20px;
+    }
+
+    .coupon-card {
+        /* background: linear-gradient(135deg, #7158fe, #9d4de6); */
+        /* background: linear-gradient(135deg, #7f69fb, #aa68e9); */
+        background: linear-gradient(135deg, #a996fe, #be8afd); 
+        color: #fff;
+        text-align: center;
+        padding: 40px 80px;
+        border-radius: 15px;
+        box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+        transition: background 0.3s ease-in-out;
+    }
+
+
+
+    .coupon-card.selected {
+        background: linear-gradient(135deg, #7158fe, #983cee); 
+    }
+
+    /* .coupon-card.not-selected {
+        background: linear-gradient(135deg, #b8a8fe, #c49af9); 
+    } */
+
+    .logo {
+        width: 80px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .coupon-card h3 {
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 40px;
+    }
+
+    .coupon-card p {
+        font-size: 15px;
+    }
+
+    .coupon-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    .circle1,
+    .circle2 {
+        background: #f0fff3;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .circle1 {
+        left: -25px;
+    }
+
+    .circle2 {
+        right: -25px;
+    }
+
+    .coupon-card-header {
+        background-color: #f0f9ff;
+    }
+    .coupon-card-header:hover {
+        background-color: #d9ebf7;
+    }
+    .coupon-card-body {
+        max-height: 300px; 
+        overflow-y: auto; 
+        transition: max-height 0.3s ease-in-out;
+    }
+    .collapse.show {
+        max-height: 500px;
+    }
+
+    /* Ensure the accordion stays within the container */
+    #accordion {
+        overflow-y: auto; 
+    }
+
+    .coupon-list {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .coupon-item {
+        margin-bottom: 20px;
+    }
+
+    .coupon-card {
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    /* Ensure radio buttons are displayed inline */
+    .coupon-row {
+        display: flex;
+        align-items: center;
+    }
+
+
+    .coupon-row input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    .apply-button {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        background-color: rgba(255, 255, 255, 0.2);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem ;
+        cursor: pointer;
+        border-radius: 0.2rem ;
+        transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        text-align: center;
+    }
+
+    .apply-button input[type="radio"] {
+        display: none;
+    }
+
+    .apply-button:hover {
+        background-color: rgba(255, 255, 255, 0.4);
+        border-color: rgba(255, 255, 255, 1);
+        color: rgba(255, 255, 255, 1);
+    }
+
+
+</style>
+
       
   </head>
   <body>
@@ -493,6 +645,28 @@
                                                         </div>
                                                         
                                                         </div>
+
+                                                        <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
+                                                            <div class="accordion-item">
+                                                                <h2 class="accordion-header" id="flush-headingThree">
+                                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+                                                                        View Coupons
+                                                                    </button>
+                                                                </h2>
+                                                                <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree" data-bs-parent="#couponsAccordiansCollapse">
+                                                                    <div class="accordion-body">
+                                                              
+                                                                        <ul class="coupon-list" id="restcouponListAccordian">
+                                                                            
+                                                                        </ul>
+                                                                        {{-- <i class="fa-solid fa-eraser"></i> --}}
+                                                                        <button class='btn btn-outline-dark btn-xs' id='clearCoupons'>Remove Coupon</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
                                                         <div class="row mt-4">
                                                             <div class="col">
                                                             <div class="text-end">
@@ -714,12 +888,101 @@
                     return { monthName, date: day  , year}; 
                 }
 
+
+                //2 fetch all the coupons for the selected restaurants 
+                function fetchRestaurentCoupons(restId ){
+
+                            const params =  {
+                                id: restId ,
+                            };
+
+                            let couoponListAccordian = $('#restcouponListAccordian') ;
+
+                            couoponListAccordian.empty()  ;
+
+                            $('#couponsAccordiansCollapse').show() ;
+                            $.ajax({
+                                type:"GET" ,
+                                url : "{{route('coupons.fetch_mapped_restaurants_coupons')}}" ,
+                                data : {params} ,
+                                success:(response)=>{
+                                    console.log(response.data) 
+                                    let coupons  = response.data ;
+                             
+                                console.log(coupons)
+
+
+
+                                $('#clearCoupons').click((e)=>{
+                                    e.preventDefault() ;
+                                    let radios = document.querySelectorAll('input[name="restCoupon"]');
+                                    radios.forEach(function(radio) {
+                                        radio.checked = false;
+                                    });
+
+                                    const couponCards = document.querySelectorAll('.coupon-card');
+                                        
+                                        couponCards.forEach(card => {
+
+                                            card.classList.remove('selected');
+                                            
+                                        
+                                        })
+                                })
+
+                                //! appeding the coupons data here 
+                                $.each(coupons , (index,val)=>{
+                                    let template = `   <li class="coupon-item"  data-coupon-id='${val.id}'>
+                                                            <div class="coupon-card" id="${index + 1}"> 
+                                                                <div class="circle1"></div>
+                                                                <div class="circle2"></div>
+                                                                <h6>${val.code}</h6>
+                                                                <p style='font-size:0.6rem;'>${val.discount} ${val.discounttype === 'precent' ? '%' : 'Amount' } Discount </p>
+                                                                <div class="coupon-row">
+                                                                    <label class="apply-button">
+                                                                            <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id="couponSelect" data-id="${index + 1}" />
+                                                                            <span>Apply</span>
+                                                                        </label>
+
+
+                                                                </div>
+                                                            </div>
+                                                        </li>`;
+                                    couoponListAccordian.append(template) ;
+                                })
+                                            $(document).on('click' , '#couponSelect',(e)=>{
+
+                                                let selectedId = $(e.target).data('id') ;
+                                                const couponCards = document.querySelectorAll('.coupon-card');
+                                        
+                                                        couponCards.forEach(card => {
+                                                            if (parseInt(card.id) === selectedId) {
+                                                                card.classList.add('selected');
+                                                                card.classList.remove('not-selected');
+                                                            } else {
+                                                                card.classList.remove('selected');
+                                                                card.classList.add('not-selected');
+                                                            }
+                                                        });
+                                            })
+
+                                }
+                            })
+
+                            // axios.get("{{route('coupons.fetch_mapped_restaurants_coupons')}}" , {params}).then((response)=>{
+                            //  
+                            // })
+
+                            }
+
                                             //! booking end user data actions
                                             let isBookTableForUserBound = false;
                                             console.log(isBookTableForUserBound)
                                            
                                                 function bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests , getSelectedDate , 
                                                 isRegistered = '0' , latitude , longitude ){
+
+                                                    
                                                 
 
                                                     if (!isBookTableForUserBound) {
@@ -745,6 +1008,9 @@
                                                                 formDataGuest.append('_token' , "{{csrf_token()}}")
                                                                 formDataGuest.append('availFlag' , true )
                                                                 formDataGuest.append('end_user' , true )
+
+                                                                let selectedCoupon = document.querySelector('input[name="restCoupon"]:checked');
+                                                                formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
 
                                                                 
                                                                 console.log(formDataGuest) ;
@@ -819,7 +1085,7 @@
 
                                                 // console.log("loca " ,restLat,restLng , response) ;
                                                
-                                                console.log(noOfGuests ,sSelectedDay , sSelectedTime  , sSelectedRestId , sSelectedShiftName , sSelectedReserveDate , restLat, restLng) ;
+                                                // console.log(noOfGuests ,sSelectedDay , sSelectedTime  , sSelectedRestId , sSelectedShiftName , sSelectedReserveDate , restLat, restLng) ;
 
                                                 $('#reservGuestContainer').show();
                                                 reserverSlugTimeSlotsShow.hide() ;
@@ -830,6 +1096,8 @@
 
                                                  mainContainerSlot.hide()  ;
                                                  guestContainerButton.show() ;
+
+                                                 fetchRestaurentCoupons(parseInt(sSelectedRestId)) ;
 
 
                                                  //! get the form for the guest

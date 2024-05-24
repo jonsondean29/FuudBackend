@@ -16,8 +16,11 @@ class ShiftTimingModel extends Model
     use HasFactory;
 
 
-    public function shifts()
+    public function schedule()
     {
-        return $this->hasMany(ShiftScheduleModel::class);
+        return $this->belongsTo(ShiftScheduleModel::class, 'schedule_id', 'id');
     }
+    
+    
+    
 }
