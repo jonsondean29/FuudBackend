@@ -64,15 +64,16 @@
                             <th>Full Name</th>
                             <th>Phone No</th>
                             <th>Email</th>
-                            <th>No Of Guests</th>
+                            {{-- <th>No Of Guests</th>
                             <th>Restaurant</th>
                             <th>Day </th>
                             <th>Booked Slot</th>
-                            <th>Booked Date</th>
+                            <th>Booked Date</th> --}}
+                            <th>Created On</th>
   							            <th>Actions</th>
                           </tr>
                         </thead>
-                        <tbody   '>
+                        <tbody>
 
 						            </tbody>
                       </table>
@@ -142,7 +143,7 @@
                     url: "{{ route('book.fetch_booking_list_details')}}",
                     type: 'GET',
                     dataType: 'json',
-                    data:{fromdate: fromDate , todate:toDate , $response:false  },
+                    data:{fromdate: fromDate , todate:toDate , $response:false   },
                     success: function(data) {
                       //  console.log("Res " , data)
                                           
@@ -150,7 +151,7 @@
                               restaurantTable.DataTable().destroy();
                           }
                         
-                        // console.log("Test " ,data)
+
 
                            restaurantTable.DataTable({
                             "scrollX": true,
@@ -166,32 +167,18 @@
                                     },
                                 { data: 'reg_user_phone' },
                                 { data: 'reg_user_email' },
-                                { data: 'no_of_guests' },
-                                { data: 'restName' },
                                 { 
-                                      data: null,
-                                      "render": function ( data, type, row ) {
-                                              return data.bussiness_hour_day.toUpperCase();
-                                      }
-                                },
-                                { data: 'bussiness_hour_time' ,
-                                            render:function(data,type,row){
-                                                let [hour, minute] = data.split(':');
-                                                return   `${hour}:${minute}`        
-                                            }
+                                            data: 'updated_at'
+                                    } ,
+                                        
 
-                                        },
-                                      { 
-                                          data:null,
-                                          "render" : function(data,type,row){
-                                              return data.booked_date.split("-").reverse().join("-");
-                                          }
-                                      },
                                 { 
                                     data: 'reg_user_id',
                                     render: function (data, type, row) {
-                                        return `<ul class="action justify-content-center"> 
-                                                <li class="delete"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
+                                        return `<ul class="action justify-content-center gap-2"> 
+                                          <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
+                                            </li>
+                                                <li class="btn btn-danger btn-xs"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
                                           </li>
                                         </ul>` ;
                                     } 
@@ -209,7 +196,13 @@
                             },
                           })
 
+            //!  updateRestList  restuarnt from list
+            restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
+                                    const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                                    var url = "{{ route('book.end_user_explore_info', ['userId' => '']) }}" + getId;
+                                    window.location.href = url;
 
+                                })
 
 
                     }

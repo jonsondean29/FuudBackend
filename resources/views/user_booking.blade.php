@@ -1138,7 +1138,7 @@
         }
         
         //! manage timer
-        // manageBookingTimer() ;
+        manageBookingTimer() ;
         
 
         //! exit form button

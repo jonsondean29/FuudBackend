@@ -194,7 +194,8 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::get('fetch-enduser-boooking-list', 'fetchEndUserBookingList')->name('book.fetch_enduser_bookings_list') ;
 
     //! fetch the list here
-    Route::get('end-user-restaurant-list', 'fetchEnduserRestaurantList')->name('book.end_user_rest_list') ;
+    Route::get('end-user-explore-restaurant', 'fetchEnduserRestaurantList')->name('book.end_user_rest_list') ;
+    Route::get('end-user-explore-info', 'showEndUserInfoDetails')->name('book.end_user_explore_info') ;
     
 
     

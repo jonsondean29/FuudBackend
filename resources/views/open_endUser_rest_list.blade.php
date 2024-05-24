@@ -52,34 +52,43 @@
                         </svg></a></li>
                     <li class="breadcrumb-item">User {{$type}} Restaurants </li>
                   </ol>
+                  
                 </div>
+                
+               
+                
               </div>
+                              
+                {{--! add the image here --}}
+                <div class="w-100">
+
+                  <div class="card">
+                    <div class="blog-box blog-shadow">
+                      <img class="img-fluid" src="https://static.vecteezy.com/system/resources/previews/000/701/690/original/abstract-polygonal-banner-background-vector.jpg" alt="" style="height: 200px;">
+                      <div class="blog-details">
+                        {{-- <p>@php
+                          echo date('j F Y')
+                        @endphp
+                        </p> --}}
+                        <h4>{{ $data[0]->reg_user_fname }} {{ $data[0]->reg_user_lname }}</h4>
+                        <ul class="blog-social">
+                          <li><i class="icofont icofont-user"></i>{{ $data[0]->reg_user_email }}</li>
+                          {{-- <li><i class="icofont icofont-thumbs-up"></i>02 Hits</li>
+                          <li><i class="icofont icofont-ui-chat"></i>598 Comments</li> --}}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              
             </div>
           </div>
 
                   <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
-          <div class="col-xl-12 set-col-12 box-col-12">
-            <div class="card">
-              <div class="blog-box blog-shadow ">
-                <img class="img-fluid" src="https://static.vecteezy.com/system/resources/previews/000/701/690/original/abstract-polygonal-banner-background-vector.jpg" alt="">
-                <div class="blog-details">
-                  <p>@php
-                    echo date('j F Y')
-                  
-                  @endphp
-                  </p>
-                  <h4>{{ $data[0]->reg_user_fname }} {{ $data[0]->reg_user_lname }}</h4>
-                  <ul class="blog-social">
-                    <li><i class="icofont icofont-user"></i>{{ $data[0]->reg_user_email }}</li>
-                    {{-- <li><i class="icofont icofont-thumbs-up"></i>02 Hits</li>
-                    <li><i class="icofont icofont-ui-chat"></i>598 Comments</li> --}}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
+     
 
           @foreach ($data as $val)
 

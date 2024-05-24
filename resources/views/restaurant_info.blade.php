@@ -174,7 +174,7 @@
                       
                   </div></div>
                
-            </div>
+                </div>
               </div>
             </div>
 
@@ -230,23 +230,34 @@
 
         //! calculate the overall reviews count here 
         let getTotalReview = @json($alldata['review']) ;
-        let getTotalReviewsCount = parseInt(getTotalReview.length) ;
-        function abbreviateNumber(number) {
-                const suffixes = ["", "k", "m", "b", "t"];
-                const tier = Math.floor(Math.log10(Math.abs(number)) / 3);
-                const kilo = Math.pow(10, tier * 3);
-                const formatted = parseFloat((number / kilo).toFixed(1));
-                return formatted + suffixes[tier];
-        }
+        if(getTotalReview.length > 0){
+            let getTotalReviewsCount = parseInt(getTotalReview.length) ;
+            function abbreviateNumber(number) {
+                    const suffixes = ["", "k", "m", "b", "t"];
+                    const tier = Math.floor(Math.log10(Math.abs(number)) / 3);
+                    const kilo = Math.pow(10, tier * 3);
+                    const formatted = parseFloat((number / kilo).toFixed(1));
+                    return formatted + suffixes[tier];
+            }
 
-        let reviewCount = abbreviateNumber(getTotalReviewsCount) ;
-        
-        //! total reviews
-        $('#totalReviwedBy').text(reviewCount) ;
+
+            let reviewCount = abbreviateNumber(getTotalReviewsCount) ;
+            
+            //! total reviews
+            $('#totalReviwedBy').text(reviewCount) ;
+
+        }else{
+          $('#totalReviwedBy').text(getTotalReview.length)
+        }
 
         //! total coupon
         let getTotalCouponAppleid = @json($alldata['couponsapplied'])  ;
-        $('#couponsTotalNumber').text(abbreviateNumber(getTotalCouponAppleid)) ;
+
+        if(getTotalCouponAppleid > 0){
+          $('#couponsTotalNumber').text(abbreviateNumber(getTotalCouponAppleid)) ;
+        }else{
+          $('#couponsTotalNumber').text(getTotalCouponAppleid) ;
+        }
 
 
         const maxRating = 5.0;
@@ -268,7 +279,7 @@
         }
 
 
-        const starRatingElement = document.querySelector('.star-rating');
+            const starRatingElement = document.querySelector('.star-rating');
             const stars = starRatingElement.querySelectorAll('i');
 
 
@@ -284,7 +295,7 @@
                 }
                 }
             }
-            }
+          }
 
             // Call setStarRating with the calculated average rating
             setStarRating(averageRating);
