@@ -305,26 +305,53 @@ class CouponsController extends Controller
 
         try{
 
-            // dd($req->all()) ;
-            $sRestID = $req->id ;
 
-            // $sTodaysDate = date('Y-m-d') ;
+            $sRestID = $req->id;
 
-            $sGetAllCoupons = CouponsModel::leftJoin("{$this->sCouponMapping} as rc",'rc.couponId' , '=' , 'coupons.id')
-                                    ->where('rc.restaurantid'  , $sRestID )
-                                    ->whereRaw('DATE(coupons.startdate) <= ?', [Carbon::now()->toDateString()])
-                                    ->whereRaw('DATE(coupons.enddate) >= ?', [Carbon::now()->toDateString()])
-                                    ->select('rc.restaurantid' ,'coupons.id' ,'coupons.type' ,'coupons.code' ,'coupons.details' ,'coupons.discount','coupons.startdate' , 'coupons.enddate' ,
-                                                'coupons.discounttype' ,'coupons.noofusage' , 'coupons.discounttype')
-                                    ->get()  ;
-            
+            $usageCounts = DB::table('couponsuses')
+                ->select('rc.couponId', 'rc.restaurantid', DB::raw('COUNT(couponsuses.id) as usage_count'))
+                ->leftJoin("{$this->sCouponMapping} as rc", 'couponsuses.restroid', '=', 'rc.restaurantid')
+                ->groupBy('rc.couponId', 'rc.restaurantid');
+
+            // Main query
+            $sGetAllCoupons = CouponsModel::leftJoin("{$this->sCouponMapping} as rc", 'rc.couponId', '=', 'coupons.id')
+                ->leftJoinSub($usageCounts, 'usage_counts', function ($join) {
+                    $join->on('coupons.id', '=', 'usage_counts.couponId')
+                        ->on('rc.restaurantid', '=', 'usage_counts.restaurantid');
+                })
+                ->leftJoin('couponsuses as cuses', 'cuses.restroid', '=', 'rc.restaurantid')
+                ->where('rc.restaurantid', $sRestID)
+                ->whereRaw('DATE(coupons.startdate) <= ?', [Carbon::now()->toDateString()])
+                ->whereRaw('DATE(coupons.enddate) >= ?', [Carbon::now()->toDateString()])
+                ->where('coupons.noofusage', '>', 0) 
+                ->where(function ($query) {
+                    $query->whereNull('usage_counts.usage_count')
+                        ->orWhere(function ($query) {
+                            $query->whereColumn('usage_counts.usage_count', '<=', 'coupons.noofusage')
+                                    ->where('usage_counts.restaurantid', '=', 'rc.restaurantid'); // Ensure usage count matches restaurant
+                        });
+                })
+                ->select(
+                    'rc.restaurantid',
+                    'coupons.id',
+                    'coupons.type',
+                    'coupons.code',
+                    'coupons.details',
+                    'coupons.discount',
+                    'coupons.startdate',
+                    'coupons.enddate',
+                    'coupons.discounttype',
+                    'coupons.noofusage'
+                )
+                ->get();
 
 
-            if($sGetAllCoupons){
-                return response()->json(['status' => true , 'data'=> $sGetAllCoupons ]) ;
-            }else{
-                return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
-            }
+
+                if($sGetAllCoupons){
+                    return response()->json(['status' => true , 'data'=> $sGetAllCoupons ]) ;
+                }else{
+                    return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
+                }
 
         }catch(Exception $e){
             echo  $e->getMessage();die;

@@ -390,7 +390,7 @@
                       }
 
                             
-                              let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+                              // let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
                                let shift_name  = $('#shift_name') ;
 
                                 //! add the valid time into the slot

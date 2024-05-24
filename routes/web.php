@@ -112,8 +112,9 @@ Route::controller(RestaurantManagement::class)->group(function(){
 
     Route::post('modify-restaurant-datas', 'modifyRestaurantAllData')->name('rest.modify_restaurant');
     Route::get('fetch-restaurant-other-images', 'fetchRestaurantOtherImages')->name('rest.fetchRestaurantOtherImages');
+    Route::get('restaurant-view-info', 'openIndividualRestuarantPage')->name('rest.individual_restuarant_info_page');
 
-});
+})->middleware(SanitizeInput::class);
 
 
 

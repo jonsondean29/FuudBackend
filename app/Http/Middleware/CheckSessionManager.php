@@ -31,6 +31,7 @@ class CheckSessionManager
                 'reserv.fetch_rest_using_slug' ,
                 'reserv.check_end_user_registration' ,
                // 'sess.remove-session-messages'
+               'coupons.fetch_mapped_restaurants_coupons' ,
             ];
             
             $sCurrentRouteName = $this->getCurrentRouteName($request);

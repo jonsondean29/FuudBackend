@@ -33,10 +33,10 @@
                             <th>Sr No</th>
                             <th>Name</th>
                             <th>Phone</th>
-                            <th>Category Name</th>
+                          {{--   <th>Category Name</th>
                             <th>Tags</th>
                             <th>Short Description</th>
-                            <th>Description</th>
+                            <th>Description</th> 
                             <th>Location</th>
                             <th>Address-1</th>
                             <th>Address-1</th>
@@ -48,13 +48,13 @@
                             <th>Longitide</th>
                             <th>Facebook</th>
                             <th>Instagram</th>
-                            <th>Rating</th>
+                            <th>Rating</th> 
 
                             <th>Total Reviews</th>
-                            <th>Barcode</th>
+                            <th>Barcode</th>  --}}
                             <th>Slug</th>
-                            <th>Is Active</th>
-                            <th>Image</th>
+                            {{-- <th>Is Active</th> --}}
+                            {{-- <th>Image</th> --}}
                             <th>Actions</th>
                             </td>
 
@@ -89,16 +89,16 @@
 
     const fetchAllRestuarantList = () => {
           const restaurantTable = $('.restaurantTable') ;
-          if ($.fn.DataTable.isDataTable(restaurantTable)) {
-                              restaurantTable.DataTable().destroy();
-                          }
+
          
              $.ajax({
                     url: "{{ route('rest.fetch_restaurant_list')}}",
                     type: 'GET',
                     dataType: 'json',
                       success: function(data) {
-                       // console.log("Res " , data)
+                        if ($.fn.DataTable.isDataTable(restaurantTable)) {
+                              restaurantTable.DataTable().destroy();
+                          }
                         
                          console.log("Test " ,data)
                       
@@ -110,95 +110,97 @@
                                data: data,
                                "autoWidth": true,
                         "columnDefs": [
-                            { "className": "dt-wrap", "targets": "_all" } // Apply text wrapping to all columns
+                            { "className": "dt-wrap", "targets": "_all" } 
                         ],
                         columns: [
                           
                             { data: null }, 
-                            { data: 'name'}, 
+                            { data: 'name' }, 
                             { data: `${'phone' ? 'phone' : "N/A"}` },
-                            { data: 'categoryname' },
-                            { data: 'tagNames' },
-                            { data: 'shortdescription'  ,
+                            // { data: 'categoryname' },
+                            // { data: 'tagNames' },
+                            // { data: 'shortdescription'  ,
 
-                            render: function (data, type, row) {
-                                  let maxWords =  20 ;
-                                  if (data.length > 0) {
-                                      const words = data.split(' ');
-                                      const shortDescription = words.slice(0, maxWords).join(' ');
+                            // render: function (data, type, row) {
+                            //       let maxWords =  20 ;
+                            //       if (data.length > 0) {
+                            //           const words = data.split(' ');
+                            //           const shortDescription = words.slice(0, maxWords).join(' ');
                                     
-                                      if (words.length > maxWords) {
+                            //           if (words.length > maxWords) {
 
-                                          return shortDescription + "...";
-                                        } else {
-                                          return data;
-                                        }
-                                  }else{
+                            //               return shortDescription + "...";
+                            //             } else {
+                            //               return data;
+                            //             }
+                            //       }else{
                                     
-                                    if(data != '' || data != null){
-                                      return 'N/A' ;
-                                    }
+                            //         if(data != '' || data != null){
+                            //           return 'N/A' ;
+                            //         }
                                    
-                                  }
+                            //       }
 
-                                }
-                            },
-                            { 
-                              data: 'description',
-                              render: function (data, type, row) {
-                                  let maxWords =  10 ;
-                                  if (data.length > 0) {
-                                      const words = data.split(' ');
-                                      const shortDescription = words.slice(0, maxWords).join(' ');
+                            //     }
+                            // },
+                            // { 
+                            //   data: 'description',
+                            //   render: function (data, type, row) {
+                            //       let maxWords =  10 ;
+                            //       if (data.length > 0) {
+                            //           const words = data.split(' ');
+                            //           const shortDescription = words.slice(0, maxWords).join(' ');
                                     
-                                      if (words.length > maxWords) {
+                            //           if (words.length > maxWords) {
 
-                                          return shortDescription + "...";
-                                        } else {
-                                          return data;
-                                        }
-                                  }else{
+                            //               return shortDescription + "...";
+                            //             } else {
+                            //               return data;
+                            //             }
+                            //       }else{
                                     
-                                    if(data != '' || data != null){
-                                      return 'N/A' ;
-                                    }
+                            //         if(data != '' || data != null){
+                            //           return 'N/A' ;
+                            //         }
                                    
-                                  }
+                            //       }
 
-                                }
-                            },
-                            { data: 'location' },
-                            { data: `${'address_1'  ? 'address_1' : "N/A"}` },
-                            { data: `${'address_2'  ? 'address_2' : "N/A"}` },
-                            { data: 'docuntry' },
-                            { data: 'state' },
-                            { data: 'city' },
-                            { data: 'pincode' },
-                            { data: 'lat' },
-                            { data: 'lng' },
-                            { data: 'fblink' },
-                            { data: 'instalink' },
-                            { data: 'rating' },
-                            { data: 'totreviews' },
-                            { data: 'barcode' },
+                            //     }
+                            // },
+                            // { data: 'location' },
+                            // { data: `${'address_1'  ? 'address_1' : "N/A"}` },
+                            // { data: `${'address_2'  ? 'address_2' : "N/A"}` },
+                            // { data: 'docuntry' },
+                            // { data: 'state' },
+                            // { data: 'city' },
+                            // { data: 'pincode' },
+                            // { data: 'lat' },
+                            // { data: 'lng' },
+                            // { data: 'fblink' },
+                            // { data: 'instalink' },
+                            // { data: 'rating' },
+                            // { data: 'totreviews' },
+                            // { data: 'barcode' },
                             { data: 'slug' },
                             // {data:`${'isactive' == 1 ? "Yes" : "No"}`},
-                            {data:'isactive'},
-                            {
-                                  data: 'mainimg',
-                                  name: 'mainimg',
-                                  render: function (data, type, full, meta) {
-                                      return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
-                                      // return `<img src="assets/'restaurantImages/${data}" class="img-fluid">`;
-                                  }
-                              },
+                            // {data:'isactive'},
+                            // {
+                            //       data: 'mainimg',
+                            //       name: 'mainimg',
+                            //       render: function (data, type, full, meta) {
+                            //           return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
+                            //           // return `<img src="assets/'restaurantImages/${data}" class="img-fluid">`;
+                            //       }
+                            //   },
                             { 
                                 data: 'id',
                                 render: function (data, type, row) {
-                                    return `<ul class="action justify-content-center"> 
-                                      <li class="edit" ><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt updateRestList"></i>
+                                    return `<ul class="action justify-content-center gap-2"> 
+                                      <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
-                                      <li class="delete"  ><i class="icon-trash removeRestList" style="cursor:pointer;"  data-id=${data}></i>
+                                      <li class="btn btn-success btn-xs updateRestList" data-id=${data}><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt "></i>
+                                      </li>
+                                      <li class="btn btn-danger btn-xs removeRestList"  data-id=${data} ><i class="icon-trash " style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
                                     </ul>` ;
                                 } 
@@ -218,7 +220,6 @@
 
 
                             //!  updateRestList  restuarnt from list
-
                             restaurantTable.on('click' ,'.updateRestList',(e)=>{
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
                               var url = "{{ route('rest.update_restaurant', ['restId' => '']) }}" + getId;
@@ -227,13 +228,24 @@
 
                             })
 
+                                 //!  updateRestList  restuarnt from list
+                            restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
+                              const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
+                              var url = "{{ route('rest.individual_restuarant_info_page', ['restId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
+
+                            
+
                     
 
                     }
             })
     }
 
-    $('.restaurantTable') .on('click' ,'.removeRestList',(e)=>{
+                $('.restaurantTable') .on('click' ,'.removeRestList',(e)=>{
                                 const getId = e.target.dataset.id ;
                                 $('#spinner-container').show() ;
 

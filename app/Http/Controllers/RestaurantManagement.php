@@ -4,8 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
 use App\Models\AuthenticationCustModel;
+use App\Models\CategoryManagementModel;
+use App\Models\CouponsModel;
 use App\Models\RestaurantManagementModel;
 use App\Models\RestaurantUserModel;
+use App\Models\ShiftScheduleModel;
+use App\Models\ShiftTimingModel;
+use App\Models\TagsManagerModel;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -157,9 +162,6 @@ class RestaurantManagement extends Controller
             
             $sRest = RestaurantManagementModel::query();
 
-            // $sRest->leftJoin('fuud_tags as tag', function ($join) {
-            //     $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
-            // }) ;
 
             $sRest
             ->leftJoin('fuud_tags as tag', function ($join) {
@@ -733,5 +735,81 @@ class RestaurantManagement extends Controller
             return  redirect()->back();
     
      }
+    }
+
+
+    //! restaurants info page
+    public function openIndividualRestuarantPage(Request $req){
+
+            try{
+                $sFinalRestArray = [] ;
+
+                $sId = $req->query('restId') ;
+                if(!$sId){
+                    return redirect()->route('customer.admin_panel') ;
+                }
+
+                $sRest = RestaurantManagementModel::where('id'  , $sId)->first() ;
+                
+                //! get tags and categories
+                $sGetCat = CategoryManagementModel::whereIn('id' , explode(',',$sRest->categoryid))->get() ;
+
+                $sGetTag = TagsManagerModel::whereIn('id' , explode(',',$sRest->tags) )->select('tag_name' ,'id as tagId')->get() ;
+
+
+                //! ge tthe users marked list
+
+                $sGetFavCount =  DB::table('wishlist')->where('restroid' , $sId )->count() ;
+                
+                $sGetFBeenCount =  DB::table('beenlist')->where('restroid' , $sId )->count() ;
+                
+                $sGetTryCount =  DB::table('gototrylist')->where('restroid' , $sId )->count() ;
+
+
+                $sGetReviws = DB::table('restaurantreview')->select('rating' ,'comments')->where('restaurantid'  , $sId)->get() ;
+
+
+                
+                $schedules = ShiftScheduleModel::with('timings')->where('restaurant_id' , $sId) ->get();
+
+
+                    $sTimeArray = [] ;
+                    // dd($schedules) ;
+                    if(count($schedules) > 0 ){
+                        $sTimeArray = $schedules[0]->timings ;
+                    }
+
+
+                //! get total coupons applied 
+                $sGetCoupApplied = DB::table('couponsuses')
+                                    ->where('restroid', $sId)->count() ;
+
+                
+
+                $sRestData =  [
+                    'wishCount' => $sGetFavCount ,
+                    'beenCunt' => $sGetFBeenCount ,
+                    'tryList' => $sGetTryCount ,
+                    'category' => $sGetCat ,
+                    'tagname' => $sGetTag ,
+                    'restData'  => $sRest , 
+                    'review' => $sGetReviws   ,
+                    'timing'  =>  $sTimeArray ,
+                    'couponsapplied' => $sGetCoupApplied ,
+                ] ;
+
+
+
+                return view('restaurant_info' , ['alldata' => $sRestData ]) ;
+                
+            }catch(Exception $e){
+                echo  $e->getMessage();die;
+                session(['msg' => 'Some Error Occured!!']);
+            
+                ErrorLogger::logError($e->getMessage());
+                return  redirect()->back();
+        
+
+        } 
     }
 }

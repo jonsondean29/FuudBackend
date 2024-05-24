@@ -12,8 +12,10 @@ class ShiftScheduleModel extends Model
     protected $fillable = ['restaurant_id' ,'added_by','deleted'] ;
     use HasFactory;
 
-    public function timing()
+    public function timings()
     {
-        return $this->belongsTo(ShiftTimingModel::class);
+        return $this->hasMany(ShiftTimingModel::class, 'schedule_id', 'id');
     }
+    
+    
 }

@@ -122,13 +122,16 @@ class BookingManagemnet extends Controller
             if($sRegUser->reg_user_id){
 
                       //! apply the coupon here
-                    $sCoup = DB::table('couponsuses')
-                            ->insert([
-                                'couponid' => $req->restCouponId ,
-                                'userid'  =>  $sRegUser->reg_user_id ,
-                                'createdon' => date('Y-m-d H:i:s') ,
-                                'updatedon' => date('Y-m-d H:i:s')
-                            ]);
+                    if($req->restCouponId && isset($req->restCouponId)){
+                            $sCoup = DB::table('couponsuses')
+                                        ->insert([
+                                            'couponid' => $req->restCouponId ,
+                                            'userid'  =>  $sRegUser->reg_user_id ,
+                                            'restroid'  => $sRestId ,
+                                            'createdon' => date('Y-m-d H:i:s') ,
+                                            'updatedon' => date('Y-m-d H:i:s')
+                                        ]);
+                    }
                 
                 $sBook = new BookingManagemnetModel() ;
                 $sBook->user_id = $sRegUser->reg_user_id ;

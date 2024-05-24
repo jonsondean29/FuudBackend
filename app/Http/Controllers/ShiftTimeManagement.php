@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Models\RestaurantManagementModel;
 use App\Models\ShiftScheduleModel;
 use App\Models\ShiftTimingModel;
 use DateTime;
@@ -159,17 +160,47 @@ class ShiftTimeManagement extends Controller
         try{
             if($req->key && $req->key === 'AvalForTime'){
 
-                $sSql =  DB::table("{$this->sRest} as res")
-                ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id')
-                ->where('res.added_by', session('customer_id'))
-                ->where('res.deleted', '1')
 
-                ->whereNull('shift.restaurant_id') 
-                ->orWhere('shift.deleted' ,'=' ,'0')
-                ->select('res.*', 'shift.added_by')
-                ->get();
+                if(session('parent_id') !== null){
+              
+                    $sUsersMappedRest =  DB::table('fuud_restaurant_users as users')
+                             ->select( 'restaurants.*')
+                        
+                             ->leftJoin('restaurants', function($join) {
+                                 $join->on(DB::raw("FIND_IN_SET(restaurants.id, users.user_rest_mapping)"), '>', DB::raw("0"));
+                             })
+                             ->leftJoin("{$this->sScheduleTable} as shift", 'restaurants.id', '=', 'shift.restaurant_id')
+                             ->select('restaurants.*', 'shift.added_by')
+                             ->whereNull('shift.restaurant_id') 
+                             ->orWhere('shift.deleted' ,'=' ,'0')
+                             ->where('restaurants.added_by' ,session('parent_id'))->get();
+     
+                     return  $sUsersMappedRest ;
+                 }   
 
-                return $sSql  ;
+
+
+                 //! here for the super admin and the owner
+
+                 $sRest =  DB::table('restaurants as res')
+                           ->leftJoin("{$this->sScheduleTable} as shift", 'res.id', '=', 'shift.restaurant_id');
+
+
+                 if(session('customer_type') === 2){
+                    $sRest->where('res.added_by', session('customer_id')) ;
+                           
+                 }
+                  
+                    $sResult = $sRest->select('res.*', 'shift.added_by')->whereNull('shift.restaurant_id') 
+                                ->orWhere('shift.deleted' ,'=' ,'0') 
+                                ->where('res.deleted', '1')
+                             
+                                ->get();
+
+
+                    return  $sResult ;      
+
+
                 
             }
 
@@ -201,22 +232,19 @@ class ShiftTimeManagement extends Controller
 
                 if($sDeleted){
                     $sFlagDeleted = ShiftTimingModel::where('schedule_id', $sId)->delete() ;
-
-                    if($sFlagDeleted){
-                        return response()->json(['is_deleted' => true]) ;
-                    }else{
-                        session(['msg' => config('workflow.E1')]) ;
-                        return redirect()->back() ;
-                    }
+                        return response()->json(['status'=> true ,'is_deleted' => true]) ;
+           
                     
+                }else{
+                    return response()->json(['status'=> false  ,'msg' =>  config('workflow.E1') ]) ;
                 }
                 
               }
             
         }catch(Exception $e){
-            session(['msg' => config('workflow.E2')]) ;
+
             ErrorLogger::logError($e->getMessage());
-            return false  ;
+            return response()->json(['status'=> false  ,'msg' =>  config('workflow.E2') ]) ;
             
         }
     }
