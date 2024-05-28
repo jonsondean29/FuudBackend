@@ -9,6 +9,7 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: space-around;
+        overflow: auto ;
     }
 
     .coupon-item {
@@ -19,7 +20,7 @@
     .coupon-card {
         /* background: linear-gradient(135deg, #7158fe, #9d4de6); */
         /* background: linear-gradient(135deg, #7f69fb, #aa68e9); */
-        background: linear-gradient(135deg, #a996fe, #be8afd); 
+        background: linear-gradient(135deg, #eae6ff, #929292); 
         color: #fff;
         text-align: center;
         padding: 40px 80px;
@@ -130,7 +131,7 @@
 
     .apply-button {
         display: inline-block;
-        padding: 10px 20px;
+        padding: 0.3rem  1rem;
         border: 1px solid rgba(255, 255, 255, 0.7);
         background-color: rgba(255, 255, 255, 0.2);
         color: rgba(255, 255, 255, 0.9);
@@ -281,11 +282,6 @@
                                                 {{-- <p class="mt-2 mb-2 alert " id='availableTimeSlotMsg'></p>
                                                 <div class="row" id="timeSlots"></div> --}}
 
-                                                {{--! ====================Applying the Coupons here =========================
-                                                    =========================================================================  --}}
-
-
-
                                                             
 
 
@@ -383,7 +379,11 @@
                                                     </div>
                                                 </div>
 
+
                                                 
+                                                {{--! ====================Applying the Coupons here =========================
+                                                    =========================================================================  --}}
+
                                                 <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
                                                     <div class="accordion-item">
                                                         <h2 class="accordion-header" id="flush-headingThree">
@@ -392,15 +392,14 @@
                                                             </button>
                                                         </h2>
                                                         <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree" data-bs-parent="#couponsAccordiansCollapse">
-                                                            <div class="accordion-body">
-                                                      
-                                                                <ul class="coupon-list" id="restcouponListAccordian">
-                                                                    
+                                                            <div class="accordion-body" style="padding: 1rem; overflow: auto;">
+                                                                <ul class="coupon-list" id="restcouponListAccordian" style="list-style: none; padding: 0; margin: 0;">
+                                                                    <!-- List items will be dynamically added here -->
                                                                 </ul>
-                                                                {{-- <i class="fa-solid fa-eraser"></i> --}}
                                                                 <button class='btn btn-outline-dark btn-xs' id='clearCoupons'>Remove Coupon</button>
                                                             </div>
                                                         </div>
+                                                        
                                                     </div>
                                                 </div>
 
@@ -769,9 +768,6 @@
                     axios.get("{{route('coupons.fetch_mapped_restaurants_coupons')}}" , {params}).then((response)=>{
                         let Data  = response.data ;
                         coupons = Data.data ;
-                        // console.log(coupons)
-
-
 
                         $('#clearCoupons').click((e)=>{
                             e.preventDefault() ;
@@ -814,6 +810,11 @@
 
                                         let selectedId = $(e.target).data('id') ;
                                         const couponCards = document.querySelectorAll('.coupon-card');
+
+
+                                        $('.apply-button').show() ;
+                                        $(e.target).closest('.apply-button').hide();
+
                                    
                                                 couponCards.forEach(card => {
                                                     if (parseInt(card.id) === selectedId) {

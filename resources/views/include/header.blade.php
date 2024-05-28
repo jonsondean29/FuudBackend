@@ -501,7 +501,13 @@ List</a></li>
     <ul class="sidebar-submenu">
     <li><a href="{{route('book.open_customer_booking_form')}}">Add User Bookings </a></li>
     <li><a href="{{route('book.view_bookings_list')}}">View  Booking List</a></li>
-    <li><a href="{{route('book.view_enduser_bookings_list')}}">View  EndUser List</a></li>
+
+    @if(session('customer_type') === 1)
+        <li><a href="{{route('book.view_enduser_bookings_list')}}">View  EndUser List</a></li>
+        <li><a href="{{route('book.view_guestuser_bookings_list')}}">View  GuestUser's List</a></li>
+
+    @endif
+
     </ul>
 
 </li>

@@ -159,6 +159,7 @@
     const fetchAllBookingList = () => {
 
         const restaurantTable = $('.viewEndUserListTable') ;
+        let selectedRestId =  $('#restidFilter').val() ;
         
         let fromDate  = $('#fromDate').val() ;
         let toDate = $('#toDate').val() ;
@@ -174,13 +175,11 @@
                         url: "{{ route('book.fetch_enduser_bookings_list')}}",
                         type: 'GET',
                         dataType: 'json',
-                        data:{fromdate: fromDate , todate:toDate , $response:false  },
+                        data:{restId : selectedRestId , isreg:true ,fromdate: fromDate , todate:toDate , $response:false  },
                         success: function(data) {
                             if ($.fn.DataTable.isDataTable(restaurantTable)) {
                                 restaurantTable.DataTable().destroy();
                             }
-
-                        // console.log("Res " , data)
                             
 
 
@@ -228,13 +227,6 @@
                             })
 
 
-                    //!  updateRestList  restuarnt from list
-                    restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
-                                            const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                                            var url = "{{ route('book.end_user_explore_info', ['userId' => '']) }}" + getId;
-                                            window.location.href = url;
-
-                                        })
 
 
                         }
@@ -244,7 +236,7 @@
                         url: "{{ route('book.fetch_enduser_bookings_list')}}",
                         type: 'GET',
                         dataType: 'json',
-                        data:{fromdate: fromDate , todate:toDate , $response:false  },
+                        data:{restId:selectedRestId , isreg:true , fromdate: fromDate , todate:toDate , $response:false  },
                         success: function(data) {
                         console.log("Res " , data)
 
@@ -269,27 +261,7 @@
                                     },
                                     { data: 'reg_user_phone' },
                                     { data: 'reg_user_email' },
-                                    // { data: 'no_of_guests' },
-                                    // { data: 'restName' },
-                                    // { 
-                                    //     data: null,
-                                    //     render: function ( data, type, row ) {
-                                    //             return data.bussiness_hour_day.toUpperCase();
-                                    //     }
-                                    // },
-                                    // { data: 'bussiness_hour_time' ,
-                                    //             render:function(data,type,row){
-                                    //                 let [hour, minute] = data.split(':');
-                                    //                 return   `${hour}:${minute}`        
-                                    //             }
 
-                                    //         },
-                                    //     { 
-                                    //         data:null,
-                                    //         "render" : function(data,type,row){
-                                    //             return data.booked_date.split("-").reverse().join("-");
-                                    //         }
-                                    //     },
                                         { 
                                             data: 'wishCount', 
                                             "render": function(data, type, row) {
@@ -351,13 +323,6 @@
                                 },
                             })
 
-                                   //!  updateRestList  restuarnt from list
-                                   restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
-                                    const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                                    var url = "{{ route('book.end_user_explore_info', ['userId' => '']) }}" + getId;
-                                    window.location.href = url;
-
-                                })
 
 
 
@@ -375,9 +340,18 @@
 
 
     $('#searchBtnBookList').click(()=>{
-      fetchAllBookingList() ;
+        fetchAllBookingList() ;
 
     })
+
+                    $('.viewEndUserListTable').on('click' ,'.restaurantInfoBtn',(e)=>{
+                         const getId = e.target.dataset.id;
+                         const getType = 'registered' ;
+
+                         let url = "{{ route('book.end_user_explore_info')}}?type=" + encodeURIComponent(getType) + "&userId=" + encodeURIComponent(getId);
+                         // let url = "{{ route('book.add_user_bookings') }}?type=" + encodeURIComponent(getType) + "&email=" + encodeURIComponent(EmailUser);
+                         window.location.href = url;
+                    })
 
     $('#restidFilter').select2() ;
 
@@ -404,8 +378,21 @@
 
         fetchRestaurant() ;
 
-  })
 
+            //! export button 
+      $('#exportBookingsData').on('click',()=>{
+            let fromDate  = $('#fromDate').val() ;
+            let toDate = $('#toDate').val() ;
+            let selectedRestId =  $('#restidFilter').val() ;
+
+
+            window.location.href = "{{ route('excel.exportEndUserData') }}?fromDate=" + encodeURIComponent(fromDate) + "&toDate=" + encodeURIComponent(toDate) + "&isreg=" + encodeURIComponent(true) 
+            + "&restId=" + encodeURIComponent(selectedRestId)  ;
+     })
+
+
+  })
+  
 </script>
 
 

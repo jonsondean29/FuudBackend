@@ -66,7 +66,7 @@ class BookingManagemnet extends Controller
     //! book table as a guest user
     public function bookTableUserGuests(Request $req){
 
-        // dd($req->all()) ;
+
 
 
         try{
@@ -80,7 +80,7 @@ class BookingManagemnet extends Controller
             if($req->end_user){
                 $sIsEndUser =  '1' ;
             }
-            //   dd($sTableAvailFlag) ;
+
 
             //! check if the seats are low than the guests
             if($sTableAvailFlag !== null &&  $sTableAvailFlag){
@@ -268,6 +268,9 @@ class BookingManagemnet extends Controller
             $todate  = isset($req->todate) ?  date('Y-m-d 23:59:59' ,  strtotime($req->todate)) : ""  ;
             $sResponse = isset($req->response)  ? $req->response : false  ;
 
+            $sRestAllBok = $req->restAllBook ? $req->restAllBook : false ;
+            $sRestId = $req->restId ?  $req->restId : false ; 
+
 
             //! apply condition for the super admin
 
@@ -276,15 +279,23 @@ class BookingManagemnet extends Controller
             if(session('parent_id') !== null && session('parent_id')){
 
                 $sSql = DB::table("{$this->sBookingTable} as bok")
-                ->leftJoin("{$this->sRegistereduser} as user", 'user.reg_user_id', '=', 'bok.user_id')
-                ->leftJoin('restaurants as res', 'res.id', '=', 'user.rest_id')
-                ->leftJoin('fuud_restaurant_users as resuser', function($join) {
-                    $join->on(DB::raw("FIND_IN_SET(res.id, CONCAT(',', resuser.user_rest_mapping, ',') )"), '>', DB::raw("0"));
-                })
-                ->where('resuser.id', session('customer_id'))
-                ->where('user.is_end_user', '0')
-                ->where('bok.deleted', '0') ;
-                // ->get();
+                        ->leftJoin("{$this->sRegistereduser} as user", 'user.reg_user_id', '=', 'bok.user_id')
+                        ->leftJoin('restaurants as res', 'res.id', '=', 'user.rest_id')
+                        ->leftJoin('fuud_restaurant_users as resuser', function($join) {
+                            $join->on(DB::raw("FIND_IN_SET(res.id, CONCAT(',', resuser.user_rest_mapping, ',') )"), '>', DB::raw("0"));
+                        })
+                        ->where('resuser.id', session('customer_id')) ;
+
+                        if($sRestId){
+                            $sSql->where('res.id' , $sRestId ) ;
+                        }
+     
+
+                        if($sRestAllBok == false){
+                            $sSql->where('user.is_end_user', '0')
+                            ->where('bok.deleted', '0') ;
+
+                        }
             
             
 
@@ -317,15 +328,25 @@ class BookingManagemnet extends Controller
                 
                 $sSql = DB::table("{$this->sBookingTable} as bok")
                         ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
-                        ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id')
+                        ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id') ;
                         // ->leftJoin('fuud_restaurant_users as resUser', function($join) {
                         //     $join->on(DB::raw("FIND_IN_SET(res.id, resUser.user_rest_mapping)"), '>', DB::raw("0"));
                         // })
-                        ->where('user.is_end_user' , '0')
-                        ->where('bok.deleted', '0') ;
+
 
                         if(session('customer_type') !== 1 ) {
                             $sResults = $sSql->where('res.added_by',session('customer_id')) ;
+                        }
+
+
+                        if($sRestId){
+                            $sSql->where('res.id' , (int)$sRestId ) ;
+                        }
+
+                        if($sRestAllBok == false){
+                            $sSql->where('user.is_end_user', '0')
+                            ->where('bok.deleted', '0') ;
+
                         }
 
                     if($fromDate != '' && $todate !=''){
@@ -464,6 +485,8 @@ class BookingManagemnet extends Controller
         public function viewEndUserBookingList(){
             try{
 
+ 
+
                 return view('view_endUser_list') ;
 
                 }catch(Exception $e){
@@ -472,6 +495,20 @@ class BookingManagemnet extends Controller
                     return response()->json(['status' => false , 'msg' => config('workflow.E2') ]) ;  
                 
             }
+        }
+
+        
+        //! view end user list
+        public function viewUserUserBookingList(){
+                try{
+
+                    return view('view_guestuser_list') ;
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                        
+            }
+            
         }
 
         //! fetch the list here
@@ -485,15 +522,19 @@ class BookingManagemnet extends Controller
 
                 $sRestId  = isset($req->restId)  ? (int)$req->restId : 0; 
 
+                //! on single user list with email
                 $sUserId  = $req->userMail ;
 
                 $sPanelBook = $req->panelBook ?  $req->panelBook  : false ;
+
+
+                $sIsReg = $req->isreg  ?  $req->isreg : false ;  
+                $TypeReg = $req->type  ?  $req->type   : false ;
+
+                // $sPanelBooking = $req->type  ?  $req->type   : false ;
     
-    
-                //! apply condition for the super admin
-    
-    
-    
+                
+                //! apply condition for the restaurant users admin
                 if(session('parent_id') !== null && session('parent_id')){
     
                             $sSql = DB::table("{$this->sBookingTable} as bok")
@@ -507,6 +548,23 @@ class BookingManagemnet extends Controller
 
                             if(isset($sUserId) && $sUserId != null){
                                 $sSql->where('user.reg_user_email' , $sUserId ) ;
+                            }
+
+                            if($TypeReg === false){
+                                if($sIsReg){
+                                    $sSql->where('user.is_reg' , '1' ) ;
+                                }else{
+                                    $sSql->where('user.is_reg' , '0' ) ;
+
+                                }
+                  
+                            }else{
+                                if($TypeReg === 'guest'){
+                                    $sSql->where('user.is_reg' , '0' ) ;
+                                }else{
+                                    $sSql->where('user.is_reg' , '1' ) ;
+                                }
+
                             }
 
                             if($sPanelBook == false){
@@ -542,6 +600,8 @@ class BookingManagemnet extends Controller
                     }
                     
                 }else{
+
+                    //! apply condition for the owners and super admin
                     
                     $sSql = DB::table("{$this->sBookingTable} as bok")
                             ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
@@ -560,7 +620,30 @@ class BookingManagemnet extends Controller
                             if(isset($sUserId) && $sUserId != null){
                                 $sSql->where('user.reg_user_email' , $sUserId ) ;
                             }
+
+
+                    
                             
+                            if($TypeReg === false){
+                                // dd($sIsReg) ;
+                                if($sIsReg == 'true'){
+                                    $sSql->where('user.is_reg' , '1' ) ;
+                                }else{
+                                    $sSql->where('user.is_reg' , '0' ) ;
+
+                                }
+
+                              
+                            }else{
+                               
+                                if($TypeReg === 'guest'){
+                                    $sSql->where('user.is_reg' , '0' ) ;
+                                }
+                                if($TypeReg === 'registered'){
+                                    $sSql->where('user.is_reg' , '1' ) ;
+                                }
+
+                            }
                             //! add rhe end user condition
 
                             if($sPanelBook == false){
@@ -573,7 +656,7 @@ class BookingManagemnet extends Controller
                        
                        
                         if($fromDate != '' && $todate !=''){
-                          //  dd( $fromDate , $todate ) ;
+
                            $sResults =   $sSql->whereBetween('bok.created_at',[$fromDate ,$todate]) ;
                         }
                         
@@ -602,7 +685,7 @@ class BookingManagemnet extends Controller
                 }else{
                     if($sResponse){
                         
-                        return "Error Occured";
+                        return config('workflow.E1') ;
                     }
                     return response()->json(['status' => true , 'book' => $sResults ]) ;
                 }
@@ -699,11 +782,13 @@ class BookingManagemnet extends Controller
 
         //! show the end user list
         public function showEndUserInfoDetails(Request $req){
-            // echo "SDds ";die;
+
 
             try{
 
                 $sUserId = $req->query('userId') ;
+                $sType = $req->query('type') ?  $req->query('type') : false ;
+
                 if(!$sUserId){
                     return redirect()->route('customer.admin_panel') ;
                 }
@@ -759,11 +844,151 @@ class BookingManagemnet extends Controller
 
 
 
-                return view('endUserBooking.single_end_user_details' , ['alldata' => $sFinalUserArray ]) ;
+                return view('endUserBooking.single_end_user_details' , ['alldata' => $sFinalUserArray , 'type' => $sType ]) ;
 
             }catch(Exception $e){
                     ErrorLogger::logError($e->getMessage());
                     return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                        
+            }
+        }
+
+        //! view restaurant all booking
+        public function viewRestaurantAllBookingList(Request $req){
+                    try{
+
+                     $sRestID = $req->query('restId') ;  
+                    
+                    return view('view_rest_all_booking'  , ['restId' => $sRestID]) ;
+                        
+                        
+                    }catch(Exception $e){
+                        ErrorLogger::logError($e->getMessage());
+                        return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                            
+                    }
+        }
+
+        //! open restaurants all marks
+        public function viewUserMarkedRestaurants(Request $req){
+                try{
+
+                    $sId =   $req->query('restId') ;
+                    $sType =  $req->query('type') ;
+
+                    return view('view_favbeentry_list', ['restId' => $sId  , 'Type' => $sType ]) ;
+                    
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false ,  'book' => $e->getMessage()]) ;
+                        
+            }
+
+        }
+
+        public function fetchRestaurantAllMarkedList(Request $req){
+            try{
+
+                $sTypeList  = $req->type ;
+                $sRestId = $req->restId ; 
+                $sFromDate =  isset($req->fromDate) ? date('Y-m-d 00:00:00' ,  strtotime($req->fromDate)) : ""  ;
+                $sToDate =  isset($req->toDate) ? date('Y-m-d 23:59:59' ,  strtotime($req->toDate)) : ""  ;
+
+                $sGetResultList  = '' ;
+
+
+
+                        if($sTypeList === 'favorites'){
+
+                                $sGetResultList = DB::table('wishlist as wish')
+                                                        ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','wish.userid') 
+                                                        ->leftJoin('restaurants as res' ,'res.id','=' ,'wish.restroid')
+                                                        ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                        ->select('res.name as restName' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                            'cust.cust_last_name as ownerLastName'
+                                                        )
+                                                        ->where('res.id', $sRestId ) ;
+                                                        
+
+                                            if($sFromDate != '' && $sToDate !=''){
+                                                $sGetResultList->whereBetween('wish.createdon',[$sFromDate ,$sToDate]) ;
+                                             }
+                                              
+                                            $sResullt =   $sGetResultList->get() ;
+
+
+                                if($sGetResultList){
+                                    return response()->json(['status' => true , 'data' => $sResullt]) ;
+                                }else{
+                                    return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+                                }
+
+                            }
+
+                            if($sTypeList === 'beenlist'){
+
+                                $sGetResultList = DB::table('beenlist as been')
+                                                        ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','been.userid') 
+                                                        ->leftJoin('restaurants as res' ,'res.id','=' ,'been.restroid')
+                                                        ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                        ->select('res.name as restName' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                        'cust.cust_last_name as ownerLastName'
+                                                        )
+                                                        ->where('res.id', $sRestId ) ;
+                                                        
+
+                                    if($sFromDate != '' && $sToDate !=''){
+                                        $sGetResultList->whereBetween('been.createdon',[$sFromDate ,$sToDate]) ;
+                                     }
+                                      
+                                    $sResullt =   $sGetResultList->get() ;
+            
+
+
+
+                                if($sGetResultList){
+                                    return response()->json(['status' => true , 'data' => $sResullt]) ;
+                                }else{
+                                    return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+                                }
+
+                            }
+
+                            if($sTypeList === 'trylist'){
+
+                                $sGetResultList = DB::table('gototrylist as try')
+                                                        ->leftJoin('fuud_registered_users as user' , 'user.reg_user_id' ,'=','try.userid') 
+                                                        ->leftJoin('restaurants as res' ,'res.id','=' ,'try.restroid')
+                                                        ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=' ,'res.added_by')
+                                                        ->select('res.name as restName' , 'user.*' ,'cust.cust_first_name as ownerFirstName' ,
+                                                        'cust.cust_last_name as ownerLastName'
+                                                        )
+                                                        ->where('res.id', $sRestId )  ;
+                                                        
+
+                                if($sFromDate != '' && $sToDate !=''){
+                                    $sGetResultList->whereBetween('try.createdon',[$sFromDate ,$sToDate]) ;
+                                 }
+                                  
+                                $sResullt =   $sGetResultList->get() ;
+                                
+
+
+                                if($sGetResultList){
+                                    return response()->json(['status' => true , 'data' => $sResullt]) ;
+                                }else{
+                                    return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+                                }
+                            }
+                            
+
+
+
+            
+
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
                         
             }
         }

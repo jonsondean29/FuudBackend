@@ -198,8 +198,12 @@ Route::controller(BookingManagemnet::class)->group(function(){
     Route::get('end-user-explore-restaurant', 'fetchEnduserRestaurantList')->name('book.end_user_rest_list') ;
     Route::get('end-user-explore-info', 'showEndUserInfoDetails')->name('book.end_user_explore_info') ;
     
+    Route::get('view-guestuser-boooking-list', 'viewUserUserBookingList')->name('book.view_guestuser_bookings_list') ;
+    Route::get('view-restaurant-all-bookings', 'viewRestaurantAllBookingList')->name('book.fetch_restaurant_all_booking_list') ;
+    Route::get('view-users-marked-restaurant', 'viewUserMarkedRestaurants')->name('book.restaurant_all_marked_users') ;
 
-    
+    Route::get('restaurant-marked-users-list', 'fetchRestaurantAllMarkedList')->name('book.restaurant_marked_details_by_user') ;
+
     
 
 })->middleware(SanitizeInput::class);
@@ -257,6 +261,10 @@ Route::controller(BookingManagemnet::class)->group(function(){
 Route::controller(ExcelSheetController::class)->group(function(){
 
     Route::get('export-Boking-List', 'exportBookingListData')->name('excel.exportBookingListData') ;
+    Route::get('export-restauratn-all-booking-List', 'exportAllBookingList')->name('excel.exportAllBookingRestData') ;
+
+    //! for the end user list
+    Route::get('export-end-user-list', 'exportEndUserDetails')->name('excel.exportEndUserData') ;
 
 
 })->middleware(SanitizeInput::class);
