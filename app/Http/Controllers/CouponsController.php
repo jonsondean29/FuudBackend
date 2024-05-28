@@ -306,7 +306,9 @@ class CouponsController extends Controller
         try{
 
 
-            $sRestID = $req->id;
+            $sRestID = (int)$req->id;
+
+            // dd($sRestID) ;
 
             $usageCounts = DB::table('couponsuses')
                 ->select('rc.couponId', 'rc.restaurantid', DB::raw('COUNT(couponsuses.id) as usage_count'))
@@ -315,36 +317,25 @@ class CouponsController extends Controller
 
             // Main query
             $sGetAllCoupons = CouponsModel::leftJoin("{$this->sCouponMapping} as rc", 'rc.couponId', '=', 'coupons.id')
-                ->leftJoinSub($usageCounts, 'usage_counts', function ($join) {
-                    $join->on('coupons.id', '=', 'usage_counts.couponId')
-                        ->on('rc.restaurantid', '=', 'usage_counts.restaurantid');
-                })
-                ->leftJoin('couponsuses as cuses', 'cuses.restroid', '=', 'rc.restaurantid')
-                ->where('rc.restaurantid', $sRestID)
-                ->whereRaw('DATE(coupons.startdate) <= ?', [Carbon::now()->toDateString()])
-                ->whereRaw('DATE(coupons.enddate) >= ?', [Carbon::now()->toDateString()])
-                ->where('coupons.noofusage', '>', 0) 
-                ->where(function ($query) {
-                    $query->whereNull('usage_counts.usage_count')
-                        ->orWhere(function ($query) {
-                            $query->whereColumn('usage_counts.usage_count', '<=', 'coupons.noofusage')
-                                    ->where('usage_counts.restaurantid', '=', 'rc.restaurantid'); // Ensure usage count matches restaurant
-                        });
-                })
-                ->select(
-                    'rc.restaurantid',
-                    'coupons.id',
-                    'coupons.type',
-                    'coupons.code',
-                    'coupons.details',
-                    'coupons.discount',
-                    'coupons.startdate',
-                    'coupons.enddate',
-                    'coupons.discounttype',
-                    'coupons.noofusage'
-                )
-                ->get();
-
+                            ->leftJoin('couponsuses as cuses', 'cuses.restroid', '=', 'rc.restaurantid')
+                            ->where('rc.restaurantid', $sRestID)
+                            ->whereDate('coupons.startdate', '<=', Carbon::now())
+                            ->whereDate('coupons.enddate', '>=', Carbon::now())
+                            ->where('coupons.noofusage', '>', 0)
+                            ->select(
+                                'rc.restaurantid',
+                                'coupons.id',
+                                'coupons.type',
+                                'coupons.code',
+                                'coupons.details',
+                                'coupons.discount',
+                                'coupons.startdate',
+                                'coupons.enddate',
+                                'coupons.discounttype',
+                                'coupons.noofusage'
+                            )
+                            ->distinct()
+                            ->get();
 
 
                 if($sGetAllCoupons){

@@ -139,13 +139,13 @@ table.dataTable.no-border thead th {
                    <hr/>
                     <ul class="social-follow">
                       <li>
-                        <h5 class="mb-0" id='favListCount' ></h5><span class="f-light">Favorites</span>
+                        <a href='#favListContainerTag' class='text-reset' ><h5 class="mb-0" id='favListCount' ></h5><span class="f-light">Favorites</span></a> 
                       </li>
                       <li>
-                        <h5 class="mb-0" id='beenListCount' ></h5><span class="f-light">Been Here</span>
+                        <a href='#beenListContainerTag' class='text-reset' ><h5 class="mb-0" id='beenListCount' ></h5><span class="f-light">Been Here</span></a>
                       </li>
                       <li>
-                        <h5 class="mb-0" id='tryListCount' ></h5><span class="f-light">Want to Try</span>
+                        <a href='#tryListContainerTag' class='text-reset' ><h5 class="mb-0" id='tryListCount' ></h5><span class="f-light">Want to Try</span></a>
                       </li>
                     </ul>
                   </div>
@@ -187,18 +187,18 @@ table.dataTable.no-border thead th {
             </div>
 			  </div>
 
-            <h4 class='alert alert-secondary'>Favorites</h4>
+            <h4 class='alert alert-secondary' id='favListContainerTag'>Favorites</h4>
             <div class="row" id='favListContainer'>
                     
             </div> 
 
 
-            <h4 class='alert alert-primary'>Been To List</h4>
+            <h4 class='alert alert-primary' id='beenListContainerTag'>Been To List</h4>
             <div class="row" id='beenListContainer'>
                   
             </div> 
 
-            <h4 class='alert alert-warning'>Try  List</h4>
+            <h4 class='alert alert-warning' id='tryListContainerTag'>Try  List</h4>
             <div class="row" id='tryListContainer'>
 
             </div> 
@@ -221,7 +221,17 @@ table.dataTable.no-border thead th {
 
     $(document).ready(()=>{
 
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
         let userId = @json($sUser) ;
+        let userType = @json($type) ;
 
                     $(".profileImage").each(function(index) {
                             let firstName = userId.reg_user_fname ;
@@ -268,7 +278,7 @@ table.dataTable.no-border thead th {
                         url: "{{ route('book.fetch_enduser_bookings_list')}}",
                         type: 'GET',
                         dataType: 'json',
-                        data:{  userMail:userId ,  $response:false , panelBook :true  },
+                        data:{ type:userType ,  userMail:userId ,  $response:false , panelBook :true  },
                         success: function(data) {
                             console.log(data.book)
 
@@ -315,26 +325,7 @@ table.dataTable.no-border thead th {
                                                 }
                                         },
                                     ],
-                                //     responsive: true,
-                                //         paging: true,
-                                //         searching: true,
-                                //         ordering: true,
-                                //         order: [[ 0, 'asc' ]],
-                                //         columnDefs: [
-                                //             { className: "dt-center", targets: "_all" }
-                                //         ],
-                                //         language: {
-                                //             paginate: {
-                                //                 previous: "&lt;",
-                                //                 next: "&gt;"
-                                //             },
-                                //             search: "Filter records:"
-                                //         },
-                                //     "fnRowCallback": function(nRow, aData, iDisplayIndex) {
-                                //         $("td:first", nRow).html(iDisplayIndex + 1);
-                                //         return nRow;
-                                //     },
-                                // })
+
                                 "paging": true,
                         "info": true,
                         "language": {

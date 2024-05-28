@@ -168,7 +168,15 @@
                                 { data: 'reg_user_phone' },
                                 { data: 'reg_user_email' },
                                 { 
-                                            data: 'updated_at'
+                                            data: 'updated_at' ,
+                                            render : function(data,type,row){
+                                                let parts = data.split(' ');
+                                                let dateParts = parts[0].split('-');
+                                                let formattedDateTime = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]} ${parts[1]}`;
+
+
+                                                return formattedDateTime ;
+                                            }
                                     } ,
                                         
 

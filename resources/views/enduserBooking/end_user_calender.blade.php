@@ -197,7 +197,7 @@
     .coupon-card {
         /* background: linear-gradient(135deg, #7158fe, #9d4de6); */
         /* background: linear-gradient(135deg, #7f69fb, #aa68e9); */
-        background: linear-gradient(135deg, #a996fe, #be8afd); 
+        background: linear-gradient(135deg, #eae6ff, #929292); 
         color: #fff;
         text-align: center;
         padding: 40px 80px;
@@ -308,7 +308,7 @@
 
     .apply-button {
         display: inline-block;
-        padding: 10px 20px;
+        padding: 0.3rem  1rem;
         border: 1px solid rgba(255, 255, 255, 0.7);
         background-color: rgba(255, 255, 255, 0.2);
         color: rgba(255, 255, 255, 0.9);
@@ -954,6 +954,9 @@
 
                                                 let selectedId = $(e.target).data('id') ;
                                                 const couponCards = document.querySelectorAll('.coupon-card');
+
+                                                $('.apply-button').show() ;
+                                                $(e.target).closest('.apply-button').hide();
                                         
                                                         couponCards.forEach(card => {
                                                             if (parseInt(card.id) === selectedId) {

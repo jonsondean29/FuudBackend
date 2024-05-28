@@ -224,7 +224,7 @@
             <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
-                        <h5>Overall Visits</h5>
+                        <h5>Overall Bookings</h5>
                     </div>
 
                     
@@ -270,7 +270,7 @@
             <div class="col-xxl-12 col-lg-12 box-col-12">
                 <div class="card">
                     <div class="card-header card-no-border">
-                        <h5>Monthly Visit</h5>
+                        <h5>Monthly  Bookings</h5>
                     </div>
 
                     <div class="card-body pt-0">

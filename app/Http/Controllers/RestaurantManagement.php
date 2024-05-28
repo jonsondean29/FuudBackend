@@ -744,7 +744,9 @@ class RestaurantManagement extends Controller
             try{
                 $sFinalRestArray = [] ;
 
+                //! get restaurant id 
                 $sId = $req->query('restId') ;
+
                 if(!$sId){
                     return redirect()->route('customer.admin_panel') ;
                 }
@@ -768,13 +770,19 @@ class RestaurantManagement extends Controller
 
                 $sGetReviws = DB::table('restaurantreview')->select('rating' ,'comments')->where('restaurantid'  , $sId)->get() ;
 
+                $sGetTotalBookings = DB::table("fuud_booking_management as bok")
+                                    ->leftJoin("fuud_registered_users as user", 'user.reg_user_id', '=', 'bok.user_id')
+                                    ->where('user.rest_id' , $sId)
+                                    ->count() ;
+            
+
 
                 
                 $schedules = ShiftScheduleModel::with('timings')->where('restaurant_id' , $sId) ->get();
 
 
                     $sTimeArray = [] ;
-                    // dd($schedules) ;
+
                     if(count($schedules) > 0 ){
                         $sTimeArray = $schedules[0]->timings ;
                     }
@@ -796,6 +804,7 @@ class RestaurantManagement extends Controller
                     'review' => $sGetReviws   ,
                     'timing'  =>  $sTimeArray ,
                     'couponsapplied' => $sGetCoupApplied ,
+                    'totalBookingCount'  => $sGetTotalBookings ,
                 ] ;
 
 

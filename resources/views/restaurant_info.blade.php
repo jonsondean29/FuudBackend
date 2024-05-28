@@ -7,7 +7,9 @@
       content: "\f089"; 
       color: orange; 
     }
-    </style>
+    .social-details .social-follow li + li::before {height: 45px;}   
+    .f-light { white-space: nowrap;}   
+</style>
 
 
 <div class="page-body">
@@ -48,7 +50,6 @@
             <div class="card papernote-wrap">
                 <div class="card-body">
                     <div class="row">
-
                         <div class="col-xxl-4 col-lg-4 col-md-4 box-col-4 col-ed-4">
                             <img class="banner-img img-fluid" src="{{ asset('restaurantImages/' . $sRestData->mainimg ) }}" alt="restaurant main image">
                         
@@ -60,16 +61,19 @@
                                         <div class="d-flex"><i class="fa fa-phone me-1" style="font-size: 0.9rem;"></i><span class="f-light">{{ $sRestData->phone }}</span></div> 
                                     </div>
                                         <hr/>
-                                            <ul class="social-follow">
-                                            <li>
-                                                <h5 class="mb-0">{{ $alldata['wishCount'] }}</h5><span class="f-light">Favorites</span>
-                                            </li>
-                                            <li>
-                                                <h5 class="mb-0">{{ $alldata['beenCunt'] }}</h5><span class="f-light">Been Here</span>
-                                            </li>
-                                            <li>
-                                                <h5 class="mb-0">{{ $alldata['tryList'] }}</h5><span class="f-light">Want to Try</span>
-                                            </li>
+                                            <ul class="social-follow d-flex">
+                                              <li>
+                                                  <h5 class="mb-0" id='restFavCount'>0</h5><span class="f-light"  style="font-size:0.7rem;">Favorites</span>
+                                              </li>
+                                              <li>
+                                                  <h5 class="mb-0" id='restBeenCount'>0</h5><span class="f-light" style="font-size:0.7rem;">Been Here</span>
+                                              </li>
+                                              <li>
+                                                  <h5 class="mb-0" id='resttryCount'>0</h5><span class="f-light" style="font-size:0.7rem;">Want to Try</span>
+                                              </li>
+                                              <li>
+                                                  <h5 class="mb-0" id='restBookingCount'>0</h5><span class="f-light" style="font-size:0.7rem;">All bookings</span>
+                                              </li>
                                             </ul>
                                         </div>
                                     </div>
@@ -80,6 +84,7 @@
                                             <p>{{ $sRestData->shortdescription }}</p>
                                             <p>{{ $sRestData->description }}</p>
                                             <div class=" col">
+                                              <h5 class='badge badge-dark mb-2 mt-2'>Tags</h5>
                                                 <div class='note-labels' style="display: flex; flex-direction: column; align-items: flex-start;">
                                                     <ul>
                                                             @foreach ($alldata['tagname'] as $item)
@@ -93,6 +98,7 @@
 
                                         {{--! category   --}}
                                         <div class="col">
+                                          <h5 class='badge badge-dark mb-2 mt-2'>Category</h5>
                                         <div class='note-labels' style="display: flex; flex-direction: column; align-items: flex-start;">
                                                 <ul>
                                                 @foreach ($alldata['category'] as $item)
@@ -187,17 +193,35 @@
                   </div>
                   <hr/>
                   <div class="social-content campaign-table">
-                    <div class="d-flex align-items-center"> 
-                    <div class="facebook me-2">
-                      <div class="social-circle"><a class='text-reset' href="{{ $sRestData->fblink  != 'N/A' ? $sRestData->fblink : "#" }}"><i class="fa fa-facebook"></i></a> </div>
-                      </div>
-                      <div class="instagram me-2">
-                      <div class="social-circle"><a class='text-reset' href="{{ $sRestData->instalink !='N/A' ? $sRestData->instalink : "#" }}"><i class="fa fa-instagram"></i></a></div>
-                      </div>
-                      {{-- <div class="twitter">
-                      <div class="social-circle"><a href="{{ $sRestData->fblink }}"><i class="fa fa-twitter"></i></a></div>
-                      </div> --}}
-                    </div>
+
+                    
+                      
+                        <div class="d-flex align-items-center"> 
+                    
+                          <div class="facebook me-2">
+                            @if($sRestData->fblink != 'N/A')
+                              <div class="social-circle"><a class='text-reset' href="{{ $sRestData->fblink  != 'N/A' ? $sRestData->fblink : "#" }}"><i class="fa fa-facebook"></i></a> </div>
+                            @endif
+                            
+                            </div>
+
+                            <div class="instagram me-2">
+
+                              @if($sRestData->instalink != 'N/A')
+                                <div class="social-circle"><a class='text-reset' href="{{ $sRestData->instalink !='N/A' ? $sRestData->instalink : "#" }}"><i class="fa fa-instagram"></i></a></div>
+                              @endif
+
+                            </div>
+                            {{-- <div class="twitter">
+                            <div class="social-circle"><a href="{{ $sRestData->fblink }}"><i class="fa fa-twitter"></i></a></div>
+                            </div> --}}
+                          </div>
+
+                      @if($sRestData->fblink == 'N/A' && $sRestData->instalink == 'N/A'  )
+                     
+                      <div ><p>No Social Available</p></div>
+                     
+                      @endif
                     </div>
                 </div>
               </div>
@@ -214,7 +238,6 @@
 </div>
 
 
-
 @endsection
 
 
@@ -229,21 +252,65 @@
 
     $(document).ready(()=>{
 
-        // totalReviwedBy
-    //     +"rating": "4.00"
-    //   +"comments": "BEST "
+    //! add the total counts of lists and all 
+
+    const getRestId = @json($sRestData->id) ;
+
+      function abbreviateNumber(number) {
+                const suffixes = ["", "k", "m", "b", "t"];
+                const tier = Math.floor(Math.log10(Math.abs(number)) / 3);
+                const kilo = Math.pow(10, tier * 3);
+                const formatted = parseFloat((number / kilo).toFixed(1));
+                return formatted + suffixes[tier];
+      }
+
+      let getFavCount =     @json($alldata['wishCount']) ;
+      let getBeenCount =    @json($alldata['beenCunt']) ;
+      let getTryCount =     @json($alldata['tryList']) ;
+      let getBookingCount = @json($alldata['totalBookingCount']) ;
+
+      let favCount = $('#restFavCount') ;
+      let beenCount = $('#restBeenCount') ;
+      let tryCount = $('#resttryCount') ;
+      let restBookingCount = $('#restBookingCount') ;
+
+
+
+      if(getFavCount > 0){
+        favCount.empty() ;
+          let FavCountAbbr = abbreviateNumber(getFavCount) ;
+          let OverAllWish = `<a  href="{{route('book.restaurant_all_marked_users')}}?type=favorites&restId=${getRestId}">${FavCountAbbr}</a>` ;
+          favCount.append(OverAllWish) ;
+      }
+
+      if(getBeenCount > 0){
+        beenCount.empty() ;
+          let BeenCountAbbr = abbreviateNumber(getBeenCount) ;
+          let overallBeen = `<a  href="{{route('book.restaurant_all_marked_users')}}?type=beenlist&restId=${getRestId}">${BeenCountAbbr}</a>` ;
+          beenCount.append(overallBeen) ;
+      }
+
+      if(getTryCount > 0){
+        tryCount.empty() ;
+          let tryCountAbbr = abbreviateNumber(getTryCount) ;
+          let overallTryCount = `<a  href="{{route('book.restaurant_all_marked_users')}}?type=trylist&restId=${getRestId}">${tryCountAbbr}</a>` ;
+          tryCount.append(overallTryCount) ;
+      }
+
+      if(getBookingCount > 0){
+        restBookingCount.empty() ;
+        let getBookingAbbr = abbreviateNumber(getBookingCount) ;
+        let overallBoooking = `<a  href="{{route('book.fetch_restaurant_all_booking_list')}}?restId=${getRestId}">${getBookingAbbr}</a>` ;
+        restBookingCount.append(overallBoooking) ;
+      }
+
+
+
 
         //! calculate the overall reviews count here 
         let getTotalReview = @json($alldata['review']) ;
         if(getTotalReview.length > 0){
             let getTotalReviewsCount = parseInt(getTotalReview.length) ;
-            function abbreviateNumber(number) {
-                    const suffixes = ["", "k", "m", "b", "t"];
-                    const tier = Math.floor(Math.log10(Math.abs(number)) / 3);
-                    const kilo = Math.pow(10, tier * 3);
-                    const formatted = parseFloat((number / kilo).toFixed(1));
-                    return formatted + suffixes[tier];
-            }
 
 
             let reviewCount = abbreviateNumber(getTotalReviewsCount) ;
