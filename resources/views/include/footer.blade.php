@@ -212,28 +212,28 @@
             validationMessage.hide() ;
 
             function isValidPhoneNumber(phoneNumber) {
-            if (/\D/.test(phoneNumber)) {
-                return false; // Non-digit characters are present, so it's not a valid phone number
-            }
-            
-            var cleanedNumber = phoneNumber.replace(/\D/g, '');
-            
-            if (cleanedNumber.length <= 20) {
-                return true;
-            } else {
-                return false;
-            }
+                    if (/\D/.test(phoneNumber)) {
+                        return false; // Non-digit characters are present, so it's not a valid phone number
+                    }
+                    
+                    var cleanedNumber = phoneNumber.replace(/\D/g, '');
+                    
+                    if (cleanedNumber.length <= 20) {
+                        return true;
+                    } else {
+                        return false;
+                    }
             }
 
             phoneNo.keyup(function() {
                 var phoneInput = $(this).val();
                 
                 if (isValidPhoneNumber(phoneInput)) {
-                validationMessage.show();
+                    validationMessage.show();
                     validationMessage.text("Valid phone number!").css("color", "green");
                 } else {
                     validationMessage.show();
-                    validationMessage.text("Invalid phone number. Please enter a 10-digit number.").css("color", "red");
+                    validationMessage.text("Invalid  number. Please enter valid number and upto 20-digit .").css("color", "red");
                 }
             });
    }

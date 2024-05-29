@@ -53,9 +53,9 @@
           
 
           {{--! add the image here   --}}
-          <div class='w-100'   >
+          {{-- <div class='w-100'   >
             <img class="img-fluid w-100 " src="assets/images/knowledgebase/bg_1.jpg" alt="community-post">
-        </div>
+        </div> --}}
 
       </div>
       
@@ -219,29 +219,36 @@
 
   $(document).ready(function() {
     $(".profileImage").each(function(index) {
-                let firstName = $(this).closest(".d-flex").find(".repliedUserName").text().trim();
-                let initials = firstName.charAt(0) + firstName.charAt(1);
+          let firstName = $(this).closest(".d-flex").find(".repliedUserName").text().trim();
+          let initials = firstName.charAt(0) + firstName.charAt(1);
 
-                // Set text and background color for the profile image span
-                $(this).text(initials);
-                let color = stringToColor(initials);
-                $(this).css("background", color);
-            });
+          // Set text and background color for the profile image span
+          $(this).text(initials);
+          let color = stringToColor(initials);
+          $(this).css("background", color);
 
-            function stringToColor(str) {
-                let hash = 0;
-                for (let i = 0; i < str.length; i++) {
-                    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-                }
-                let color = '#';
-                for (let i = 0; i < 3 ; i++) {
-                    let value = (hash >> (i * 8)) & 0xFF;
-                    
-                    color += ('000000' + value.toString(16)).substr(-2);
-                }
-                return color;
+          // Ensure the text is centered
+          $(this).css({
+              "display": "flex",
+              "justify-content": "center",
+              "align-items": "center",
+              "border-radius": "50%" // Assuming the profile image is a circle
+          });
+    });
 
-            }
+      function stringToColor(str) {
+          let hash = 0;
+          for (let i = 0; i < str.length; i++) {
+              hash = str.charCodeAt(i) + ((hash << 5) - hash);
+          }
+          let color = '#';
+          for (let i = 0; i < 3; i++) {
+              let value = (hash >> (i * 8)) & 0xFF;
+              color += ('000000' + value.toString(16)).substr(-2);
+          }
+          return color;
+      }
+
   });
 
 

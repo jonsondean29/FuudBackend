@@ -29,18 +29,40 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
+
+                                   
+                      <div class='col-md-8'>
+
+                          <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+                            <div class="input-group flatpicker-calender me-3">
+                              <label for="restidFilter" class="sr-only">Select Option 1</label>
+                              <select id="restidFilter" class="form-control select2">
+                                  <option selected value='0'>Filter By Restaurant</option>
+                              </select>
+                            </div>
+                            <div class="input-group flatpicker-calender mb-3">
+                              <label for="categoryFilter" class="sr-only">Select Option 2</label>
+                              <select id="categoryFilter" class="form-control select2">
+                                  <option selected value='0'>Filter By Category</option>
+                              </select>
+                            </div> 
+                        </div>
+
+                      </div>
+
                       <div class="col-md-8">
-                                  <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
-                          <div class="input-group flatpicker-calender me-3">
-                          <label class="input-group-text mb-0" for="fromDate">Date From</label>
-                                      <input class="form-control" type="date" id="fromDate" readonly>
+           
+                          <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+                              <div class="input-group flatpicker-calender me-3">
+                              <label class="input-group-text mb-0" for="fromDate">Date From</label>
+                                          <input class="form-control" type="date" id="fromDate" readonly>
+                              </div>
+                              <div class="input-group flatpicker-calender mb-3">
+                              <label class="input-group-text mb-0" for="toDate">To</label>
+                                          <input class="form-control" type="date" id="toDate" readonly>
+                              <button class="btn btn-info" id='searchBtnBookList'>Search</button>
+                              </div> 
                           </div>
-                          <div class="input-group flatpicker-calender mb-3">
-                          <label class="input-group-text mb-0" for="toDate">To</label>
-                                      <input class="form-control" type="date" id="toDate" readonly>
-                          <button class="btn btn-info" id='searchBtnBookList'>Search</button>
-                          </div> 
-                                  </div>
                         </div>
                         <div class="col-md-4 text-end">
                         <button class="btn btn-success" id="exportBookingsData">Export</button>
@@ -64,11 +86,7 @@
                             <th>Full Name</th>
                             <th>Phone No</th>
                             <th>Email</th>
-                            {{-- <th>No Of Guests</th>
-                            <th>Restaurant</th>
-                            <th>Day </th>
-                            <th>Booked Slot</th>
-                            <th>Booked Date</th> --}}
+
                             <th>Created On</th>
   							            <th>Actions</th>
                           </tr>
@@ -98,6 +116,9 @@
 
 <script>
   $(document).ready(() => {
+
+    $('#restidFilter').select2() ;
+    $('#categoryFilter').select2() ;
 
     //! set datepicker and to picker
     const SetTheDatePicker = () =>{
@@ -131,7 +152,7 @@
 
 
 
-    const fetchAllBookingList = () => {
+    const fetchAllBookingList = (restid=null,catId=null) => {
 
         const restaurantTable = $('.viewBookingListTable') ;
          
@@ -143,7 +164,7 @@
                     url: "{{ route('book.fetch_booking_list_details')}}",
                     type: 'GET',
                     dataType: 'json',
-                    data:{fromdate: fromDate , todate:toDate , $response:false   },
+                    data:{fromdate: fromDate , todate:toDate , $response:false  ,filterRestId :restid , filterCatId:catId  },
                     success: function(data) {
                       //  console.log("Res " , data)
                                           
@@ -218,11 +239,6 @@
     }
 
 
-    // setTimeout(() => {
-    //       //! function  call here
-    //       fetchAllBookingList() ;
-    // } , 2000) ;
-
     
 
     window.onload = fetchAllBookingList();
@@ -238,7 +254,7 @@
                                 url:"{{route('book.remove_booked_table_data')}}" ,
                                 data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{
-                                  $('#spinner-container').hide() ;
+                                  
                                    if(data.is_deleted){
 
                                       //! call the notification method
@@ -246,9 +262,16 @@
                                      NotifyMsg(sessionMsg) ;
 
                                     //! fetch the data 
+                                    let  restid = $('#restidFilter').val() ;
+                                    let  catid = $('#categoryFilter').val() ;
+
+                                    fetchAllBookingList(restid,catid ) ;
+
                                      setTimeout(()=>{
                                         fetchAllBookingList() ;
                                      }, 3000 )
+
+                                     $('#spinner-container').hide() ;
                                      
                                    }
 
@@ -265,7 +288,10 @@
 
 
     $('#searchBtnBookList').click(()=>{
-      fetchAllBookingList() ;
+      let  restid = $('#restidFilter').val() ;
+      let  catid = $('#categoryFilter').val() ;
+
+      fetchAllBookingList(restid,catid ) ;
 
     })
 
@@ -276,6 +302,59 @@
             let toDate = $('#toDate').val() ;
             window.location.href = "{{ route('excel.exportBookingListData') }}?fromDate=" + encodeURIComponent(fromDate) + "&toDate=" + encodeURIComponent(toDate) ;
      })
+
+
+
+
+    const fetchRestaurant = () =>{
+            $.ajax({
+                type : "GET" ,
+                url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+                success:(data)=>{
+                  
+                    $.each(data, function(index, item) {
+                        $('#restidFilter').append($('<option>', {
+                        value: item.id,
+                        text: item.name
+                        }));
+                    });
+                        //! check the select refresh now 
+                        $('#restidFilter').select2();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error fetching data:', error);
+                    }
+            })
+      }
+
+
+
+        const fetchCategory = () => {
+
+          $.ajax({
+                  url:"{{ route('catg.fetch_category_list')}}",
+                  type: 'GET',
+                  dataType: 'json',
+                  success: function(response) {
+
+                    console.log("dssd ", response)
+                    const ownerLists = response.data ;
+
+                    $.each(ownerLists, function(index, item) {
+                        $('#categoryFilter').append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                        //! check the select refresh now 
+                  $('#categoryFilter').select2();
+
+              }
+          })
+          }
+
+          fetchCategory() ;
+          fetchRestaurant() ;
 
 
   })

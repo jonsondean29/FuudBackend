@@ -125,8 +125,30 @@ class CouponsController extends Controller
     public function fetchAllCouponsList(){
         try{
 
-            $sFetchCoupons =  CouponsModel::orderBy('startdate', 'desc')
-                              ->get();
+                $sFetchCoupons = DB::table('coupons')
+                            ->leftJoin('couponsuses', 'coupons.id', '=', 'couponsuses.couponid')
+                            ->leftJoin('fuud_registered_users as  user_details', 'user_details.reg_user_id', '=', 'couponsuses.userid')
+                            ->select('coupons.*', DB::raw('COUNT(couponsuses.couponid) as coupon_uses'))
+                            ->groupBy('coupons.id', 'coupons.details', 'coupons.code' ,'coupons.startdate' , 'coupons.enddate' ,'coupons.type' ,'coupons.restroid' ,
+                            'coupons.all_restro_selected' , 'coupons.minorderamt' , 'coupons.maxdiscountamt' ,'coupons.discount' ,'coupons.discounttype'  ,
+                            'coupons.createdon' ,  'coupons.isactive'  ,'coupons.noofusage' , 'coupons.created_by'  , 'coupons.updatedon' , 'coupons.created_at' ,'coupons.updated_at'
+                            ) 
+                            ->orderBy('coupons.startdate', 'desc')
+                            ->get();
+
+                        // foreach ($sFetchCoupons as $coupon) {
+                            
+                        //     $couponId = $coupon->id;
+                        //     $couponCode = $coupon->code;
+                        //     $couponUses = $coupon->coupon_uses;
+                        
+                        // }
+
+                              
+
+            // $Result = $sFetchCoupons->orderBy('coupons.startdate', 'desc') ;
+
+            // dd($sFetchCoupons) ;
 
             if($sFetchCoupons){
                 return response()->json(['status' => true , 'data'=> $sFetchCoupons ]) ;
@@ -136,7 +158,7 @@ class CouponsController extends Controller
 
 
         }catch(Exception $e){
-            
+                echo $e->getmessage();die;
             ErrorLogger::logError($e->getMessage());
             return response()->json(['status' => false , 'msg'=> config('workflow.E2') ]) ;
           }
@@ -345,11 +367,70 @@ class CouponsController extends Controller
                 }
 
         }catch(Exception $e){
-            echo  $e->getMessage();die;
+            // echo  $e->getMessage();die;
             session(['msg' => config('workflow.E2')]) ;
             ErrorLogger::logError($e->getMessage());
             return redirect()->back() ;
           }
         
     }
+
+
+    public function viewCouponUsersList(Request $req){
+            try{
+
+                $sId = $req->query('couponId') ;
+
+                if(!$sId){
+                    return redirect()->route('customer.admin_panel') ;
+                }
+
+                $sCoup = CouponsModel::where('id' ,  $sId)->select('code')->first() ;
+
+
+                return view('view_coupons_users_list' , ['code' => $sCoup , 'couponid' => $sId ]) ;
+
+                
+            }catch(Exception $e){
+                // echo  $e->getMessage();die;
+            session(['msg' => config('workflow.E2')]) ;
+            ErrorLogger::logError($e->getMessage());
+            return redirect()->back() ;
+          }
+        
+    }
+
+
+    //! fetch coupons detail 
+    public function fetchCouponsListForUsers(Request $req){
+        try{
+
+                    $sId = $req->couponId ;
+
+                    $sFetchCoupons = DB::table('coupons')
+                                    ->leftJoin('couponsuses', 'coupons.id', '=', 'couponsuses.couponid')
+                                    ->leftJoin('fuud_registered_users as  user_details', 'user_details.reg_user_id', '=', 'couponsuses.userid')
+                                    ->leftJoin('restaurants as  rest', 'rest.id', '=', 'couponsuses.restroid')
+                                    ->leftJoin('fuud_booking_management as  book', 'book.user_id', '=', 'user_details.reg_user_id')
+                                    ->select('coupons.*','rest.name as restName' ,'book.booked_date' , 'book.booked_date' ,'book.bussiness_hour_time','book.bussiness_hour_day' ,'user_details.reg_user_fname' ,'user_details.reg_user_lname' ,'user_details.reg_user_phone' ,
+                                    'user_details.reg_user_email')
+                                    ->where('coupons.id', $sId)
+                                
+                                    ->orderBy('coupons.startdate', 'desc')
+                                    ->get();
+
+
+            if($sFetchCoupons){
+                return response()->json(['status' => false , 'data'=> $sFetchCoupons ]) ;
+            }else{
+                return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
+            }
+                        
+            }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false , 'msg'=> config('workflow.E2') ]) ;
+        }
+    }
+
+
 }

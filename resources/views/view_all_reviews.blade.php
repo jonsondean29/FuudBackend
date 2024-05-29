@@ -20,6 +20,36 @@
               </div>
             </div>
           </div>
+
+          <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <div id="datePickers" class="d-flex align-items-center input-group-wrapper w-100">
+                                <div class="input-group flatpicker-calender me-3 w-25">
+                                    <label for="restidFilter" class="sr-only">Select Option 1</label>
+                                    <select id="restidFilter" class="form-control select2">
+                                        <option selected value='0'>Filter By Restaurant</option>
+                                    </select>
+                                </div>
+                                <div class="input-group flatpicker-calender me-3 w-25">
+                                    <label for="categoryFilter" class="sr-only">Select Option 2</label>
+                                    <select id="categoryFilter" class="form-control select2">
+                                        <option selected value='0'>Filter By Category</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-info me-3 mb-5" id='searchBtnBookList'>Search</button>
+                            </div>
+                        </div>
+                        {{-- <div class="col-md-2 text-end">
+                            <button class="btn btn-success" id="exportBookingsData">Export</button>
+                        </div> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
@@ -65,7 +95,12 @@
 
   $(document).ready(() => {
 
-    const fetchAllReviewList = () => {
+    //! add the restaurant and owner list
+    $('#restidFilter').select2() ;
+    $('#categoryFilter').select2() ;
+
+
+    const fetchAllReviewList = (restid=null , catId=null) => {
 
         const reviewTable = $('.viewReviewListTable') ;
 
@@ -73,6 +108,7 @@
              $.ajax({
                     url: "{{ route('review.fetch_reviews_for_restaurant')}}",
                     type: 'GET',
+                    data:{filterrestid: restid , filtercatId:catId } ,
                     dataType: 'json',
                     success: function(response) {
                       if ($.fn.DataTable.isDataTable(reviewTable)) {
@@ -155,18 +191,24 @@
                                     data:{id: getId , freezeType:freezeType , _token : "{{ csrf_token()}}" } ,
                                     success:(data)=>{
 
-                                      $('#spinner-container').hide() ;
+                                      
 
                                     if(data.status){
                                         const sessionMsg = 'Review Updated' ;
                                         NotifyMsg(sessionMsg) ;
 
                                         //! fetch the data 
-                                        setTimeout(()=>{
-                                            fetchAllReviewList() ;
-                                        }, 3500 )
+                                        // setTimeout(()=>{
+                                          let  restid = $('#restidFilter').val() ;
+                                          let  catid = $('#categoryFilter').val() ;
+
+                                          fetchAllReviewList(restid,catid ) ;
+                                        // }, 3500 );
+
+                                        $('#spinner-container').hide() ;
                                         
                                     }
+
 
                                     if(!data.status){
                                         const sessionMsg = data.msg ;
@@ -182,6 +224,69 @@
 
   //! function  call here
     fetchAllReviewList() ;
+
+
+    const fetchRestaurant = () =>{
+            $.ajax({
+                type : "GET" ,
+                url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+                success:(data)=>{
+                  
+                    $.each(data, function(index, item) {
+                        $('#restidFilter').append($('<option>', {
+                        value: item.id,
+                        text: item.name
+                        }));
+                    });
+                        //! check the select refresh now 
+                        $('#restidFilter').select2();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error fetching data:', error);
+                    }
+            })
+      }
+
+
+
+        const fetchCategory = () => {
+
+          $.ajax({
+                  url:"{{ route('catg.fetch_category_list')}}",
+                  type: 'GET',
+                  dataType: 'json',
+                  success: function(response) {
+
+                    console.log("dssd ", response)
+                    const ownerLists = response.data ;
+
+                    $.each(ownerLists, function(index, item) {
+                        $('#categoryFilter').append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                        //! check the select refresh now 
+                  $('#categoryFilter').select2();
+
+              }
+          })
+          }
+
+          fetchCategory() ;
+          fetchRestaurant() ;
+
+
+
+      //! search with the rest and category
+      $('#searchBtnBookList').click(()=>{
+        let  restid = $('#restidFilter').val() ;
+        let  catid = $('#categoryFilter').val() ;
+
+        fetchAllReviewList(restid,catid ) ;
+
+      })
+
 
   })
 

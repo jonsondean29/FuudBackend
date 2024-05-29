@@ -36,7 +36,7 @@
                         {{--! =================== form starts here ============================
                         ======================================================================= --}}
 
-                        <form method="post" action="{{route('rest.register_restaurant_data')}}" enctype="multipart/form-data">
+                        <form method="post" id='restaurantMainForm' action="{{route('rest.register_restaurant_data')}}" enctype="multipart/form-data">
                           @csrf
 
                               @if(session()->has('error'))
@@ -84,14 +84,34 @@
                              </div>
 
                              <div class="mb-3">
-                             <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
-                               <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                               {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
-                                  <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
-                                    <option  value >Choose Any</option>
-                                </select>
-                               
+                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
+                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
+                                {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
+                                    <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
+                                      <option  value >Choose Any</option>
+                                  </select>
+                                
                              </div>
+
+                             <div class="mt-2" >
+
+                                  <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
+                                        <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
+                                    </div>
+                                  </div>
+                                
+
+                                <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
+                                        <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
+                                        <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
+                                </div>
+                                    
+                             </div>
+
+
+                      
 
                              <div class="mb-3">
                                <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
@@ -339,7 +359,62 @@
 
     //! add the select functionality
       $('#is_active').select2();
-      //$('#is_exclusive').select2();
+
+      // ! =================================================================================
+      // ! ==========================tags all fucntionlity here ============================
+      // ! =================================================================================
+      // ! =================================================================================
+
+
+      $('#useAddNewTag').on('click',(e)=>{
+          let userthirdparty =  e.target.checked ;
+          let userAddNewTagContainer = $('#userAddNewTagsContainer') ; 
+          let useAddNewTagInput = $('#use_add_new_tags') ; 
+
+          if(userthirdparty){
+        
+            userAddNewTagContainer.show() ;
+            useAddNewTagInput.prop("required", true);
+
+          }else{
+              useAddNewTagInput.removeAttr("required");
+              userAddNewTagContainer.hide() ;
+          }
+      })
+
+      // $('#restaurantMainForm').on('submit', (event) => {
+      //       event.preventDefault();
+            
+      //       let getisTagChecked = $('#useAddNewTag');
+      //       let getisTagInputVal = $('#use_add_new_tags').val();
+      //       const parentid = $('#parentid').val();
+
+      //       const params = {
+      //           tagName: getisTagInputVal,
+      //           onAdd: true,
+      //           parentid: parentid,
+      //           _token: "{{csrf_token()}}"
+      //       };
+
+      //       axios.get("{{route('tags.check_duplicate_tags')}}", { params })
+      //           .then((response) => {
+      //               let Data = response.data;
+      //               console.log("duplicate ", Data);
+
+      //               if (Data === "duplicate") {
+      //                   alert("Duplicate");
+      //               } else {
+      //                   // If not a duplicate, submit the form
+      //                   $('#restaurantMainForm').off('submit').submit();
+      //               }
+      //           })
+      //           .catch((error) => {
+      //               console.error("Error checking for duplicate tag: ", error);
+      //               alert("Error checking for duplicate tag. Please try again.");
+      //           });
+      //   });
+
+
 
    const functionToAppendCategory = (ownerid)=>{
         $('#category_name').select2();
@@ -348,7 +423,7 @@
       $.ajax({
         url: "{{ route('catg.fetch_category_list')}}",
         type: 'GET',
-        data : {parentid:ownerid} ,
+        // data : {parentid:ownerid} ,
         dataType: 'json',
         success: function(response) {
     
@@ -416,10 +491,11 @@
 
 
   //! functions call group here
+  functionToAppendCategory(null) ;
 
     $(document).on('change', '#parentid' , (e)=>{
       let parentid =  $(e.target).val();
-      functionToAppendCategory(parentid) ;
+      // functionToAppendCategory(parentid) ;
       functionToAppendTags(parentid) ;
     })
 

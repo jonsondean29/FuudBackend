@@ -314,6 +314,9 @@ Route::controller(CouponsController::class)->group(function(){
     Route::get('update-coupon-data' ,'updateSingleCouponData')->name('coupon.update_coupon_data_single') ;
     Route::post('modify-coupon-sinlge-data' ,'modifySingleCouponData')->name('coupon.modify_coupon_restaurants') ;
     Route::get('fetch-restaurant-coupons' ,'fetchMappedRestuarants')->name('coupons.fetch_mapped_restaurants_coupons') ;
+
+    Route::get('view-coupon-users-list' ,'viewCouponUsersList')->name('coupons.view_coupons_usage_user') ;
+    Route::get('fetch-coupons-users-usage' ,'fetchCouponsListForUsers')->name('coupons.fetch_coupons_users_usage') ;
     
     
     

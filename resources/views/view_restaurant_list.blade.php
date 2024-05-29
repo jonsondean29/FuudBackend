@@ -22,6 +22,44 @@
           </div>
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
+
+                      
+            <div class="container mb-4">
+              <div class="card">
+                  <div class="card-body">
+                      <div class="row">
+                          <!-- Select boxes and search button -->
+                          <div class="col-md-8">
+                              <form class="form-inline w-100 gap-4">
+                                  <div class="form-group mb-2 mr-2 w-25">
+                                      <label for="ownerFilter" class="sr-only">Select Option 1</label>
+                                      <select id="ownerFilter" class="form-control select2">
+                                          <option selected value='0'>Filter By Owner</option>
+                                      </select>
+                                  </div>
+                                  <div class="form-group mb-2 mr-2 w-25">
+                                      <label for="categoryFilter" class="sr-only">Select Option 2</label>
+                                      <select id="categoryFilter" class="form-control select2">
+                                          <option selected value='0'>Filter By Category</option>
+                                      </select>
+                                  </div>
+
+                                  <div>
+                                    <button type="button" id='searchByOwnerCategory' class="btn btn-info mb-4">Search</button>
+                                  </div>
+
+                              </form>
+                          </div>
+                          <!-- Export button -->
+                          <div class="col-md-4 text-end align-self-center">
+                              {{-- <button class="btn btn-success" id="exportBookingsData">Export</button> --}}
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+
             <div class="row">
               <div class="col-sm-12">
                 <div class="card">
@@ -53,8 +91,6 @@
                             <th>Total Reviews</th>
                             <th>Barcode</th>  --}}
                             <th>Slug</th>
-                            {{-- <th>Is Active</th> --}}
-                            {{-- <th>Image</th> --}}
                             <th>Actions</th>
                             </td>
 
@@ -87,13 +123,17 @@
 
   $(document).ready(() => {
 
-    const fetchAllRestuarantList = () => {
+    $('#ownerFilter').select2() ;
+    $('#categoryFilter').select2() ;
+
+    const fetchAllRestuarantList = (ownerid=null , categoryid = null) => {
           const restaurantTable = $('.restaurantTable') ;
 
          
              $.ajax({
                     url: "{{ route('rest.fetch_restaurant_list')}}",
                     type: 'GET',
+                    data:{ownerId:ownerid,  catId:categoryid} ,
                     dataType: 'json',
                       success: function(data) {
                         if ($.fn.DataTable.isDataTable(restaurantTable)) {
@@ -245,38 +285,104 @@
             })
     }
 
-                $('.restaurantTable') .on('click' ,'.removeRestList',(e)=>{
+    $('.restaurantTable') .on('click' ,'.removeRestList',(e)=>{
                                 const getId = e.target.dataset.id ;
                                 $('#spinner-container').show() ;
 
 
                                $.ajax({
-                                type:"POST" ,
-                                url:"{{route('rest.remove_restaurant_data')}}" ,
-                                data:{rest_id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                  $('#spinner-container').hide() ;
+                                  type:"POST" ,
+                                  url:"{{route('rest.remove_restaurant_data')}}" ,
+                                  data:{rest_id: getId ,_token : "{{ csrf_token()}}" } ,
+                                  success:(data)=>{
+                                    $('#spinner-container').hide() ;
 
-                                   if(data.is_deleted){
+                                    if(data.is_deleted){
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-                                     NotifyMsg(sessionMsg) ;
+                                        //! call the notification method
+                                      const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
+                                      NotifyMsg(sessionMsg) ;
 
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllRestuarantList() ;
-                                     }, 3500 )
-                                     
-                                   }
-                                 }
+                                      //! fetch the data 
+                                      setTimeout(()=>{
+                                        let ownerId = $('#ownerFilter').val() ;
+                                        let caId = $('#categoryFilter').val() ;
+
+                                        fetchAllRestuarantList(ownerId , caId)
+
+                                      }, 3500 )
+                                      
+                                    }
+                                  }
                                })
-                            })
+    })
 
 
 
-//! function  call here
+    //! function  call here
     fetchAllRestuarantList() ;
+
+    const fetchOwnerTableList = () => {
+
+          $.ajax({
+                  url: "{{ route('customer.fetch_restaurant_owner_list')}}",
+                  type: 'GET',
+                  dataType: 'json',
+                  success: function(response) {
+
+                    // console.log("dd ", response)
+                    const ownerLists = response.data ;
+
+                    $.each(ownerLists, function(index, item) {
+                        $('#ownerFilter').append($('<option>', {
+                            value: item.cust_id,
+                            text: `${item.cust_first_name} ${item.cust_last_name}`
+                        }));
+                    });
+                        //! check the select refresh now 
+                        $('#ownerFilter').select2();
+
+              }
+          })
+      }
+
+
+    const fetchCategory = () => {
+
+          $.ajax({
+                  url:"{{ route('catg.fetch_category_list')}}",
+                  type: 'GET',
+                  dataType: 'json',
+                  success: function(response) {
+
+                    console.log("dssd ", response)
+                    const ownerLists = response.data ;
+
+                    $.each(ownerLists, function(index, item) {
+                        $('#categoryFilter').append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                        //! check the select refresh now 
+                  $('#categoryFilter').select2();
+
+              }
+          })
+    }
+
+      fetchCategory() ;
+      fetchOwnerTableList() ;
+
+      $('#searchByOwnerCategory').click((e)=>{
+          e.preventDefault() ;
+          let ownerId = $('#ownerFilter').val() ;
+          let caId = $('#categoryFilter').val() ;
+
+          fetchAllRestuarantList(ownerId , caId)
+
+      })
+
 
   })
 

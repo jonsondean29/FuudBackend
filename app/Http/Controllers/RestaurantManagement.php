@@ -40,7 +40,7 @@ class RestaurantManagement extends Controller
             $sSuperAdded = 1 ;
         }   
 
-        // dd($req->all()) ;
+      
         //! get category name by id  
         $sCategoryIds = implode(',',$req->categoryname) ;
         $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
@@ -48,8 +48,24 @@ class RestaurantManagement extends Controller
         //! store tag id here
         $sTags = implode(',',$req->tags) ;
 
-        // dd($sTags) ;
 
+        //! add the tags here
+        $sAddNewTags = $req->use_AddNew_Tag_btn  ;
+        $sAddNewTagInput = $req->use_add_new_tags  ;
+        $sNewTagsId =  0 ;
+
+        if(isset($sAddNewTags) &&  isset($sAddNewTagInput) && $sAddNewTagInput !== "" ){
+                    $sTagAdd = new TagsManagerModel() ;
+                    $sTagAdd->tag_name = $sAddNewTagInput ;
+                    $sTagAdd->parentid = $sGetParentId ;
+                    $sTagAdd->added_by_super  = 0 ;
+                    $sResult = $sTagAdd->save() ;
+                    $sNewTagsId = $sTagAdd->id ;
+        }
+        
+        $sTags = trim($sTags) . ',' . $sNewTagsId ;
+
+        
         
         //! insert the restaurant data 
         $sRest = new RestaurantManagementModel() ;
@@ -156,18 +172,35 @@ class RestaurantManagement extends Controller
     }
 
     //! fetch all the restaurant data list 47
-    public function fetchRestaurantList(){
+    public function fetchRestaurantList(Request $req){
 
         try{
             
+            //! owner and category id by filter 
+            $sOwnerId = isset($req->ownerId)  ?  (int)$req->ownerId :  0;
+            $sCatId = isset($req->catId)  ?   (int)$req->catId :  0;
+
             $sRest = RestaurantManagementModel::query();
 
 
             $sRest
             ->leftJoin('fuud_tags as tag', function ($join) {
                 $join->whereRaw("FIND_IN_SET(tag.id, restaurants.tags)");
-            })
-            ->select(
+            }) ;
+
+            //! owner filter here
+            if($sOwnerId && $sOwnerId > 0){
+                $sRest->where('restaurants.added_by' , $sOwnerId ) ;
+            } 
+            // dd($sCatId);
+            //! category  filter here
+            if ($sCatId && $sCatId > 0) {
+                $sRest->whereRaw("FIND_IN_SET(?, restaurants.categoryid)", [$sCatId]);
+            }
+    
+
+
+            $sRest->select(
                 'restaurants.id',
                 'restaurants.name',
                 'restaurants.added_by',
@@ -265,6 +298,8 @@ class RestaurantManagement extends Controller
             }else{
                 $sRest->where('restaurants.added_by', session('customer_id')) ;
             }
+
+            $sRest->orderBy('restaurants.id', 'desc') ;
 
             $sResult = $sRest->get();
 
@@ -399,14 +434,16 @@ class RestaurantManagement extends Controller
         
             // $sRest->deleted = '0' ;
             // $sdeleted = $sRest->update() ;
-        
+
             if($sRest){
-                session(['msg' => 'Record Deleted ']);
-                return response()->json(['is_deleted' => true  ]) ;
+                return response()->json(['is_deleted' => true]) ;
             }else{
-                session(['msg' => config('workflow.E1')]);
+                session(['msg' => config('workflow.E1')]) ;
                 return redirect()->back() ;
             }
+         
+
+
         }catch(Exception $e){
             session(['msg' => config('workflow.E2')]);
             ErrorLogger::logError($e->getMessage());
@@ -573,7 +610,23 @@ class RestaurantManagement extends Controller
 
              //! store tag id here
             $sTags = implode(',',$req->tags) ;
-           
+
+            //! add the tags here
+            $sAddNewTags = $req->use_AddNew_Tag_btn  ;
+            $sAddNewTagInput = $req->use_add_new_tags  ;
+            $sNewTagsId =  0 ;
+
+            if(isset($sAddNewTags) &&  isset($sAddNewTagInput) && $sAddNewTagInput !== "" ){
+                        $sTagAdd = new TagsManagerModel() ;
+                        $sTagAdd->tag_name = $sAddNewTagInput ;
+                        $sTagAdd->parentid = $sGetParentId ;
+                        $sTagAdd->added_by_super  = 0 ;
+                        $sResult = $sTagAdd->save() ;
+                        $sNewTagsId = $sTagAdd->id ;
+            }
+            
+            $sTags = trim($sTags) . ',' . $sNewTagsId ;
+            
     
         
             $sRestId = $req->rest_id ;    
