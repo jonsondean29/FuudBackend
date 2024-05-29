@@ -337,6 +337,22 @@ alt=""></a>
 </svg><span>Dashboard</span></a></li>
 
 
+                {{-- ! added the category   --}}
+                @if(session('customer_type') === 1  )
+
+                <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
+                                <a class="sidebar-link sidebar-title link-nav"
+                                    href="{{ route('country.open_country') }}">
+                                        <svg class="stroke-icon">
+                                        <use href="{{asset('assets/svg/icon-sprite.svg#product-detail')}}"></use>
+                                    </svg>
+                                        
+                                    <span>Add Country</span></a>
+                </li>
+                                                         
+                 @endif
+
+
     {{--! create owner  of restaurant --}}
     
     @if(session('customer_type') === 1)

@@ -1,4 +1,4 @@
-function searchCountryStateCity(api, email, showAllCountry) {
+function searchCountryStateCity(api, email, showAllCountry , routeName='') {
     $("#docuntry").select2();
     $("#city").select2();
     $("#state").select2();
@@ -16,19 +16,13 @@ function searchCountryStateCity(api, email, showAllCountry) {
         });
     }
 
-    function fetchCountries(accessToken) {
-        let getCoutnries = axios.get(
-            "https://www.universal-tutorial.com/api/countries/",
-            {
-                headers: {
-                    Authorization: "Bearer " + accessToken,
-                },
-            }
-        );
+    function fetchCountries() {
+        let getCoutnries = axios.get(routeName);
         return getCoutnries;
     }
 
     function fetchState(accessToken, countryName = "") {
+        console.log("State "  ,countryName) ;
         return axios.get(
             `https://www.universal-tutorial.com/api/states/${countryName}/`,
             {
@@ -59,6 +53,9 @@ function searchCountryStateCity(api, email, showAllCountry) {
             let countries = response.data;
             let selectedCoutryList = [];
 
+            console.log(countries.data)
+            countries = countries.data ;
+
             $.each(countries, function (index, item) {
                 if (showAllCountry == 0) {
                     if (
@@ -79,6 +76,7 @@ function searchCountryStateCity(api, email, showAllCountry) {
                     $("<option>", {
                         value: item.country_name,
                         text: item.country_name,
+                        'data-id': item.id
                     })
                 );
             });
@@ -165,7 +163,10 @@ function searchCountryStateCity(api, email, showAllCountry) {
         });
 }
 
-function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
+
+
+//! search the selected country here
+function searchSelectedCountryStateCity(api, email, showAllCountry, formData  , routeName='') {
     $("#docuntry").select2();
 
     function fetchAccessToken() {
@@ -181,15 +182,20 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
         });
     }
 
+    // function fetchCountries(accessToken) {
+    //     let getCoutnries = axios.get(
+    //         "https://www.universal-tutorial.com/api/countries/",
+    //         {
+    //             headers: {
+    //                 Authorization: "Bearer " + accessToken,
+    //             },
+    //         }
+    //     );
+    //     return getCoutnries;
+    // }
+
     function fetchCountries(accessToken) {
-        let getCoutnries = axios.get(
-            "https://www.universal-tutorial.com/api/countries/",
-            {
-                headers: {
-                    Authorization: "Bearer " + accessToken,
-                },
-            }
-        );
+        let getCoutnries = axios.get(routeName);
         return getCoutnries;
     }
 
@@ -224,6 +230,8 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
             let countries = response.data;
             let selectedCoutryList = [];
 
+            countries = countries.data ;
+
             $.each(countries, function (index, item) {
                 if (showAllCountry == 0) {
                     if (
@@ -248,6 +256,7 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData) {
                     $("<option>", {
                         value: item.country_name,
                         text: item.country_name,
+                        'data-id': item.id
                     })
                 );
             });

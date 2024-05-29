@@ -110,10 +110,11 @@
                               </div>
                           </div>
                       </div>
+                      </div>
+                      
 
                         <!-- Time Slot List -->
-                      <div id="timeSlots" style="display:none ;" class="addeDaysTimeSlotsList mt-2"></div>
-              </div>
+                      <div id="timeSlots" style="display:none ;" class="addeDaysTimeSlotsList col-sm-6 mb-5"></div>
             </div>
                     
         </div>
@@ -446,7 +447,7 @@
 
                         let [hour, minute] = slot.slot_time.split(':');
                         let actualTime = `${hour}:${minute}`;
-                          let  timeSlot =  `<div class="timeSlot  card p-3">
+                          let  timeSlot =  `<div class="timeSlot card mb-1 p-3" style="padding-bottom: 12px !important;">
                                               <p class="mb-0" style="letter-spacing:0.1rem;"><strong>Slot  :</strong>   ${actualTime} </p> 
                                               <button class="removeButton btn btn-danger btn-sm" data-rest-id = "${restId}" data-day="${dayOfWeek}" 
                                               data-slot-time = "${slot.slot_time}"

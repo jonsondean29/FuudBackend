@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\BookingManagemnet;
 use App\Http\Controllers\CategoryManagement;
 use App\Http\Controllers\CommunityPostController;
+use App\Http\Controllers\CountryAddController;
 use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
@@ -452,5 +453,27 @@ Route::controller(PDFController::class)->group(function(){
 
 
 // *=============== PDF  configuration ends here=========================
+
+
+
+
+
+// *=============== country  configuration start here=========================
+
+Route::controller(CountryAddController::class)->group(function(){
+    
+    Route::get('manage-countries', 'openCountryManager' )->name('country.open_country') ;
+    Route::post('add-country-name', 'addCountryNames' )->name('country.add_country_names') ;
+    Route::get('check-countries-duplicate', 'checkDuplicateCountry' )->name('country.check_duplicate_country') ;
+
+    Route::get('fetch-countries-list', 'fetchCountryList' )->name('country.fetch_country_list') ;
+    Route::get('remove-countries-list', 'removeCountryList' )->name('country.remove_country_name') ;
+    Route::post('modify-countries-list', 'modifyCountryData' )->name('country.modify_country_data') ;
+    
+})->middleware(SanitizeInput::class);
+
+
+
+// *=============== country  configuration ends here=========================
 
 

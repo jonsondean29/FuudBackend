@@ -25,11 +25,14 @@ class CategoryManagement extends Controller
                 // $sParentIdBySuper = $req->parentid ? $req->parentid : session('customer_id')  ;
                 $sAddedBySuper = 1 ;
 
+                $sCountry = $req->country ?  $req->country :  0 ;
+
 
                 $sCategoryAdd = DB::table("$this->sCatTable")
                                 ->insert([
                                     'name' => $req->categoryName ,
                                     'description' => $sCategoryDesc  ,
+                                    'country'  => $sCountry ,
                                     'parentid' => session('customer_id'),
                                     'added_by_super' => $sAddedBySuper ,
                                     'createdon' => now() ,
@@ -53,7 +56,7 @@ class CategoryManagement extends Controller
         try{
 
             $sCatid = $req->catid ;
-            // $sParentId = $req->parentid  ?  $req->parentid  : session('customer_id') ;
+            $sCountryId = isset($req->country)  ?  $req->country  : 0  ;
 
             $sCat = '' ;
 
@@ -65,20 +68,28 @@ class CategoryManagement extends Controller
             //     $sCheckBySuperAdminType =  2 ;
             // }
 
+            $sCat->leftJoin('countries as count' , 'count.id' ,'=' , 'category.country') ;
+
+            // dd($sCountryId) ;
+
+            if($sCountryId > 0){
+                $sCat->where('count.id'  , $sCountryId ) ;
+            }
+
             //! will be comman categories 
 
             // if( $sCheckBySuperAdminType === 1) {
-                $sCat->whereNotNull('id'); 
+                $sCat->whereNotNull('category.id'); 
             // } else {
             //     $sCat->where('parentid', $sParentId );
             // }
             
             if(isset($sCatid) && $sCatid > 0){
-                $sCat->where('id' , $sCatid );
+                $sCat->where('category.id' , $sCatid );
             }
             
-            $sResult = $sCat->select('id', 'name', 'parentid', 'description')
-                            ->orderBy('id', 'desc')
+            $sResult = $sCat->select('category.id','category.country' , 'category.name', 'category.parentid', 'count.country_name' , 'category.description')
+                            ->orderBy('category.id', 'desc')
                             ->get();
             
 
@@ -157,18 +168,20 @@ class CategoryManagement extends Controller
             $sCatname =  $req->catName ;
             $sCatData = '' ;
 
+            $sCountry = $req->country ;
+
             $sCatId = $req->catid != null ? (int)$req->catid : 0;
 
             $sCategory = CategoryManagementModel::where('name', $sCatname);
 
-            // if(session('customer_type') === 2 ){
-            //     $sCategory->where('parentid', session('customer_id')) ;
-            // }
 
             if ($sCatId > 0) {
                  $sCategory->where('id', '<>', $sCatId);
-                            
-               
+
+            }
+
+            if($sCountry){
+                $sCategory->where('country', '=', $sCountry);
             }
 
             $sResult = $sCategory->first();
