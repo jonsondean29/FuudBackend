@@ -79,7 +79,7 @@ class RestaurantManagement extends Controller
         $sRest->shortdescription = $req->shortdescription ;
         $sRest->description = $req->description ;
         $sRest->location = $req->location ;
-        $sRest->city = $req->city ;
+        $sRest->city = $req->restcity ;
         $sRest->state = $req->state ;
         $sRest->docuntry = $req->docuntry ;
         $sRest->pincode = $req->pincode ;
@@ -564,10 +564,10 @@ class RestaurantManagement extends Controller
         
         $sRest = DB::table("{$this->sRestTab} as rest")
                 ->leftJoin("{$this->RestImage} as img" , 'img.restroid' , '=' ,'rest.id')
-                ->where(function($query) {
-                    $query->where('added_by', session('customer_id'))
-                    ->orWhere('added_by', session('parent_id'));
-                })
+                // ->where(function($query) {
+                //     $query->where('added_by', session('customer_id'))
+                //     ->orWhere('added_by', session('parent_id'));
+                // })
                 ->where('rest.id', $req->restid)
                 ->select('rest.id' ,'rest.added_by'  , 'img.imgfile' , 'img.restroid')
                 // ->groupBy('img.restroid')
@@ -645,7 +645,7 @@ class RestaurantManagement extends Controller
             $sRest->shortdescription = $req->shortdescription ;
             $sRest->description = $req->description ;
             $sRest->location = $req->location ;
-            $sRest->city = $req->city ;
+            $sRest->city = $req->restcity ;
             $sRest->state = $req->state ;
             $sRest->docuntry = $req->docuntry ;
             $sRest->pincode = $req->pincode ;
@@ -773,8 +773,14 @@ class RestaurantManagement extends Controller
         
         try{
             $sSlug = $req->slugVal ;
+            $sRest = isset($req->restid) ?  $req->restid :  0 ;
                 
-            $sRestSlug = RestaurantManagementModel::where('slug', trim($sSlug))->get() ;
+            $sRestSlug = RestaurantManagementModel::where('slug', trim($sSlug))  ;
+            
+            if($sRest > 0){
+                $sRestSlug->where('id' ,'<>' , $sRestSlug) ;
+            }
+            $sRestSlug->get() ;
            // dd( $sSlug);
             if($sRestSlug->count() > 0){
                 return response()->json(['is_existed' => true]) ;

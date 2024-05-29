@@ -53,8 +53,6 @@
 
                               @if (session('customer_type') === 1)
                                   <div class="form-group mb-3">
-                                      <p class="alert alert-warning">Note :- Please Choose Owner To View all its
-                                          Mapped Category</p>
                                       <label for="parentid">Owner List<span
                                               class="required-indicator">*</span></label>
                                       <div class="form-input position-relative">
@@ -64,6 +62,28 @@
                                       </div>
                                   </div>
                               @endif
+
+                              
+                                  {{--         <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="docuntry">Country <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id='docuntry' name='docuntry' required>
+                                              <option value='0'>Choose Country</option>
+                                          </select>
+                                      </div>
+                                  </div> --}}
+
+                                  <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="docuntry">Country <span
+                                                class="required-indicator">*</span></label>
+                                        <select id='docuntry' name='docuntry' required>
+                                            <option value='0'>Choose Country</option>
+                                        </select>
+                                    </div>
+                                </div>
+
 
                               <div class="row">
                                   <div class="col-md-4">
@@ -99,10 +119,6 @@
                                       </div>
                                   </div>
                               </div>
-
-
-
-
 
 
 
@@ -157,7 +173,7 @@
                                       </div>
                                   </div>
 
-                                  <div class="col-md-4">
+                                  {{-- <div class="col-md-4">
                                       <div class="mb-3">
                                           <label for="docuntry">Country <span
                                                   class="required-indicator">*</span></label>
@@ -165,7 +181,7 @@
                                               <option value='0'>Choose Country</option>
                                           </select>
                                       </div>
-                                  </div>
+                                  </div> --}}
                                   <div class="col-md-4">
                                       <div class="mb-3">
                                           <label for="state">State <span
@@ -175,15 +191,25 @@
                                           </select>
                                       </div>
                                   </div>
-                                  <div class="col-md-4">
+                                  <div class="col-md-4"  style='display:none;'>
                                       <div class="mb-3">
                                           <label for="city">City <span
                                                   class="required-indicator">*</span></label>
-                                          <select id='city' name='city' required>
+                                          <select id='city' name='city' required > 
                                               <option value='0'>Choose City</option>
                                           </select>
                                       </div>
                                   </div>
+
+                                  <div class="col-md-4" >
+                                    <div class="mb-3">
+                                        <label for="city">City <span
+                                                class="required-indicator">*</span></label>
+                                                <input  name='restcity'  class="form-control" id='restcity' required  />
+                                    </div>
+                                </div>
+
+
                                   <div class="col-md-4">
                                       <div class="mb-3">
                                           <label for="subregion">Subregion (Optional)</label>
@@ -370,6 +396,8 @@
     $('#is_exclusive').select2() ;
     $('#category_name').select2();
     $('#tag_name').select2();
+    // $('#country').select2();
+    
     
     fetchOwnerListHere($("#parentid")) ;
 
@@ -505,14 +533,14 @@
 
 
 
-   const functionToAppendCategory = (ownerid)=>{
+   const functionToAppendCategory = (country=null)=>{
         $('#category_name').select2();
 
 
       $.ajax({
         url: "{{ route('catg.fetch_category_list')}}",
         type: 'GET',
-        // data : {parentid:ownerid} ,
+        data : {country:country} ,
         dataType: 'json',
         success: function(response) {
     
@@ -572,15 +600,22 @@
 
         const customerType = "{{ session('customer_type') }}";
         if (customerType == 2) {
-            functionToAppendCategory(null) ;
+            // functionToAppendCategory(null) ;
             functionToAppendTags(null) ;
         }
         
 
 
 
-  //! functions call group here
-  functionToAppendCategory(null) ;
+    //! functions call group here
+    //   functionToAppendCategory(null) ;
+    $(document).on('change', '#docuntry', function(e) {
+        let selectedOption = $(this).find('option:selected');
+        let countryId = selectedOption.data('id');
+        // console.log(countryId);
+        functionToAppendCategory(countryId);
+    });
+
 
     $(document).on('change', '#parentid' , (e)=>{
       let parentid =  $(e.target).val();
@@ -604,7 +639,9 @@
     //! =============== fetch the countries and axios calling here=====
     //! ===============================================================
     
-    searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}") ;
+    searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+    "{{ route('country.fetch_country_list') }}"
+    ) ;
       
       
 

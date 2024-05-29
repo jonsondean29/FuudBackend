@@ -69,6 +69,7 @@
                         <thead>
                           <tr>
                             <th>Sr No</th>
+                            <th>Country Name</th>
                             <th>Name</th>
                             <th>Phone</th>
                           {{--   <th>Category Name</th>
@@ -154,7 +155,13 @@
                         ],
                         columns: [
                           
-                            { data: null }, 
+                            { data: null },
+                            { data: 'docuntry' ,
+                              render: function(data,type,row){
+                                return  data.toUpperCase() ;
+                              }
+
+                             },  
                             { data: 'name' }, 
                             { data: `${'phone' ? 'phone' : "N/A"}` },
                             // { data: 'categoryname' },
@@ -344,7 +351,7 @@
 
               }
           })
-      }
+    }
 
 
     const fetchCategory = () => {

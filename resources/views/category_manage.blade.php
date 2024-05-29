@@ -31,8 +31,16 @@
 
                         <form>
                             <div class="row">
-                                <p class="alert alert-warning mb-4">Note :- Mapped Category to the Owner Will Show on
-                                    the Create Restaurant Page</p>
+                                    <div class="form-group mb-3">
+                                        <p class="alert alert-warning">Note :- Please Choose Country To View all its Mapped Category</p>
+                                            <label for="parentid">Country List<span class="required-indicator">*</span></label>
+                                            <div class="form-input position-relative">
+                                                <select  id='countryId'  name='countryId' required>
+                                                    <option value='0'>Choose Country</option>
+                                                </select>
+                                        </div>
+                                    </div>
+                               
 
                                 <div class="col-sm-6">
                                     <div class="mb-3">
@@ -84,6 +92,7 @@
                                         <thead>
                                             <tr>
                                                 <th>Sr No</th>
+                                                <th>Country Name </th>
                                                 <th>Category Name </th>
                                                 <th>Category Description</th>
                                                 <th>Actions</th>
@@ -128,22 +137,52 @@
         $(document).ready(() => {
 
             // $('#parentid').select2() ;
+            $('#countryId').select2() ;
 
 
 
-            fetchOwnerListHere($("#parentid")) ;
+            const fetchCountryListHere = () =>{
+                $.ajax({
+                    url: "{{ route('country.fetch_country_list')}}",
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        // console.log(response)
+                        let catResdata = response.data ;
+                  
 
+                        let selector = $('#countryId') ;
+
+
+                        $.each(catResdata, function (index, item) {
+                            selector.append(
+                                    $("<option>", {
+                                        value:item.id,
+                                        text:  item.country_name
+                                    })
+                                );
+                            });
+
+                            // Set the selected option based on the catId
+                            selector.select2() ;
+                    }
+                
+                })
+
+            }
+
+            fetchCountryListHere() ;
 
             $('#addCategory').click((e) => {
                 e.preventDefault() ;
                 let categoryName =  $('#category_input').val() ;
                 let categoryDescrp =  $('#cat_desciption').val() ;
-                // let parentid = $('#parentid').val() ;
+                let country = $('#countryId').val() ;
 
-                // if(parentid <= 0 ){
-                //     NotifyMsg('Please Choose an Owner' , 3500) ;
-                //     return false ;
-                // }
+                if(country <= 0 ){
+                    NotifyMsg('Please Choose an Country' , 3500) ;
+                    return false ;
+                }
 
                 
                     if(categoryName == ''){
@@ -152,6 +191,7 @@
                     }
 
                    const params = {
+                        country: country ,
                         catName: categoryName ,
                     };
 
@@ -171,7 +211,7 @@
                             $.ajax({
                                 type: "POST" ,
                                 url: "{{route('catg.add_category_list')}}" ,
-                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
+                                data: {categoryName: categoryName , cat_desciption:categoryDescrp , country: country ,  _token:"{{csrf_token()}}"} ,
                                 success:(data) => {
                                     if(data.status){
                                             $('#category_input').val('')  ;
@@ -218,6 +258,7 @@
                         data: catlist,
                         columns: [
                             { data: null }, 
+                            { data: 'country_name' }, 
                             { data: 'name' }, 
                             {
                                 data: 'description',
@@ -299,13 +340,14 @@
 
                                 let catName =  $('#category_input') ;
                                 let catDesc =  $('#cat_desciption') ;
-                                // let parentId =  $('#parentid') ;
+                                let countryId =  $('#countryId') ;
+                                let countrySelectedId = $('#countryId').val() ;
 
                                     const paramsData = {
                                         id:Catgid ,
                                         name    : catName.val() ,
                                         desc : catDesc.val() ,
-                                        // parentid:parentId.val() ,
+                                        countryId:countryId.val() ,
                                         _token:"{{csrf_token()}}"
                                     };
 
@@ -318,7 +360,7 @@
                                             const params = {
                                                 catid: catResdata.id ,
                                                 catName: catName.val() ,
-                                               
+                                                country: countrySelectedId ,
                                             };
 
                                         axios.get("{{route('catg.check_duplicate_category')}}", { params })
@@ -397,11 +439,12 @@
 
                             console.log(response.data)
                             // parentid
+                            let countrySelectedId = response.data.data[0].country ;
 
-                            $('#parentid').val(response.data.data[0].parentid) ;
-                            $('#parentid').select2() ;
+                            $('#countryId').val(response.data.data[0].country) ;
+                            $('#countryId').select2() ;
 
-                            updateTheCategoryData(catResdata , Catgid) ;
+                            updateTheCategoryData(catResdata , Catgid ) ;
                             
 
 

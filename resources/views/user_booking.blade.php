@@ -290,15 +290,12 @@
 
 
                                                                         {{--! time slots for selected restaurant here  --}}
-                                                                        <div class="w-100" id='reservAvalSlugTimeSlots' style="display:none; margin: 0 -3rem 0 0;">
-                                                                                <div class="row ">
-                                                                                    <div class="col-md-15 p-0">
-                                                                                        <div class="login-card login-dark">
-                                                                                            <div class="col-md-15 mx-auto">
+                                                                        <div id='reservAvalSlugTimeSlots' class="mt-4" style="display:none;">
+                                                                         <div class="col-md-12 mx-auto">
                                                                                                 <!-- data for the the timeslots show here  -->
                                                                                                 <div class="card">
                                                                                                     <div class="card-body">
-                                                                                                        <div class="row  g-4" id="reservMainSlotContainer">
+                                                                                                        <div class="row" id="reservMainSlotContainer">
 
                                                                                                             <div class="col-12">
                                                                                                                 <h6 id ='reservAvailDayName'>Saturday, 4 May</h6>
@@ -327,10 +324,10 @@
                                                                                                 </div>
 
                                                                                             {{--! add the other cards for the time slots here  --}}
-                                                                                                <div class="">
-                                                                                                    <div class="card-header">
+                                                                                                <div class="card">
+                                                                                                    <div class="card-body">
                                                                                                         Other dates with available Time
-                                                                                                    </div>
+                                                                                                    </div></div>
 
                                                                                                 
                                                                                             
@@ -338,7 +335,7 @@
                                                                                             <div id="predictionArrayContainer">
                                                                                                 {{-- <div class="card"> --}}
                                                                                                     {{-- <div class="card-body"> --}}
-                                                                                                        <div class="row  g-4">
+                                                                                                        <div class="row">
                                                                                                             <div class="col-md-12">
                                                                                                                 <h6 id='predictionArrayDayHeader'></h6>
                                                                                                             </div>
@@ -361,13 +358,11 @@
                                                                                                     {{-- </div> --}}
                                                                                                 {{-- </div> --}}
                                                                                             </div>
-                                                                        </div>
+                                                                       
 
                                                                     </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    
+                                                                
+                                                          
                                                 </div>
 
 
@@ -377,11 +372,11 @@
                                                 {{-- <p class="text mt-2 mb-2 alert" id='availableTableMsg'></p> --}}
                                               
 
-                                                <div class="container-fluid table-container">
-                                                    <div class="row row-cols-md-8" id="selectedTable">
+                                                
+                                                    <div id="selectedTable">
                                                         <!-- Table Slots will be dynamically generated here -->
                                                     </div>
-                                                </div>
+                                                
 
 
                                                 
@@ -485,15 +480,16 @@
                 function displayTables(availableTables) {
                     $('#selectedTable').empty();
                         let tableHtml = `
-                            <div class="row w-50">
-                                <div class="col">
-                                    <div class="card h-75" >
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card" >
                                         <div class="card-header" style="font-size:0.6rem;"><h5>Available Seats</h5> </div>
                                         <div class="card-body">
                                         <h3 class="card-title text-center">${availableTables}</h3>
-                                        </div>
                                         <img src="{{asset('assets/images/tab_icon.png')}}" class="card-img-top img-thumbnail rounded-circle mx-auto d-block" alt="Table" style="max-width: 4.2rem; max-height: 4.2rem;">
-                                        <div class="card-footer"></div>
+                                        </div>
+                                        
+                                        
                                     </div>
                                 </div>
                             </div>
@@ -633,13 +629,9 @@
 
                                                                 $('#spinner-container').hide() ;
                                                                     if(data.status){
-                                                                    
-                                                                        setTimeout(() => {
-                                                                               // $('#bookTableForUser').attr('disabled', false);
-                                                                               // $('#bookTableForUser').prop("value", "Book Table");
-                                                                                window.location.href = "{{ route('book.view_bookings_list') }}";
-                                                                        }, 2000);
 
+                                                                        window.location.href = "{{ route('book.view_bookings_list') }}";
+                                                               
                                                                     }
                                                                 if(data.status == false ){
                                                                             if(data.availSeats === 0){
@@ -1071,7 +1063,7 @@
                                     let predictionTemplate = `
                                         <div class="card" id="predictionSlotArrayMainParent">
                                             <div class="card-body">
-                                                <div class="row g-4">
+                                                <div class="row">
                                                     <div class="col-12">
                                                         <h5 id="predictionArrayDayHeader">${item.weekday.charAt(0).toUpperCase() + item.weekday.slice(1)} , ${day} ${monthName}</h5>
                                                     </div>`;
@@ -1106,7 +1098,7 @@
                                                     let slotPredictionOfEachDay = `
                                                             <div class="col">
                                                             
-                                                                        <div class="widget-content text-center">
+                                                                        <div class="widget-content">
                                                                             <p>No Time Slot Avaiable for the Day </p>
                                                                         </div>
                                                                 

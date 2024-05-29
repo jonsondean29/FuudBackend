@@ -57,6 +57,17 @@
                                       </div>
                                   @endif
 
+                                  <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="docuntry">Country <span
+                                                class="required-indicator">*</span></label>
+                                        <select id='docuntry' name='docuntry' required>
+                                            <option value='0'>Choose Country</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+
 
                                   <input type="text" hidden class="form-control" name="rest_id"
                                       value="{{ $formData['id'] }}" required>
@@ -148,14 +159,14 @@
                                               <textarea class="form-control" id="description" name="description" rows="4" required>{{ $formData['description'] }}</textarea>
                                           </div>
                                       </div>
-                                      <div class="col-md-4">
+                                      {{-- <div class="col-md-4">
                                           <div class="form-group mb-3">
                                               <label for="docuntry">Country <span
                                                       class="required-indicator">*</span></label>
                                               <select id='docuntry' name='docuntry' required>
                                               </select>
                                           </div>
-                                      </div>
+                                      </div> --}}
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
                                               <label for="state">State <span
@@ -164,15 +175,25 @@
                                               </select>
                                           </div>
                                       </div>
-                                      <div class="col-md-4">
-                                          <div class="form-group mb-3">
-                                              <label for="city">City <span
-                                                      class="required-indicator">*</span></label>
-                                              <select id='city' name='city' required>
-
-                                              </select>
-                                          </div>
+                                      
+                                      <div class="col-md-4"  style='display:none;'>
+                                        <div class="mb-3">
+                                            <label for="city">City <span
+                                                    class="required-indicator">*</span></label>
+                                            <select id='city' name='city' required > 
+                                                <option value='0'>Choose City</option>
+                                            </select>
+                                        </div>
+                                    </div>
+  
+                                    <div class="col-md-4" >
+                                      <div class="mb-3">
+                                          <label for="city">City <span class="required-indicator">*</span></label>
+                                            <input  name='restcity'  class="form-control" id='restcity'  value="{{ $formData['city'] }}" required  />
                                       </div>
+                                  </div>
+  
+
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
                                               <label for="subregion">Subregion (Optional)</label>
@@ -409,7 +430,12 @@
         $('#parentid').select2() ;
         const getParentIdAdded =  @json($formData) ;
   
-
+        $(document).on('change', '#docuntry', function(e) {
+            let selectedOption = $(this).find('option:selected');
+            let countryId = selectedOption.data('id');
+            // console.log(countryId);
+            functionToAppendCategory(countryId);
+        });
 
         //! change category here
         $(document).on('change', '#parentid' , (e)=>{
@@ -423,13 +449,13 @@
         
       $('#category_name').select2();
         // Function to fetch categories via AJAX
-        function functionToAppendCategory(ownerid=null , changeParent = false) {
+        function functionToAppendCategory(country=null , changeParent = false) {
           $('#category_name').empty() ;
 
             $.ajax({
                 url:"{{ route('catg.fetch_category_list')}}",
                 type: 'GET',
-                // data : {parentid:ownerid} ,
+                data : {country:country} ,
                 dataType: 'json',
                 success: function(response) {
 
@@ -616,6 +642,9 @@
     })
 
        function enterTheSlugHere (getVal){
+
+            let restid = @json($formData) ;
+            console.log(restid.id)
             let validationSlug = $('#validationSlug') ;
             validationSlug.hide();
               if(getVal.length > 3){
@@ -624,6 +653,7 @@
                     
                     const params = {
                           slugVal: getVal ,
+                          restid : restid.id ,
                         };
 
                         axios.get("{{route('rest.check_slug_existed')}}", { params })
@@ -738,7 +768,8 @@
                 
          // $(window).on("load", function() {
                  
-                          searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,@json($formData)) ;
+        searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
+        "{{config('customApis.showAllCountry')}}" ,@json($formData)  , "{{ route('country.fetch_country_list') }}") ;
                  
         //  });
     })

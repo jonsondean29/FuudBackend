@@ -202,7 +202,8 @@
          addedDate["docuntry"] = addedDate.cust_country ;
          addedDate["state"] = addedDate.cust_state;
 
-        searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,addedDate) ;
+        searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+        addedDate  , "{{ route('country.fetch_country_list') }}")  ;
                  
         const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
         NotifyMsg(sessionMsg , 3500) ;

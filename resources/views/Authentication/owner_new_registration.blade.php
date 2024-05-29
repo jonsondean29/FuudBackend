@@ -157,7 +157,9 @@
         $('#state').select2() ;
 
         //! add the country apis
-        searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}") ;
+        searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+        "{{ route('country.fetch_country_list') }}"
+        ) ;
 
         const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
         NotifyMsg(sessionMsg , 3500) ;

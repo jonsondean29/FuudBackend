@@ -873,7 +873,7 @@ class BookingManagemnet extends Controller
 
 
 
-                return view('endUserBooking.single_end_user_details' , ['alldata' => $sFinalUserArray , 'type' => $sType ]) ;
+                return view('enduserBooking.single_end_user_details' , ['alldata' => $sFinalUserArray , 'type' => $sType ]) ;
 
             }catch(Exception $e){
                     ErrorLogger::logError($e->getMessage());
