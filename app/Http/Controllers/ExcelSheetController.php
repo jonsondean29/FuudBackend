@@ -207,7 +207,7 @@ class ExcelSheetController extends Controller
 
         $sheet = $spreadsheet->getActiveSheet();
 
-        $headerNames = ['Sr No', 'Full Name','Phone No','Email',  'Created On' ];
+        $headerNames = ['Sr No', 'Full Name','Phone No','Email',  'Booked Day' , 'Booked Time' , 'Booked On' ];
         // Insert new rows at the top based on the number of dynamic headers
         foreach ($headerNames as $header) { 
         $sheet->insertNewRowBefore(1);

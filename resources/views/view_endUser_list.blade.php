@@ -35,8 +35,8 @@
             <div class="container mb-4">
                 <div class="card">
                     <div class="card-body">
-                        <div class="row">
-                          <div class="col-md-8">
+                        <div class="row align-items-center">
+                          <div class="col-md-10">
  
 
 
@@ -64,7 +64,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-4 text-end">
+                            <div class="col-md-2 text-end">
                             <button class="btn btn-success" id="exportBookingsData">Export</button>
                             </div>
                         </div>
