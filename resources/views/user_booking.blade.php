@@ -204,10 +204,13 @@
                         {{-- Container Fuild Starts Here --}}
                                <div class="container-fluid">
                                    <div class="row">
-                                       <div class="col-sm-6 mx-auto">
-
-                                    {{--* Timer added and applied here  --}}
+                                       <div class="col-sm-12 mx-auto">
+                                           {{--* Timer added and applied here  --}}
                                         <div id="timer" class="bg-success text-center mb-3" style="display:none;"></div>
+                                       </div>
+                                       <div class="col-sm-6">
+
+                                    
 
 
                                            <div class="card">
@@ -259,8 +262,9 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="card mt-2" id="restaurantManageBookingCard" style="display:none;">
+                            </div>
+                        <div class="col-sm-6">
+                            <div class="card" id="restaurantManageBookingCard" style="display:none;">
                                 <div class="card-body">
                                     {{--!============Select restaurant and Table Here  --}}
                                         <form id="restaurantBookingMainData"  class="form">
@@ -610,7 +614,6 @@
                                                     if (selectedCoupon) {
                                                         // Append the selected coupon value to formDataGuest
                                                         formDataGuest.append('restCouponId', selectedCoupon.value);
-                                                        formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
                                                     }
 
                                                     
@@ -777,7 +780,7 @@
 
 
                         if(coupons.length > 0){
-                             $('#clearCoupons').show() ;
+                            $('#clearCoupons').show() ;
 
                                 //! appeding the coupons data here 
                                 $.each(coupons , (index,val)=>{
@@ -806,7 +809,7 @@
 
                         }
 
-                         //! remove the coupons button
+                        //! remove the coupons button
                         $('#clearCoupons').click((e)=>{
                             e.preventDefault() ;
                             let radios = document.querySelectorAll('input[name="restCoupon"]');
@@ -815,16 +818,16 @@
                             });
 
                             const couponCards = document.querySelectorAll('.coupon-card');
-                                   
-                                   couponCards.forEach(card => {
-                  
+                                
+                                couponCards.forEach(card => {
+
                                     card.classList.remove('selected');
-                                       
-                                   
+                                    
+                                
                                 })
 
-                                  //! enable the apply
-                                  $('.apply-button').show() ;
+                                //! enable the apply
+                                $('.apply-button').show() ;
                         })
 
                             //! select  the coupons button
@@ -851,7 +854,7 @@
 
                     })
 
-                }
+                    }
 
         function submitGuestFormData(isRegister ='0'){
             

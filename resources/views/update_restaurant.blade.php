@@ -3,287 +3,370 @@
 @section('main_panel_container')
 
 <div class="page-body">
-    <div class="container-fluid">
-        <div class="page-title">
-            <div class="row">
-                <div class="col-6">
-                    <h3>Update Restaurants</h3>
-                       
-                </div>
-                        <div class="col-6">
-                                <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="index.html">
-                                       <svg class="stroke-icon">
-                                      <use
-                                               href="assets/svg/icon-sprite.svg#stroke-home">
-                                      </use>
-                                       </svg></a></li>
-                                     <li class="breadcrumb-item active">Update Restaurants</li>
-                                </ol>
-                             </div>
-                            </div>
-                        </div>
-                    </div>
+  <div class="container-fluid">
+      <div class="page-title">
+          <div class="row">
+              <div class="col-6">
+                  <h3>Update Restaurants</h3>
 
-                        {{-- Container Fuild Starts Here --}}
-                               <div class="container-fluid">
-                                   <div class="row">
-                                       <div class="col-sm-6 mx-auto">
-                                           <div class="card">
-                                               <div class="card-body">
-                                                   <div class="form theme-form">
+              </div>
+              <div class="col-6">
+                  <ol class="breadcrumb">
+                      <li class="breadcrumb-item"><a href="index.html">
+                              <svg class="stroke-icon">
+                                  <use href="assets/svg/icon-sprite.svg#stroke-home">
+                                  </use>
+                              </svg></a></li>
+                      <li class="breadcrumb-item active">Update Restaurants</li>
+                  </ol>
+              </div>
+          </div>
+      </div>
+  </div>
 
-                        {{--! =================== form starts here ============================
-                        ======================================================================= --}}
+  {{-- Container Fuild Starts Here --}}
+  <div class="container-fluid">
+      <div class="row">
+          <div class="col-sm-12 mx-auto">
+              <div class="card">
+                  <div class="card-body">
+                      <div class="form theme-form">
 
-
-            {{-- {{dd($formData[0]->id)}} --}}
-              @foreach($formData as $key => $formData)
-
-                          <form method="post" id='updateRestaurant' action="{{route('rest.modify_restaurant')}}" enctype="multipart/form-data">
-                          @csrf
-
-                          
-                          @if(session('customer_type') === 1)
-                             <div class="form-group mb-3">
-                                 <p class="alert alert-warning">Note :- Please Choose Owner To View all its Mapped Category</p>
-                                     <label for="parentid">Owner List<span class="required-indicator">*</span></label>
-                                     <div class="form-input position-relative">
-                                         <select  id='parentid'  name='parentid' required>
-                                             <option value='0'>Choose Owner</option>
-                                         </select>
-                                 </div>
-                             </div>
-                         @endif 
+                          {{-- ! =================== form starts here ============================
+                      ======================================================================= --}}
 
 
-                            <input type="text" hidden class="form-control"  name="rest_id" value="{{$formData['id'] }}" required>
-                             <div class="form-group mt-3 mb-3">
-                               <label for="name">Name <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="name" name="name" value="{{$formData['name'] }}" required>
-                             </div>
+                          {{-- {{dd($formData[0]->id)}} --}}
+                          @foreach ($formData as $key => $formData)
+                              <form method="post" id='updateRestaurant'
+                                  action="{{ route('rest.modify_restaurant') }}" enctype="multipart/form-data">
+                                  @csrf
 
 
-                              <div class="form-group mt-3 mb-3">
-                              
-                               <label for="phone">Phone  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="phone" name="phone" value="{{$formData['phone'] }}" required>
-                                <p class="" id='validationMessage'></p>
-                             </div>
-                          
-                             <div class="form-group mt-3 mb-3">
-                               <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
-                                 
-                                 <select  id="category_name" class="category_name" name="categoryname[]" required multiple>
-                                   {{-- @php
-                                    $sCatid = explode(',' ,$formData['categoryid']);
-                                    $sCatName =    explode(',' ,$formData['categoryname']);
-                                    $sCatArray = array_combine($sCatid , $sCatName)  ;
-                                  
-                                @endphp
-
-                                @foreach($sCatArray as $key => $val)
-                                  <option selected value='{{$key}}'>{{ $val }}</option>
-                                  
-                                @endforeach --}}
-
-                                  
-                                </select>
-                            </div>
-
-                           
-                            <div class="mb-3">
-                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
-                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                                {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
-                                   <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
-
-                                 </select>
-                                
-                            </div>
-
-                            <div class="mt-2" >
-
-                              <div class="mb-3">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
-                                    <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
-                                </div>
-                              </div>
-                            
-
-                            <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
-                                    <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
-                                    <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
-                            </div>
-                                
-                         </div>
-
-                            
-                             <div class="form-group mt-3 mb-3">
-                               <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="shortdescription" name="shortdescription" value="{{$formData['shortdescription'] }}" required>
-                             </div>
-                             <div class="form-group mt-3 mb-3">
-                               <label for="description">Description  <span class="required-indicator">*</span></label>
-                               <textarea class="form-control" id="description" name="description"  rows="4" required>{{$formData['description'] }}</textarea>
-                             </div>
-                 
-
-                             <div class="form-group mt-3 mb-3">
-                               <label for="docuntry">Country  <span class="required-indicator">*</span></label>
-                               <select id='docuntry'  name='docuntry' required>
-                               </select>
-                             </div>
-
-                              <div class="form-group mt-3 mb-3">
-                               <label for="state">State  <span class="required-indicator">*</span></label>
-                                   <select id='state'  name='state' required>
-                               </select>
-                             </div>
-
-                            
-                             <div class="form-group mt-3 mb-3">
-                               <label for="city">City  <span class="required-indicator">*</span></label>
-                                 <select id='city'  name='city' required>
-
-                               </select>
-                             </div>
-
-                              <div class="form-group mt-3 mb-3">
-                              <label for="subregion">Subregion (Optional)</label>
-                              <input type="text" class="form-control" id="subregion" name="subregion" value="{{$formData['subregion']}}">
-                             </div>
-
-                              <div class="form-group mt-3 mb-3">
-                               <label for="location">Location  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="location" name="location" value="{{$formData['location'] }}" required>
-                             </div>
+                                  @if (session('customer_type') === 1)
+                                      <div class="form-group">
+                                          <p class="alert alert-warning">Note :- Please Choose Owner To View all its
+                                              Mapped Category</p>
+                                          <label for="parentid">Owner List<span
+                                                  class="required-indicator">*</span></label>
+                                          <div class="form-input position-relative">
+                                              <select id='parentid' name='parentid' required>
+                                                  <option value='0'>Choose Owner</option>
+                                              </select>
+                                          </div>
+                                      </div>
+                                  @endif
 
 
-                             
-                              <div class="mb-3">
-                               <label for="address_1">Address1 <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="address_1" name="address_1" value="{{$formData['address_1'] }}" required>
-                              </div>
+                                  <input type="text" hidden class="form-control" name="rest_id"
+                                      value="{{ $formData['id'] }}" required>
 
-                              <div class="mb-3">
-                               <label for="address_2">Address2  (Optional)</label>
-                               <input type="text" class="form-control" id="address_2" name="address_2" value="{{$formData['address_2'] }}" >
-                              </div>
+                                  <div class="row">
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="name">Name <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="name" name="name"
+                                                  value="{{ $formData['name'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+
+                                              <label for="phone">Phone <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="phone" name="phone"
+                                                  value="{{ $formData['phone'] }}" required>
+                                              <p class="" id='validationMessage'></p>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                        <div class="form-group mt-3 mb-3">
+                                          <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
+                                            
+                                            <select  id="category_name" class="category_name" name="categoryname[]" required multiple>
+                                             
+                                           </select>
+                                       </div>
+           
+           
+           
+
+                                      </div>
+
+                                      <div class="col-md-12 mb-3">
+                                      </div>
+
+                                      <div class="col-md-6">
+                                          <div class="mb-3">
+                                              <label for="tags">Tags <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id="tag_name" class="tag_name" name="tags[]" required
+                                                  multiple>
+
+                                              </select>
+
+                                          </div>
+                                      </div>
 
 
-                             <div class="form-group mt-3 mb-3">
-                               <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" value="{{$formData['pincode'] }}"   required>
-                             </div>
-                          
-                             <div class="form-group mt-3 mb-3">
-                               <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" value="{{$formData['lat'] }}"   required>
-                             </div>
-                             <div class="form-group mt-3 mb-3">
-                               <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" value="{{$formData['lng'] }}"   required>
-                             </div>
-                             <div class="form-group mt-3 mb-3">
-                               <label for="fblink">Facebook Link (Optional)</label>
-                               <input type="text" class="form-control" id="fblink" name="fblink"  value="{{$formData['fblink'] }}">
-                             </div>
-                             <div class="form-group mt-3 mb-3">
-                               <label for="instalink">Instagram Link (Optional)</label>
-                               <input type="text" class="form-control" id="instalink" name="instalink" value="{{$formData['instalink'] }}">
-                             </div>
-                             <div class="form-group mt-3 mb-3">
-                                <label for="barcode">Barcode (Optional)</label>
-                                <input type="text" class="form-control" id="barcode" name="barcode" value="{{$formData['barcode'] }}">
-                            </div>
-                            <div class="form-group mt-3 mb-3">
-                              
-                            <label for="slug">Slug <span class="required-indicator">*</span></label>
-                              <input type="text" class="form-control" id="slug" name="slug"  value="{{$formData['slug'] }}">
-                              <p class=""   id='validationSlug'></p>
-                            </div>
 
-                          <div class="form-group mt-3 mb-3">
-                           <label for="is_exclusive">Is Premium <span class="required-indicator">*</span></label>
-                           <select id="is_exclusive" class="is_exclusive form-control" name="isexclusive" required>
-                               <option value="1" {{ $formData['isexclusive'] == 1 ? 'selected' : '' }}>Yes</option>
-                               <option value="0" {{ $formData['isexclusive'] == 0 ? 'selected' : '' }}>No</option>
-                            </select>
-                        </div> 
+                                      <div class="col-md-6">
+                                          <div class="form-group mb-3">
+                                              <label for="shortdescription">Short Description <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="shortdescription"
+                                                  name="shortdescription" value="{{ $formData['shortdescription'] }}"
+                                                  required>
+                                          </div>
+                                      </div>
+
+                                      <div class="col-md-6">
+                                        <p class="alert alert-warning">Please Enable to add  new tag</p>
+                                        <div class="mb-3">
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
+                                              <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
+                                          </div>
+                                        </div>
+                                      
+          
+                                      <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
+                                              <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
+                                      </div>
+                                          
+                                   </div>
 
 
-                            <div class="form-group mt-3 mb-3 ">
-                               <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
-                                 <select  id="is_active" class="is_active" name="isactive" required>
-                                  <option value="1" {{ $formData['isactive'] == 1 ? 'selected' : '' }}>Yes</option>
-                                  <option value="0" {{ $formData['isactive'] == 0 ? 'selected' : '' }}>No</option>
-                               </select>
-                             </div>
 
-                              <div class="form-group mt-3 mb-3 col">
-                                <!-- Current Image -->
-                                
-                                  <div class="col-md-6 restaurant_image-container p-2" >                                  
-                                      <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}" alt="Current Image" class="img-fluid" id="currentImage">
+
+                                      <div class="col-md-12">
+                                          <div class="form-group mb-3">
+                                              <label for="description">Description <span
+                                                      class="required-indicator">*</span></label>
+                                              <textarea class="form-control" id="description" name="description" rows="4" required>{{ $formData['description'] }}</textarea>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="docuntry">Country <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id='docuntry' name='docuntry' required>
+                                              </select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="state">State <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id='state' name='state' required>
+                                              </select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="city">City <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id='city' name='city' required>
+
+                                              </select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="subregion">Subregion (Optional)</label>
+                                              <input type="text" class="form-control" id="subregion"
+                                                  name="subregion" value="{{ $formData['subregion'] }}">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="location">Location <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="location"
+                                                  name="location" value="{{ $formData['location'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="mb-3">
+                                              <label for="address_1">Address1 <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="address_1"
+                                                  name="address_1" value="{{ $formData['address_1'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="mb-3">
+                                              <label for="address_2">Address2 (Optional)</label>
+                                              <input type="text" class="form-control" id="address_2"
+                                                  name="address_2" value="{{ $formData['address_2'] }}">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="pincode">Pincode <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="pincode"
+                                                  name="pincode" value="{{ $formData['pincode'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="lat">Latitude <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="lat"
+                                                  name="lat" value="{{ $formData['lat'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="lng">Longitude <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="lng"
+                                                  name="lng" value="{{ $formData['lng'] }}" required>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="fblink">Facebook Link (Optional)</label>
+                                              <input type="text" class="form-control" id="fblink"
+                                                  name="fblink" value="{{ $formData['fblink'] }}">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="instalink">Instagram Link (Optional)</label>
+                                              <input type="text" class="form-control" id="instalink"
+                                                  name="instalink" value="{{ $formData['instalink'] }}">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="barcode">Barcode (Optional)</label>
+                                              <input type="text" class="form-control" id="barcode"
+                                                  name="barcode" value="{{ $formData['barcode'] }}">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+
+                                              <label for="slug">Slug <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="text" class="form-control" id="slug"
+                                                  name="slug" value="{{ $formData['slug'] }}">
+                                              <p class="" id='validationSlug'></p>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3">
+                                              <label for="is_exclusive">Is Premium <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id="is_exclusive" class="is_exclusive form-control"
+                                                  name="isexclusive" required>
+                                                  <option value="1"
+                                                      {{ $formData['isexclusive'] == 1 ? 'selected' : '' }}>Yes
+                                                  </option>
+                                                  <option value="0"
+                                                      {{ $formData['isexclusive'] == 0 ? 'selected' : '' }}>No
+                                                  </option>
+                                              </select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3 ">
+                                              <label for="is_active">Is Active <span
+                                                      class="required-indicator">*</span></label>
+                                              <select id="is_active" class="is_active" name="isactive" required>
+                                                  <option value="1"
+                                                      {{ $formData['isactive'] == 1 ? 'selected' : '' }}>Yes</option>
+                                                  <option value="0"
+                                                      {{ $formData['isactive'] == 0 ? 'selected' : '' }}>No</option>
+                                              </select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-4">
+                                          <div class="form-group mb-3 col">
+                                              <!-- Current Image -->
+
+                                              <div class="restaurant_image-container p-2" style="margin-top: 32px;">
+                                                  <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}"
+                                                      alt="Current Image" class="img-fluid" id="currentImage">
+                                              </div>
+
+
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                          <!-- Upload New Image -->
+                                          <div class="form-group mb-3">
+                                              <label for="mainimg">Or Upload Restaurant MainImage <span
+                                                      class="required-indicator">*</span></label>
+                                              <input type="file" class="form-control" id="mainimg"
+                                                  name="mainimg">
+                                          </div>
+                                          <div class="col-md-6  p-2 d-flex justify-content-between">
+                                              <div class="row restaurant_other_container">
+
+                                              </div>
+                                          </div>
+
+                                      </div>
+                                      <div class="col-md-6">
+                                          <div class="form-group mb-3">
+                                              <label for="mainimg">Restaurant Other Images (Optional)</label>
+                                              <input type="file" class="form-control" id="imagefile"
+                                                  name="imagefile[]" multiple>
+                                          </div>
+
+                                      </div>
+
                                   </div>
 
-                                <!-- Upload New Image -->
-                                <div class="form-group mt-3 mb-3">
-                                    <label for="mainimg">Or Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
-                                    <input type="file" class="form-control" id="mainimg"   name="mainimg"   >
-                                </div>
-                            </div>
-                            
 
-                            <div class="col-md-6  p-2 d-flex justify-content-between" > 
-                                <div class="row restaurant_other_container">
 
-                                </div>                              
-                              </div>
+                                  <div class="form-group mb-3 ">
+                                      <div class="form-check form-switch">
+                                          <label class="form-check-label" for="useThirdPartyCheck">
+                                              <input class="form-check-input" type="checkbox"
+                                                  name="use_third_party_check" id="useThirdPartyCheck"
+                                                  style="cursor:pointer;" <?php if ($formData['use_third_party_check'] == 1 || $formData['use_third_party_book_url'] != null) {
+                                                      echo 'checked';
+                                                  } ?>>
+                                              Use Third Party Booking</label>
+                                      </div>
+                                  </div>
 
-                            <div class="form-group mt-3 mb-3">
-                              <label for="mainimg">Restaurant Other Images (Optional)</label>
-                                 <input type="file" class="form-control" id="imagefile"   name="imagefile[]" multiple>
-                            </div>
+                                  <div class="form-group mb-3" id="userThirdPartyBookingContainer"
+                                      style="{{ isset($formData['use_third_party_book_url']) && $formData['use_third_party_book_url'] !== null ? '' : 'display:none;' }}">
+                                      <label class="form-check-label" for="use_third_party_booking">Enter Third
+                                          Party Booking Url </label>
+                                      <input type="text" class="form-control" name="use_third_party_booking"
+                                          id="use_third_party_booking"
+                                          value="{{ isset($formData['use_third_party_book_url']) ? $formData['use_third_party_book_url'] : '' }}">
+                                  </div>
 
-                            <div class="form-group mt-3 mb-3 ">
-                                    <div class="form-check form-switch">
-                                         <input class="form-check-input" type="checkbox" name="use_third_party_check" id="useThirdPartyCheck" style="cursor:pointer;"  
-                                         <?php if($formData['use_third_party_check'] == 1 || $formData['use_third_party_book_url']  != null) echo 'checked'; ?> >
-                                         <label class="form-check-label" for="use_third_party">Use Third Party Booking</label>
-                                     </div>
-                            </div>
 
-                            <div class="form-group mt-3 mb-3" id="userThirdPartyBookingContainer" style="{{ isset($formData['use_third_party_book_url']) &&  $formData['use_third_party_book_url'] !== null ? '' : 'display:none;' }}">
-                                      <label class="form-check-label" for="use_third_party_booking">Enter Third Party Booking Url </label>
-                                        <input type="text" class="form-control" name="use_third_party_booking" id="use_third_party_booking"
-                                      value="{{isset($formData['use_third_party_book_url']) ? $formData['use_third_party_book_url'] : "" }}" >
-                            </div>
-                                
-
-                              <div class="row mt-2">
-                                <div class="col">
-                                    <div class="text-end"><button type="submit"
-                                            class="btn btn-primary me-3"
-                                           >Update</button>
-                                            <a
-                                            class="btn btn-danger"
-                                            href="{{route('rest.view_restaurant_list')}}">Discard</a></div>
-                                </div>
-                            </div>
-                        </form>
-
-              @endforeach
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Container-fluid Ends-->
+                                  <div class="row mt-2">
+                                      <div class="col">
+                                          <div class="text-end"><button type="submit"
+                                                  class="btn btn-primary me-3">Update</button>
+                                              <a class="btn btn-danger"
+                                                  href="{{ route('rest.view_restaurant_list') }}">Discard</a>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </form>
+                          @endforeach
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+  <!-- Container-fluid Ends-->
 </div>
+
 
 
 @endsection

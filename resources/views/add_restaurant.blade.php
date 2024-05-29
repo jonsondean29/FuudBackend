@@ -3,265 +3,354 @@
 @section('main_panel_container')
 
 <div class="page-body">
-    <div class="container-fluid">
-        <div class="page-title">
-            <div class="row">
-                <div class="col-6">
-                    <h3>Add Restaurants</h3>
-                </div>
-                        <div class="col-6">
-                                <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="index.html">
-                                       <svg class="stroke-icon">
-                                      <use
-                                               href="assets/svg/icon-sprite.svg#stroke-home">
-                                      </use>
-                                       </svg></a></li>
-                                     <li class="breadcrumb-item active">Add Restaurants</li>
-                                </ol>
-                             </div>
-                            </div>
-                        </div>
-                    </div>
+  <div class="container-fluid">
+      <div class="page-title">
+          <div class="row">
+              <div class="col-6">
+                  <h3>Add Restaurants</h3>
+              </div>
+              <div class="col-6">
+                  <ol class="breadcrumb">
+                      <li class="breadcrumb-item"><a href="index.html">
+                              <svg class="stroke-icon">
+                                  <use href="assets/svg/icon-sprite.svg#stroke-home">
+                                  </use>
+                              </svg></a></li>
+                      <li class="breadcrumb-item active">Add Restaurants</li>
+                  </ol>
+              </div>
+          </div>
+      </div>
+  </div>
 
 
-                        {{-- Container Fuild Starts Here --}}
-                               <div class="container-fluid">
-                                   <div class="row">
-                                       <div class="col-sm-6 mx-auto">
-                                           <div class="card">
-                                               <div class="card-body">
-                                                   <div class="form theme-form">
+  {{-- Container Fuild Starts Here --}}
+  <div class="container-fluid">
+      <div class="row">
+          <div class="col-sm-12 mx-auto">
+              <div class="card">
+                  <div class="card-body">
+                      <div class="form theme-form">
 
-                        {{--! =================== form starts here ============================
-                        ======================================================================= --}}
+                          {{-- ! =================== form starts here ============================
+                    ======================================================================= --}}
 
-                        <form method="post" id='restaurantMainForm' action="{{route('rest.register_restaurant_data')}}" enctype="multipart/form-data">
-                          @csrf
+                          <form method="post" action="{{ route('rest.register_restaurant_data') }}"
+                              enctype="multipart/form-data">
+                              @csrf
 
-                              @if(session()->has('error'))
-                                    <div class="alert alert-error">
-                                        {{  session('error') }}
-                                   </div>
-                                @endif
-
-                              @if(session()->has('success'))
-                                    <div class="alert alert-success">
-                                        {{  session('success') }}
-                                   </div>
-                                @endif
-                              
-                              @if(session('customer_type') === 1)
-                                <div class="form-group mb-3">
-                                    <p class="alert alert-warning">Note :- Please Choose Owner To View all its Mapped Category</p>
-                                        <label for="parentid">Owner List<span class="required-indicator">*</span></label>
-                                        <div class="form-input position-relative">
-                                            <select  id='parentid'  name='parentid' required>
-                                                <option value='0'>Choose Owner</option>
-                                            </select>
-                                    </div>
-                                </div>
-                            @endif 
-
-
-                             <div class="mb-3">
-                               <label for="name">Name <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="name" name="name" placeholder='Enter Name' required>
-                             </div>
-
-                              <div class="mb-3">
-                              
-                               <label for="phone">Phone  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="phone" name="phone" placeholder='Enter Phone' required>
-                               <p  id='validationMessage'></p>
-                             </div>
-
-                             <div class="mb-3">
-                               <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
-                                 <select  id="category_name" class="category_name" name="categoryname[]" required  multiple>
-                                   <option  value >Choose Any</option>
-                               </select>
-                             </div>
-
-                             <div class="mb-3">
-                              <p class="alert alert-warning">Please Seperate Tags with commas(,) . Ex:-  Test1 , Test2 </p>
-                                <label for="tags">Tags  <span class="required-indicator">*</span></label>
-                                {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
-                                    <select  id="tag_name" class="tag_name" name="tags[]" required  multiple>
-                                      <option  value >Choose Any</option>
-                                  </select>
-                                
-                             </div>
-
-                             <div class="mt-2" >
-
-                                  <div class="mb-3">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
-                                        <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
-                                    </div>
+                              @if (session()->has('error'))
+                                  <div class="alert alert-error">
+                                      {{ session('error') }}
                                   </div>
-                                
+                              @endif
 
-                                <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
-                                        <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
-                                        <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
-                                </div>
-                                    
-                             </div>
+                              @if (session()->has('success'))
+                                  <div class="alert alert-success">
+                                      {{ session('success') }}
+                                  </div>
+                              @endif
+
+                              @if (session('customer_type') === 1)
+                                  <div class="form-group mb-3">
+                                      <p class="alert alert-warning">Note :- Please Choose Owner To View all its
+                                          Mapped Category</p>
+                                      <label for="parentid">Owner List<span
+                                              class="required-indicator">*</span></label>
+                                      <div class="form-input position-relative">
+                                          <select id='parentid' name='parentid' required>
+                                              <option value='0'>Choose Owner</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                              @endif
+
+                              <div class="row">
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="name">Name <span class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="name" name="name"
+                                              placeholder='Enter Name' required>
+                                      </div>
 
 
-                      
+                                  </div>
 
-                             <div class="mb-3">
-                               <label for="shortdescription">Short Description  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="shortdescription" name="shortdescription" placeholder='Enter Short Desc...' required>
-                             </div>
-                             <div class="mb-3">
-                               <label for="description">Description  <span class="required-indicator">*</span></label>
-                               <textarea class="form-control" id="description" name="description" rows="4" placeholder='Enter Description' required></textarea>
-                             </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
 
-                             <div class="mb-3">
-                               <label for="docuntry">Country  <span class="required-indicator">*</span></label>
-                               <select id='docuntry'  name='docuntry' required>
-                                  <option value='0'>Choose Country</option>
-                               </select>
-                             </div>
+                                          <label for="phone">Phone <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="phone" name="phone"
+                                              placeholder='Enter Phone' required>
+                                          <p id='validationMessage'></p>
+                                      </div>
 
-                              <div class="mb-3">
-                               <label for="state">State  <span class="required-indicator">*</span></label>
-                                   <select id='state'  name='state' required>
-                                <option value='0'>Choose State</option>
-                               </select>
-                             </div>
+                                  </div>
+                                  <div class="col-md-4">
 
-                            
-                             <div class="mb-3">
-                               <label for="city">City  <span class="required-indicator">*</span></label>
-                                 <select id='city'  name='city' required>
-                                <option value='0'>Choose City</option>
-                               </select>
-                             </div>
-
-                              <div class="mb-3">
-                              <label for="subregion">Subregion (Optional)</label>
-                              <input type="text" class="form-control" id="subregion" placeholder='Enter SubRegion'  name="subregion">
-                             </div>
-
-                              <div class="mb-3">
-                               <label for="location">Location  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="location" name="location" required>
+                                      <div class="mb-3">
+                                          <label for="categoryname">Category Name <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id="category_name" class="category_name" name="categoryname[]"
+                                              required multiple>
+                                              <option value>Choose Any</option>
+                                          </select>
+                                      </div>
+                                  </div>
                               </div>
 
 
-                              <div class="mb-3">
-                               <label for="address_1">Address-1 <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="address_1"  placeholder='Enter Your Address' name="address_1" required>
+
+
+
+
+
+
+                              <div class="row">
+                                  
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label for="tags">Tags <span class="required-indicator">*</span></label>
+                                          {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
+                                          <select id="tag_name" class="tag_name" name="tags[]" required multiple>
+                                              <option value>Choose Any</option>
+                                          </select>
+                                      </div>
+                                  </div>
+
+
+
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label for="shortdescription">Short Description <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="shortdescription"
+                                              name="shortdescription" placeholder='Enter Short Desc...' required>
+                                      </div>
+                                  </div>
+
+                                  
+                                  <div class="col-md-8">
+                                    <p class="alert alert-warning">Please Enable to add  new tag</p>
+                                        <div class="mb-3">
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
+                                              <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
+                                          </div>
+                                        </div>
+                                      
+
+                                      <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
+                                          <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
+                                      </div>
+
+                                  </div>
+
+                                  <div class="col-md-12">
+                                      <div class="mb-3">
+                                          <label for="description">Description <span
+                                                  class="required-indicator">*</span></label>
+                                          <textarea class="form-control" id="description" name="description" rows="4" placeholder='Enter Description'
+                                              required></textarea>
+                                      </div>
+                                  </div>
+
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="docuntry">Country <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id='docuntry' name='docuntry' required>
+                                              <option value='0'>Choose Country</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="state">State <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id='state' name='state' required>
+                                              <option value='0'>Choose State</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="city">City <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id='city' name='city' required>
+                                              <option value='0'>Choose City</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="subregion">Subregion (Optional)</label>
+                                          <input type="text" class="form-control" id="subregion"
+                                              placeholder='Enter SubRegion' name="subregion">
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="location">Location <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="location"
+                                              name="location" required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="address_1">Address-1 <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="address_1"
+                                              placeholder='Enter Your Address' name="address_1" required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="address_2">Address-2 (Optional)</label>
+                                          <input type="text" class="form-control" id="address_2"
+                                              placeholder='Enter Your Address ' name="address_2">
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="pincode">Pincode <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="pincode" name="pincode"
+                                              placeholder='Autofill from location' required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+
+                                      <div class="mb-3">
+                                          <label for="lat">Latitude <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="lat" name="lat"
+                                              placeholder='Autofill from location' required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="lng">Longitude <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="lng" name="lng"
+                                              placeholder='Autofill from location' required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <p class="m-0" id='validationSlug'></p>
+                                          <label for="slug">Slug <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="text" class="form-control" id="slug" name="slug"
+                                              placeholder='Enter Slug' required>
+
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="fblink">Facebook Link (Optional)</label>
+                                          <input type="text" class="form-control" id="fblink"
+                                              placeholder='Enter Facebook link' name="fblink">
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="instalink">Instagram Link (Optional)</label>
+                                          <input type="text" class="form-control" id="instalink"
+                                              placeholder='Enter Instagram link' name="instalink">
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="barcode">Barcode (Optional)</label>
+                                          <input type="text" class="form-control" id="barcode"
+                                              placeholder='Enter Barcode' name="barcode">
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="is_exclusive">Is Premium<span
+                                                  class="required-indicator">*</span></label>
+                                          <select id="is_exclusive" class="is_exclusive" name="isexclusive"
+                                              required>
+                                              <option value='1'>Yes</option>
+                                              <option value='0'>No</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="is_active">Is Active <span
+                                                  class="required-indicator">*</span></label>
+                                          <select id="is_active" class="is_active" name="isactive" required>
+                                              <option value='1'>Yes</option>
+                                              <option value='0'>No</option>
+                                          </select>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="mainimg">Upload Restaurant MainImage <span
+                                                  class="required-indicator">*</span></label>
+                                          <input type="file" class="form-control" id="mainimg" name="mainimg"
+                                              required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="mb-3">
+                                          <label for="mainimg"> Restaurant Other Images (Optional)</label>
+                                          <input type="file" class="form-control" id="imagefile"
+                                              name="imagefile[]" multiple>
+                                      </div>
+                                  </div>
+
+
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <div class="form-check form-switch">
+                                              <label class="form-check-label" for="useThirdPartyCheck">
+                                                  <input class="form-check-input" type="checkbox"
+                                                      id="useThirdPartyCheck" name="use_third_party_check"
+                                                      style="cursor:pointer;">
+                                                  Use Third Party Booking</label>
+                                          </div>
+                                      </div>
+
+                                      <div class="mb-3" id="userThirdPartyBookingContainer"
+                                          style="display:none;">
+                                          <label class="form-check-label" for="use_third_party_booking">Enter Third
+                                              Party Booking Url </label>
+                                          <input type="text" class="form-control" name="use_third_party_booking"
+                                              id="use_third_party_booking">
+                                      </div>
+                                  </div>
+
+                        
+
+
                               </div>
-
-                              <div class="mb-3">
-                               <label for="address_2">Address-2  (Optional)</label>
-                               <input type="text" class="form-control" id="address_2"  placeholder='Enter Your Address ' name="address_2" >
-                              </div>
-
-                              <div class="mb-3">
-                               <label for="pincode">Pincode  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="pincode" name="pincode" placeholder='Autofill from location' required >
-                             </div>
-
-                             <div class="mb-3">
-                               <label for="lat">Latitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lat" name="lat" placeholder='Autofill from location' required >
-                             </div>
-                             <div class="mb-3">
-                               <label for="lng">Longitude  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="lng" name="lng" placeholder='Autofill from location' required  >
-                             </div>
-
-                            <div class="mb-3">
-                              <p class="m-0"   id='validationSlug'></p>
-                              <label for="slug">Slug <span class="required-indicator">*</span></label>
-                              <input type="text" class="form-control" id="slug" name="slug" placeholder='Enter Slug' required>
-                              
-                            </div>
-
-                             <div class="mb-3">
-                               <label for="fblink">Facebook Link (Optional)</label>
-                               <input type="text" class="form-control" id="fblink" placeholder='Enter Facebook link'  name="fblink">
-                             </div>
-                             <div class="mb-3">
-                               <label for="instalink">Instagram Link (Optional)</label>
-                               <input type="text" class="form-control" id="instalink" placeholder='Enter Instagram link'  name="instalink">
-                             </div>
-                             <div class="mb-3">
-                                <label for="barcode">Barcode (Optional)</label>
-                                <input type="text" class="form-control" id="barcode" placeholder='Enter Barcode'  name="barcode">
-                            </div>
-
-                             <div class="mb-3">
-                               <label for="is_exclusive">Is Premium<span class="required-indicator">*</span></label>
-                                 <select  id="is_exclusive" class="is_exclusive" name="isexclusive" required>
-                                   <option  value='1' >Yes</option>
-                                   <option  value='0' >No</option>
-                               </select>
-                             </div> 
-
-                            <div class="mb-3">
-                               <label for="is_active">Is Active  <span class="required-indicator">*</span></label>
-                                 <select  id="is_active" class="is_active" name="isactive" required>
-                                   <option  value='1' >Yes</option>
-                                   <option  value='0' >No</option>
-                               </select>
-                             </div>
-
-
-                            <div class="mb-3">
-                              <label for="mainimg">Upload Restaurant MainImage  <span class="required-indicator">*</span></label>
-                             <input type="file" class="form-control" id="mainimg"   name="mainimg"  required >
-                            </div>
-
-                            
-                            <div class="mb-3">
-                              <label for="mainimg"> Restaurant Other Images (Optional)</label>
-                              <input type="file" class="form-control" id="imagefile"   name="imagefile[]" multiple>
-                            </div>
-
-
-                            <div class="mb-3">
-                                    <div class="form-check form-switch">
-                                         <input class="form-check-input" type="checkbox" id="useThirdPartyCheck" name="use_third_party_check" style="cursor:pointer;"  >
-                                         <label class="form-check-label" for="use_third_party">Use Third Party Booking</label>
-                                     </div>
-                            </div>
-                                
-
-                            <div class="mb-3" id="userThirdPartyBookingContainer" style="display:none;">
-                                         <label class="form-check-label" for="use_third_party_booking">Enter Third Party Booking Url </label>
-                                        <input type="text" class="form-control" name="use_third_party_booking" id="use_third_party_booking" >
-                            </div>
-                                
-
-                             
                               <div class="row mt-2">
-                                <div class="col">
-                                    <div class="text-end"><button type="submit" id="saveRestaurantBtn"
-                                            class="btn btn-primary me-3"
-                                           >Save</button>
-                                            <a
-                                            class="btn btn-danger"
-                                            href="{{route('customer.admin_panel')}}">Discard</a></div>
-                                </div>
-                            </div>
-                        </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Container-fluid Ends-->
+                                  <div class="col">
+                                      <div class="text-end"><button type="submit" id="saveRestaurantBtn"
+                                              class="btn btn-primary me-3">Save</button>
+                                          <a class="btn btn-danger"
+                                              href="{{ route('customer.admin_panel') }}">Discard</a>
+                                      </div>
+                                  </div>
+                              </div>
+                          </form>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+  <!-- Container-fluid Ends-->
 </div>
+
 
 
 @endsection

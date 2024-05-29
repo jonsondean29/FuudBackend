@@ -2,12 +2,10 @@
 
 @section('main_panel_container')
 <div class="page-body">
-    <div class="row m-0">
-        <div class="col-12 p-0">    
-        <div class="login-card login-dark">
-            <div>
-            <div><a class="logo" href="index.php"><img class="img-fluid for-light" src="assets/images/logo.png" alt="looginpage"><img class="img-fluid for-dark" src="assets/images/logo.png" alt="looginpage"></a></div>
-            <div class="login-main"> 
+    <div class="row">
+        <div class="col-md-12 mt-4">
+            <div class="card">
+            <div class="card-body"> 
                 <form class="theme-form" method="post" action="{{route('customer.create_restaurant_owner')}}" id='customer_registration_form' enctype="multipart/form-data" >
 
             {{-- Auth Token used here --}}
@@ -23,47 +21,50 @@
                 </div>
 
 
-                <div class="form-group">
-                    <label class="col-form-label pt-0">Owner Name <span class="required-indicator">*</span></label>
-                    <div class="row g-2">
-                    <div class="col-6">
+                
+                    
+                    <div class="row">
+                    <div class="col-4">
+                        <label class="col-form-label pt-0">Owner Name <span class="required-indicator">*</span></label>
+                        <div class="form-group">
                         <input class="form-control" type="text" name="cust_first_name" required="" placeholder="First name">
-                    </div>
-                    <div class="col-6">
+                    </div></div>
+                    <div class="col-4">
+                        <label class="col-form-label pt-0">Last Name</label>
+                        <div class="form-group">
                         <input class="form-control" type="text" name="cust_last_name" required="" placeholder="Last name">
-                    </div>
-                    </div>
-                </div>
+                    </div></div>
+                    
+                <div class="col-4">
                 <div class="form-group">
                     <label class="col-form-label">Email Address <span class="required-indicator">*</span></label>
                     <input class="form-control" type="email" name="cust_email_id" required="" placeholder="user@gmail.com">
-                </div>
-
+                </div></div>
+<div class="col-4">
                     <div class="form-group">
-                
-                        <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
-                        <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" required="" placeholder="0000000000">
-                        <p class="" id='validationMessage' style="display:none ; font-size:0.7rem;"></p>
-                    </div>
-
+                    <p class="alert" id='validationMessage' style="display:none ;"></p>
+                    <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
+                    <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" required="" placeholder="0000000000">
+                    </div></div>
+<div class="col-4">
                 <div class="form-group">
                     <label class="col-form-label">Password <span class="required-indicator">*</span></label>
                     <div class="form-input position-relative">
                     <input class="form-control" type="password" id='cust_password' name="cust_password" required="" placeholder="*********">
-                    <div class="show-hide"><span class="show" id='show-password'></span></div>
+                    <div class="show-hide" style="top:23px;"><span class="show" id='show-password'></span></div>
                     </div>
-                </div>
+                </div></div>
 
-                
+ <div class="col-4">               
                 <div class="form-group">
                     <label class="col-form-label">Bio (Optional)</label>
                     <div class="form-input position-relative">
                     <input class="form-control" type="text" id='cust_bio' name="cust_bio"  placeholder="Bio">
                     
                     </div>
-                </div>
+                </div></div>
 
-
+ <div class="col-4"> 
                 <div class="form-group mb-3">
                     <label class='col-form-label' for="cust_country">Country  <span class="required-indicator">*</span></label>
                     <div class="form-input position-relative">
@@ -71,9 +72,9 @@
                         <option value='0'>Choose Country</option>
                         </select>
                     </div>
-                  </div>
+                  </div></div>
 
-
+ <div class="col-4"> 
                 <div class="form-group mb-3">
                         <label for="cust_state">State  <span class="required-indicator">*</span></label>
                         <div class="form-input position-relative">
@@ -81,18 +82,18 @@
                                 <option value='0'>Choose State</option>
                             </select>
                        </div>
-                  </div>
+                  </div></div>
 
 
-                
+        <div class="col-4">          
                 <div class="form-group">
                     <label class="col-form-label">Postal (Optionl)</label>
                     <div class="form-input position-relative">
                     <input class="form-control" type="text" id='cust_postal' name="cust_postal"  placeholder="Postal">
                     
                     </div>
-                </div>
-
+                </div></div>
+ <div class="col-4"> 
 
                 <div class="form-group">
                     <label class="col-form-label">Profile Pic (Optional)</label>
@@ -104,15 +105,19 @@
                 
                     </div>
                     </div>
-                </div>
+                </div></div>
 
-
-                <div class="form-group mb-0">
+</div>
+                <div class="form-group mb-0 ">
                     <div class="checkbox p-0">
                     <input id="checkbox1" class="check_privacy_aggrement" type="checkbox">
                     <label class="text-muted" for="checkbox1">Agree with<a class="ms-2" href="#">Privacy Policy</a></label>
                     </div>
-                    <button class="btn btn-dark btn-block w-100" id='createAccountBtn' type="submit">Create Account</button>
+
+                    <div class='mt-3 text-end'>
+                        <button class="btn btn-dark btn-block" id='createAccountBtn' type="submit">Create Account</button>
+                        <button class="btn btn-danger btn-block"  type="submit">Discard</button>
+                    </div>
                 </div>
                
 
@@ -120,7 +125,7 @@
             </div>
             </div>
         </div>
-        </div>
+       
     </div>
 </div>
 @endsection
