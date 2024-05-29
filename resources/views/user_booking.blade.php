@@ -606,7 +606,12 @@
                                                     formDataGuest.append('availFlag' , true )
 
                                                     let selectedCoupon = document.querySelector('input[name="restCoupon"]:checked');
-                                                    formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
+
+                                                    if (selectedCoupon) {
+                                                        // Append the selected coupon value to formDataGuest
+                                                        formDataGuest.append('restCouponId', selectedCoupon.value);
+                                                        formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
+                                                    }
 
                                                     
                                                     console.log(formDataGuest) ;
@@ -769,6 +774,39 @@
                         let Data  = response.data ;
                         coupons = Data.data ;
 
+
+
+                        if(coupons.length > 0){
+                             $('#clearCoupons').show() ;
+
+                                //! appeding the coupons data here 
+                                $.each(coupons , (index,val)=>{
+                                    let template = `   <li class="coupon-item"  data-coupon-id='${val.id}'>
+                                                            <div class="coupon-card" id="${index + 1}"> 
+                                                                <div class="circle1"></div>
+                                                                <div class="circle2"></div>
+                                                                <h6>${val.code}</h6>
+                                                                <p style='font-size:0.6rem;'>${val.discount} ${val.discounttype === 'precent' ? '%' : 'Amount' } Discount </p>
+                                                                <div class="coupon-row">
+                                                                    <label class="apply-button">
+                                                                            <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id="couponSelect" data-id="${index + 1}" />
+                                                                            <span>Apply</span>
+                                                                        </label>
+
+
+                                                                </div>
+                                                            </div>
+                                                        </li>`;
+                                    couoponListAccordian.append(template) ;
+                                })
+                        }else{
+
+                                $('#clearCoupons').hide() ;
+                                couoponListAccordian.append(`<li class="d-flex justify-content-center">No Coupons Available</li>`) ;
+
+                        }
+
+                         //! remove the coupons button
                         $('#clearCoupons').click((e)=>{
                             e.preventDefault() ;
                             let radios = document.querySelectorAll('input[name="restCoupon"]');
@@ -784,48 +822,32 @@
                                        
                                    
                                 })
+
+                                  //! enable the apply
+                                  $('.apply-button').show() ;
                         })
 
-                        //! appeding the coupons data here 
-                        $.each(coupons , (index,val)=>{
-                            let template = `   <li class="coupon-item"  data-coupon-id='${val.id}'>
-                                                    <div class="coupon-card" id="${index + 1}"> 
-                                                         <div class="circle1"></div>
-                                                         <div class="circle2"></div>
-                                                         <h6>${val.code}</h6>
-                                                         <p style='font-size:0.6rem;'>${val.discount} ${val.discounttype === 'precent' ? '%' : 'Amount' } Discount </p>
-                                                         <div class="coupon-row">
-                                                            <label class="apply-button">
-                                                                    <input type="radio" style="cursor:pointer;" name="restCoupon" value="${val.id}" id="couponSelect" data-id="${index + 1}" />
-                                                                    <span>Apply</span>
-                                                                </label>
+                            //! select  the coupons button
+                        $(document).on('click' , '#couponSelect',(e)=>{
+
+                                                let selectedId = $(e.target).data('id') ;
+                                                const couponCards = document.querySelectorAll('.coupon-card');
 
 
-                                                        </div>
-                                                    </div>
-                                                </li>`;
-                            couoponListAccordian.append(template) ;
-                        })
-                                    $(document).on('click' , '#couponSelect',(e)=>{
+                                                $('.apply-button').show() ;
+                                                $(e.target).closest('.apply-button').hide();
 
-                                        let selectedId = $(e.target).data('id') ;
-                                        const couponCards = document.querySelectorAll('.coupon-card');
-
-
-                                        $('.apply-button').show() ;
-                                        $(e.target).closest('.apply-button').hide();
-
-                                   
-                                                couponCards.forEach(card => {
-                                                    if (parseInt(card.id) === selectedId) {
-                                                        card.classList.add('selected');
-                                                        card.classList.remove('not-selected');
-                                                    } else {
-                                                        card.classList.remove('selected');
-                                                        card.classList.add('not-selected');
-                                                    }
-                                                });
-                                    })
+                                        
+                                                        couponCards.forEach(card => {
+                                                            if (parseInt(card.id) === selectedId) {
+                                                                card.classList.add('selected');
+                                                                card.classList.remove('not-selected');
+                                                            } else {
+                                                                card.classList.remove('selected');
+                                                                card.classList.add('not-selected');
+                                                            }
+                                                        });
+                            })                   
 
                     })
 

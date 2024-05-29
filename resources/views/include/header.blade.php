@@ -385,7 +385,7 @@ alt=""></a>
 
 
                     {{-- ! added the category   --}}
-                    @if(session('customer_type') === 1 || session('customer_type') === 2 )
+                    @if(session('customer_type') === 1  )
 
                     <li class="sidebar-list"><i class="fa fa-thumb-tack"></i>
                                     <a class="sidebar-link sidebar-title link-nav"

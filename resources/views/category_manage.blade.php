@@ -36,7 +36,7 @@
 
                                     <form>
 
-                                        @if(session('customer_type') === 1)
+                                        {{-- @if(session('customer_type') === 1)
                                             <div class="form-group mb-3">
                                                 <p class="alert alert-warning">Note :- Mapped Category to the Owner Will Show on the Create Restaurant Page</p>
                                                     <label for="parentid">Owner List<span class="required-indicator">*</span></label>
@@ -46,7 +46,7 @@
                                                         </select>
                                                 </div>
                                             </div>
-                                        @endif 
+                                        @endif  --}}
 
                                                 <div class="mb-3">
                                                     <label for="category_input" class="form-label">Category Name <span class="required-indicator">*</span></label>
@@ -135,7 +135,7 @@
 <script>
         $(document).ready(() => {
 
-            $('#parentid').select2() ;
+            // $('#parentid').select2() ;
 
 
 
@@ -146,12 +146,12 @@
                 e.preventDefault() ;
                 let categoryName =  $('#category_input').val() ;
                 let categoryDescrp =  $('#cat_desciption').val() ;
-                let parentid = $('#parentid').val() ;
+                // let parentid = $('#parentid').val() ;
 
-                if(parentid <= 0 ){
-                    NotifyMsg('Please Choose an Owner' , 3500) ;
-                    return false ;
-                }
+                // if(parentid <= 0 ){
+                //     NotifyMsg('Please Choose an Owner' , 3500) ;
+                //     return false ;
+                // }
 
                 
                     if(categoryName == ''){
@@ -179,7 +179,7 @@
                             $.ajax({
                                 type: "POST" ,
                                 url: "{{route('catg.add_category_list')}}" ,
-                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,parentid:parentid ,  _token:"{{csrf_token()}}"} ,
+                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
                                 success:(data) => {
                                     if(data.status){
                                             $('#category_input').val('')  ;
@@ -307,13 +307,13 @@
 
                                 let catName =  $('#category_input') ;
                                 let catDesc =  $('#cat_desciption') ;
-                                let parentId =  $('#parentid') ;
+                                // let parentId =  $('#parentid') ;
 
                                     const paramsData = {
                                         id:Catgid ,
                                         name    : catName.val() ,
                                         desc : catDesc.val() ,
-                                        parentid:parentId.val() ,
+                                        // parentid:parentId.val() ,
                                         _token:"{{csrf_token()}}"
                                     };
 
@@ -333,7 +333,7 @@
                                                             .then((response)=>{
                                                                 let Data = response.data ;
                                                                 let isDuplicate = Data.is_duplicate ;
-                                                                console.log(response.data)
+                                                                // console.log(response.data)
 
                                                                 if(!Data.status){
                                                                     NotifyMsg(Data.msg, 3500) ;
@@ -357,7 +357,7 @@
                                                                                     $('#updateCategory').hide();
                                                                                     catName.val('') ;
                                                                                     catDesc.val('') ;
-                                                                            // fetchCategoryNameList() ;
+                                                                                    // fetchCategoryNameList() ;
 
                                                                             setTimeout(() => {
                                                                                     window.location.href = "{{route('catg.open_category_management')}}";

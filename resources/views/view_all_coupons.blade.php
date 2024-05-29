@@ -36,7 +36,9 @@
                             <th>Coupon Discount</th>
                             <th>Start Date</th>
                             <th>End Date</th>
-							<th>Actions</th>
+
+                            <th>Coupons Usage</th>
+							              <th>Actions</th>
                           </tr>
                         </thead>
 
@@ -112,7 +114,21 @@
                                         let [hour, minute] = data.split(':');
                                         return   `${hour}:${minute}`   ;
                                     }
-                                 },                         
+                                 },      
+                                 {
+                                    data: 'coupon_uses',
+                                    render:function(data,type,row){
+
+                                      if(data > 0){
+                                        let template = `<a href="{{ route('coupons.view_coupons_usage_user') }}?&couponId=${row.id}">${data}</a>`;
+                                        return template ;
+                                      }
+                                      else{
+                                        return data ;
+                                      }
+
+                                    }
+                                 },                   
                                 { 
                                     data: 'id',
                                     render: function (data, type, row) {

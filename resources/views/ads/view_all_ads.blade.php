@@ -203,7 +203,7 @@
 
                                                       },
                                                       { 
-                                                          data: 'Image Added' ,
+                                                          data: 'ad_image' ,
                                                           render : function(data,type,row){
                                                             return data ?  `<img src="{{ asset('assets/ads/${data}')}}" class="img-fluid">` :  'N/A' ;
                                                           }
@@ -248,9 +248,11 @@
                                                           render: function (data, type, row) {
                                                             let disabled = row.is_disabled ;
                                                             
-                                                            let freeze = `<li class=""><i class="fa fa-play disabledEnabledBtn" style="cursor:pointer;color:#007bff;" data-disabled-type='play' data-id=${data}></i></li>`;
+                                                            let freeze = `<li class=""><i class="fa fa-play disabledEnabledBtn" style="cursor:pointer;color:#007bff;" data-disabled-type='play' 
+                                                                  data-id=${data}></i></li>`;
 
-                                                            let unfreeeze = `<li class=""><i class="fa fa-pause disabledEnabledBtn" style="cursor:pointer;color:#ffc107;" data-disabled-type='pause' data-id=${data}></i></li>`;
+                                                            let unfreeeze = `<li class=""><i class="fa fa-pause disabledEnabledBtn" style="cursor:pointer;color:#ffc107;" data-disabled-type='pause' 
+                                                                  data-id=${data}></i></li>`;
 
                                                             let template = disabled == 0 ? freeze : unfreeeze;
                                                           
@@ -323,6 +325,8 @@
                               $('.viewAllAdsTable').on('click' ,'.disabledEnabledBtn',(e)=>{
                                 const getId = e.target.dataset.id ;
                                 const disableType = $(e.target).data('disabled-type') ;
+
+                                $('#spinner-container').show() ;
                                 
                                   $.ajax({
                                       type:"POST" ,
@@ -330,13 +334,14 @@
                                       data:{id: getId , disableType:disableType , _token : "{{ csrf_token()}}" } ,
                                       success:(data)=>{
                                       if(data.status){
+                                        $('#spinner-container').hide() ;
                                           const sessionMsg = 'Ad Updated' ;
                                           NotifyMsg(sessionMsg) ;
 
                                           //! fetch the data 
-                                          setTimeout(()=>{
+                                          // setTimeout(()=>{
                                             fetchAllAds() ;
-                                          }, 3500 )
+                                          // }, 3500 )
                                           
                                       }
 

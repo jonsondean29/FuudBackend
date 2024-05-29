@@ -744,6 +744,12 @@
             <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
 
+            {{--! axios all cdn included here  --}}
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/axios@1.7.2/dist/axios.min.js"></script>
+            
+            <script src="https://unpkg.com/axios@1.7.2/dist/axios.min.js"></script>
+
     <script>
 
             $(document).ready(() =>{
@@ -889,46 +895,31 @@
                 }
 
 
-                //2 fetch all the coupons for the selected restaurants 
-                function fetchRestaurentCoupons(restId ){
+                //!===========================================================
+                //! ==========================================================
+                //!==== fetch all the coupons for the selected restaurants==== 
+                //!===========================================================
 
-                            const params =  {
-                                id: restId ,
-                            };
+             function fetchRestaurentCoupons(restId ){
 
-                            let couoponListAccordian = $('#restcouponListAccordian') ;
+                    const params =  {
+                        id: restId ,
+                    };
 
-                            couoponListAccordian.empty()  ;
+                    let couoponListAccordian = $('#restcouponListAccordian') ;
 
-                            $('#couponsAccordiansCollapse').show() ;
-                            $.ajax({
-                                type:"GET" ,
-                                url : "{{route('coupons.fetch_mapped_restaurants_coupons')}}" ,
-                                data : {params} ,
-                                success:(response)=>{
-                                    console.log(response.data) 
-                                    let coupons  = response.data ;
-                             
-                                console.log(coupons)
+                    couoponListAccordian.empty()  ;
 
+                    $('#couponsAccordiansCollapse').show() ;
+
+                    axios.get("{{route('coupons.fetch_mapped_restaurants_coupons')}}" , {params}).then((response)=>{
+                        let Data  = response.data ;
+                        coupons = Data.data ;
 
 
-                                $('#clearCoupons').click((e)=>{
-                                    e.preventDefault() ;
-                                    let radios = document.querySelectorAll('input[name="restCoupon"]');
-                                    radios.forEach(function(radio) {
-                                        radio.checked = false;
-                                    });
 
-                                    const couponCards = document.querySelectorAll('.coupon-card');
-                                        
-                                        couponCards.forEach(card => {
-
-                                            card.classList.remove('selected');
-                                            
-                                        
-                                        })
-                                })
+                        if(coupons.length > 0){
+                             $('#clearCoupons').show() ;
 
                                 //! appeding the coupons data here 
                                 $.each(coupons , (index,val)=>{
@@ -950,13 +941,50 @@
                                                         </li>`;
                                     couoponListAccordian.append(template) ;
                                 })
-                                            $(document).on('click' , '#couponSelect',(e)=>{
+                        }else{
+
+                                $('#clearCoupons').hide() ;
+                                couoponListAccordian.append(`<li class="d-flex justify-content-center">No Coupons Available</li>`) ;
+
+                        }
+
+                         //! remove the coupons button
+                        $('#clearCoupons').click((e)=>{
+                            e.preventDefault() ;
+                
+
+
+                            let radios = document.querySelectorAll('input[name="restCoupon"]');
+                            radios.forEach(function(radio) {
+                                radio.checked = false;
+                            });
+
+                            
+                            const couponCards = document.querySelectorAll('.coupon-card');
+                                   
+                                   couponCards.forEach(card => {
+                  
+                                    card.classList.remove('selected');
+                                       
+                                   
+                                })
+
+                            //! enable the apply
+                            $('.apply-button').show() ;
+
+                               
+                        })
+
+                            //! select  the coupons button
+                        $(document).on('click' , '#couponSelect',(e)=>{
 
                                                 let selectedId = $(e.target).data('id') ;
                                                 const couponCards = document.querySelectorAll('.coupon-card');
 
+
                                                 $('.apply-button').show() ;
                                                 $(e.target).closest('.apply-button').hide();
+
                                         
                                                         couponCards.forEach(card => {
                                                             if (parseInt(card.id) === selectedId) {
@@ -967,16 +995,11 @@
                                                                 card.classList.add('not-selected');
                                                             }
                                                         });
-                                            })
+                            })                   
 
-                                }
-                            })
+                    })
 
-                            // axios.get("{{route('coupons.fetch_mapped_restaurants_coupons')}}" , {params}).then((response)=>{
-                            //  
-                            // })
-
-                            }
+                }
 
                                             //! booking end user data actions
                                             let isBookTableForUserBound = false;
@@ -1013,7 +1036,13 @@
                                                                 formDataGuest.append('end_user' , true )
 
                                                                 let selectedCoupon = document.querySelector('input[name="restCoupon"]:checked');
-                                                                formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
+
+                                                                if (selectedCoupon) {
+                                                                    // Append the selected coupon value to formDataGuest
+                                                                    formDataGuest.append('restCouponId', selectedCoupon.value);
+                                                                    formDataGuest.append('restCouponId' , selectedCoupon.value ) ;
+                                                                }
+
 
                                                                 
                                                                 console.log(formDataGuest) ;

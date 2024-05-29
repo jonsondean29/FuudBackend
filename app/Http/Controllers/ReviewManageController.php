@@ -20,17 +20,34 @@ class ReviewManageController extends Controller
         return view('view_all_reviews') ;
     }
 
-    public function fetchReviewForAllRestaurant(){
+    public function fetchReviewForAllRestaurant(Request $req){
 
 
             try{
+                //! get the filters here
+                $sFilterRest = isset($req->filterrestid) ? (int)$req->filterrestid : 0   ;
+                $sFilterCat = isset($req->filtercatId) ? (int)$req->filtercatId : 0   ;
+
                 $sGetAllReviews = DB::table('restaurantreview as rev')
-                    ->leftJoin('restaurants as rest' , 'rest.id' ,'=' ,'rev.restaurantid')->select('rev.*' ,'rev.createdon' , 'rest.name as restName')->orderBy('rev.createdon' ,'desc')-> get() ;
+                    ->leftJoin('restaurants as rest' , 'rest.id' ,'=' ,'rev.restaurantid')->select('rev.*' ,'rev.createdon' , 'rest.name as restName')->orderBy('rev.createdon' ,'desc');
                     // ->leftJoin('restaurants as rest' , 'rest.id' ,'=' ,'rev.restaurantid') ;
                             
+
+                    //! apply the filter here
+                    if($sFilterRest && $sFilterRest > 0 ){
+                        $sGetAllReviews->where('rest.id' , $sFilterRest) ;
+                    }   
+
+                    //! apply the filter here
+                    if($sFilterCat && $sFilterCat > 0 ){
+                        $sGetAllReviews->whereRaw("FIND_IN_SET(?, rest.categoryid)", [$sFilterCat]);
+                    }   
+    
+
+                    $sResult = $sGetAllReviews->get() ;
                     
-                    if($sGetAllReviews){
-                        return response()->json(['status' => true  ,'data' => $sGetAllReviews]) ;
+                    if($sResult){
+                        return response()->json(['status' => true  ,'data' => $sResult]) ;
                     }else{
                         return response()->json(['status' => false ,  'msg' => config('workflow.E1')]) ;
                     }

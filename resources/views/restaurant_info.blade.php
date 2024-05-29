@@ -374,8 +374,28 @@
 
 
 
-            //! show all the time available 
+            
+            //! convert to 24 hour format
+            function convertTo24HourFormat(time) {
+                let [timePart, modifier] = time.split(' ');
+                let [hours, minutes] = timePart.split(':');
 
+                if (hours === '12') {
+                    hours = '00';
+                }
+
+                if (modifier === 'PM') {
+                    hours = parseInt(hours, 10) + 12;
+                }
+
+                let formattedHours = hours.toString().padStart(2, '0');
+                if (formattedHours === '00' && minutes === '00') {
+                    return '24:00';
+                }
+                return `${formattedHours}:${minutes}`;
+            }
+
+        //! show all the time available 
         function shiowOpeningAndClosingHr(){
             let hours = @json($alldata['timing']) ;
             console.log(hours) ;
@@ -395,7 +415,7 @@
                                 end_time: hours[0][day.toLowerCase() + '_end_time']
                             };
                         }
-                        // console.log(openingHourObj)
+
                         let hour, minute ;
                         if( openingHourObj.start_time != null &&  openingHourObj.start_time){
                             [hour, minute] =    openingHourObj.start_time.split(':');
@@ -404,12 +424,15 @@
                             openingHourObj.start_time = 'N/A' ;
                         }
                     
-
+                        console.log(openingHourObj) ;
 
                         let endHr, endMin ;
                         if( openingHourObj.end_time != null &&  openingHourObj.end_time){
-                            [endHr, endMin] =    openingHourObj.end_time.split(':');
-                            openingHourObj.end_time = `${endHr}:${endMin}` ;
+                          let endTime = openingHourObj.end_time;
+
+                          // Convert to 24-hour format
+                          // openingHourObj.end_time = 
+                          openingHourObj.end_time = convertTo24HourFormat(endTime);
                         }else{
                             openingHourObj.end_time = 'N/A' ;
                         }
@@ -417,7 +440,8 @@
 
 
 
-                        let template = `<p class='d-flex  w-100 justify-content-between' style="font-size:0.6rem;"> <span >${openingHourObj.day.toUpperCase()} </span> <span class='text-secondary'> ${openingHourObj.start_time} - ${openingHourObj.start_time} </span></p>` ;
+                        let template = `<p class='d-flex  w-100 justify-content-between' style="font-size:0.6rem;"> <span >
+                          ${openingHourObj.day.toUpperCase()} </span> <span class='text-secondary'> ${openingHourObj.start_time} - ${openingHourObj.end_time} </span></p>` ;
 
                         openHoruContainer.append(template)
                     })

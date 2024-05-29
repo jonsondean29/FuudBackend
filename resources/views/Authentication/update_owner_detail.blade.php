@@ -41,9 +41,10 @@
                         </div>
 
                             <div class="form-group">
-                            <p class="alert" id='validationMessage' style="display:none ;"></p>
-                            <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
-                            <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" value="{{$val['cust_phone_no']}}"  required="" placeholder="0000000000">
+                            
+                                <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
+                                <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" value="{{$val['cust_phone_no']}}"  required="" placeholder="0000000000">
+                                <p class="" id='validationMessage' style="display:none ; font-size:0.7rem;"></p>
                             </div>
 
                         {{-- <div class="form-group">

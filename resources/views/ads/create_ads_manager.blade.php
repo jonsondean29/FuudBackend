@@ -254,7 +254,6 @@ $(document).on('click', '#markAllRegisterUserCheck', function() {
     }
 
     const asdViewSelection  =()=>{
-        // $('#ad_type').val() ;
 
         if($('#ad_view').val() === 'banner'){
             // $('#ad_placement_container').hide() ;   
@@ -314,9 +313,20 @@ $(document).on('click', '#markAllRegisterUserCheck', function() {
             const addType = $('.ad_type:checked').val();
 
             let image = $('#adImage').prop('files')[0]; 
-        // console.log(addType)
+
             let msg = '' ;
             let error = false ;
+
+            // console.log("sdd " , image) ;
+            // return false ;
+
+
+            if(restroid.length == 0 ){
+                msg = "Please Select the Restaurant " ;
+                NotifyMsg(msg , 3200) ;
+                return false ;
+            }
+
 
             // if(!url &&  url === ''){
             //     msg = "TargetUrl Can't  be Empty " ;
@@ -324,16 +334,13 @@ $(document).on('click', '#markAllRegisterUserCheck', function() {
             // }
 
 
-            if(!adTitle &&  adTitle === ''){
-                msg = "Ad Title Can't  be Empty " ;
-                error = true ;
-            }
+
 
 
             if(adView === 'banner'){
                 // console.log(image)
-                if(image === ''){
-                        console.log("Sdfs " ,image)
+                if(image === '' || image == undefined){
+                        // console.log("Sdfs " ,image)
                         msg = "Banner Image Can't  be Empty " ;
                         NotifyMsg(msg , 3200) ;
                         return false ;
@@ -341,9 +348,14 @@ $(document).on('click', '#markAllRegisterUserCheck', function() {
             }else{
                 console.log($('#image_type').val()) ;
 
+                    if(!adTitle &&  adTitle === ''){
+                        msg = "Ad Title Can't  be Empty " ;
+                        error = true ;
+                    }
+
                     if($('#image_type').is(':checked')){
 
-                        if(image === ''){
+                        if(image === '' || image == undefined){
                             
                             msg = "Ad Image Can't  be Empty " ;
                             NotifyMsg(msg , 3200) ;

@@ -272,7 +272,13 @@ class BookingManagemnet extends Controller
             $sRestId = $req->restId ?  $req->restId : false ; 
 
 
-            //! apply condition for the super admin
+            $sFilerRestId = isset($req->filterRestId)  ?  (int)$req->filterRestId : 0 ;
+            $sFilercatId = isset($req->filterCatId)  ? (int) $req->filterCatId : 0 ;
+
+
+
+
+            //! apply condition for the rest users admin
 
 
 
@@ -289,6 +295,18 @@ class BookingManagemnet extends Controller
                         if($sRestId){
                             $sSql->where('res.id' , $sRestId ) ;
                         }
+
+
+                        //! filter applied from bookign page 
+                        if($sFilerRestId && $sFilerRestId > 0){
+                            $sSql->where('res.id' , $sFilerRestId ) ;
+                        }
+
+                        //! filter applied from bookign page 
+                        if($sFilercatId && $sFilercatId > 0){
+                            $sSql->whereRaw("FIND_IN_SET(?, res.categoryid)", [$sFilercatId]);
+                        }
+         
      
 
                         if($sRestAllBok == false){
@@ -342,6 +360,17 @@ class BookingManagemnet extends Controller
                         if($sRestId){
                             $sSql->where('res.id' , (int)$sRestId ) ;
                         }
+
+                        //! filter applied from bookign page 
+                        if($sFilerRestId && $sFilerRestId > 0){
+                            $sSql->where('res.id' , $sFilerRestId ) ;
+                        }
+                        
+                        //! filter applied from bookign page 
+                        if($sFilercatId && $sFilercatId > 0){
+                            $sSql->whereRaw("FIND_IN_SET(?, res.categoryid)", [$sFilercatId]);
+                        }
+                                 
 
                         if($sRestAllBok == false){
                             $sSql->where('user.is_end_user', '0')
