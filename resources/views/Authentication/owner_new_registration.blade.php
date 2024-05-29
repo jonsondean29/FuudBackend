@@ -107,8 +107,20 @@
                     </div>
                 </div></div>
 
-</div>
-                <div class="form-group mb-0 ">
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox">
+            <input id="checkbox1" class="check_privacy_aggrement" type="checkbox">
+            <label class="text-muted" for="checkbox1">Agree with<a class="ms-2" href="#">Privacy Policy</a></label>
+            </div></div>
+            <hr/>
+            <div class="form-group mt-3">
+            <button class="btn btn-dark" id='createAccountBtn' type="submit">Create Account</button>
+            <a href="{{route('customer.admin_panel')}}" class="btn btn-danger btn-block"  type="submit">Discard</a>
+        </div>
+
+                {{-- <div class="form-group mb-0 ">
                     <div class="checkbox p-0">
                     <input id="checkbox1" class="check_privacy_aggrement" type="checkbox">
                     <label class="text-muted" for="checkbox1">Agree with<a class="ms-2" href="#">Privacy Policy</a></label>
@@ -116,9 +128,9 @@
 
                     <div class='mt-3 text-end'>
                         <button class="btn btn-dark btn-block" id='createAccountBtn' type="submit">Create Account</button>
-                        <button class="btn btn-danger btn-block"  type="submit">Discard</button>
+                        <a href="{{route('customer.admin_panel')}}" class="btn btn-danger btn-block"  type="submit">Discard</a>
                     </div>
-                </div>
+                </div> --}}
                
 
                 </form>

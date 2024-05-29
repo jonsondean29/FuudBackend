@@ -2,98 +2,126 @@
 
 @section('main_panel_container')
 <div class="page-body">
-    <div class="row m-0">
-        <div class="col-12 p-0">    
-        <div class="login-card login-dark">
-            <div>
-            <div><a class="logo" href="index.php"><img class="img-fluid for-light" src="assets/images/logo.png" alt="looginpage"><img class="img-fluid for-dark" src="assets/images/logo.png" alt="looginpage"></a></div>
-            <div class="login-main"> 
+    <div class="row">
+        <div class="col-12">
+            <div class="card mt-4">
 
-                @foreach ($data as $val)
+                <div class="card-body">
 
-                    <form class="theme-form" method="post" action="{{route('customer.modify_owner_detail')}}" id='customer_registration_form' enctype="multipart/form-data" >
-                        @csrf
+                    @foreach ($data as $val)
+                        <form class="theme-form" method="post" action="{{ route('customer.modify_owner_detail') }}"
+                            id='customer_registration_form' enctype="multipart/form-data">
+                            @csrf
 
-                        <h4>Create Owner account</h4>
-                        <p>Update Owner  details  Account</p>
-                        
-                        
-                        <div class="form-group" >
-                            <p class="alert alert-danger" role="alert" id='registrationError' style="display: none;">
-                            </p>
-                        </div>
+                            <h4>Owner's account</h4>
+                            <p>Update Owner details Account</p>
 
-                        <input  type="hidden" name="cust_id" value="{{$val['cust_id']}}" required="" >
-                        <div class="form-group">
-                            <label class="col-form-label pt-0">Owner Name <span class="required-indicator">*</span></label>
-                            <div class="row g-2">
-                            <div class="col-6">
-                                <input class="form-control" type="text" name="cust_first_name" value="{{$val['cust_first_name']}}" required="" placeholder="First name">
-                            </div>
-                            <div class="col-6">
-                                <input class="form-control" type="text" name="cust_last_name" value="{{$val['cust_last_name']}}"  required="" placeholder="Last name">
-                            </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-form-label">Email Address <span class="required-indicator">*</span></label>
-                            <input class="form-control" type="email" name="cust_email_id" required="" value="{{$val['cust_email_id']}}"  placeholder="user@gmail.com">
-                        </div>
 
                             <div class="form-group">
-                            
-                                <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
-                                <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" value="{{$val['cust_phone_no']}}"  required="" placeholder="0000000000">
-                                <p class="" id='validationMessage' style="display:none ; font-size:0.7rem;"></p>
+                                <p class="alert alert-danger" role="alert" id='registrationError'
+                                    style="display: none;">
+                                </p>
                             </div>
 
-                        {{-- <div class="form-group">
+
+                            <input type="hidden" name="cust_id" value="{{ $val['cust_id'] }}" required="">
+
+
+                            <div class="row g-2">
+                                <div class="col-4">
+
+                                    <div class="form-group">
+                                        <label class="col-form-label pt-0">Owner Name <span
+                                                class="required-indicator">*</span></label>
+                                        <input class="form-control" type="text" name="cust_first_name"
+                                            value="{{ $val['cust_first_name'] }}" required=""
+                                            placeholder="First name">
+                                    </div>
+                                </div>
+                                <div class="col-4">
+
+                                    <div class="form-group">
+                                        <label class="col-form-label pt-0">Last Name</label>
+                                        <input class="form-control" type="text" name="cust_last_name"
+                                            value="{{ $val['cust_last_name'] }}" required="" placeholder="Last name">
+                                    </div>
+                                </div>
+
+
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label class="col-form-label">Email Address <span
+                                                class="required-indicator">*</span></label>
+                                        <input class="form-control" type="email" name="cust_email_id" required=""
+                                            value="{{ $val['cust_email_id'] }}" placeholder="user@gmail.com">
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <p class="alert" id='validationMessage' style="display:none ;"></p>
+                                        <label class="col-form-label">Phone no <span
+                                                class="required-indicator">*</span></label>
+                                        <input class="form-control" type="text" id='cust_phone_no'
+                                            name="cust_phone_no" value="{{ $val['cust_phone_no'] }}" required=""
+                                            placeholder="0000000000">
+                                    </div>
+                                </div>
+
+                                {{-- <div class="col-4"><div class="form-group">
                             <label class="col-form-label">Password <span class="required-indicator">*</span></label>
                             <div class="form-input position-relative">
                             <input class="form-control" type="password" id='cust_password' name="cust_password" required="" placeholder="*********">
                             <div class="show-hide"><span class="show" id='show-password'></span></div>
                             </div>
-                        </div> --}}
+                        </div> </div> --}}
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label class="col-form-label">Bio (Optional)</label>
+                                        <div class="form-input position-relative">
+                                            <input class="form-control" type="text" id='cust_bio' name="cust_bio"
+                                                value="{{ $val['cust_bio'] }}" placeholder="Bio">
 
-                        <div class="form-group">
-                            <label class="col-form-label">Bio (Optional)</label>
-                            <div class="form-input position-relative">
-                            <input class="form-control" type="text" id='cust_bio' name="cust_bio" value="{{$val['cust_bio']}}"   placeholder="Bio">
-                            
-                            </div>
-                        </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-4">
+                                    <div class="form-group mb-3">
+                                        <label class='col-form-label' for="cust_country">Country <span
+                                                class="required-indicator">*</span></label>
+                                        <div class="form-input position-relative">
+                                            <select id='docuntry' class='cust_country' name='cust_country' required>
+                                                <option value='0'>Choose Country</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-4">
+                                    <div class="form-group mb-3">
+                                        <label for="cust_state">State <span class="required-indicator">*</span></label>
+                                        <div class="form-input position-relative">
+                                            <select id='state' name='cust_state' required>
+                                                <option value='0'>Choose State</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
 
 
-                        <div class="form-group mb-3">
-                            <label class='col-form-label' for="cust_country">Country  <span class="required-indicator">*</span></label>
-                            <div class="form-input position-relative">
-                                <select id='docuntry' class='cust_country' name='cust_country' required>
-                                <option value='0'>Choose Country</option>
-                                </select>
-                            </div>
-                        </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label class="col-form-label">Postal (Optionl)</label>
+                                        <div class="form-input position-relative">
+                                            <input class="form-control" type="text" id='cust_postal'
+                                                name="cust_postal" value="{{ $val['cust_postal'] }}"
+                                                placeholder="Postal">
 
+                                        </div>
+                                    </div>
+                                </div>
 
-                        <div class="form-group mb-3">
-                                <label for="cust_state">State  <span class="required-indicator">*</span></label>
-                                <div class="form-input position-relative">
-                                    <select  id='state'  name='cust_state' required>
-                                        <option value='0'>Choose State</option>
-                                    </select>
-                            </div>
-                        </div>
-
-
-                        
-                        <div class="form-group">
-                            <label class="col-form-label">Postal (Optionl)</label>
-                            <div class="form-input position-relative">
-                            <input class="form-control" type="text" id='cust_postal' name="cust_postal" value="{{$val['cust_postal']}}"   placeholder="Postal">
-                            
-                            </div>
-                        </div>
-
-{{-- 
+                                {{-- <div class="col-4">
                         <div class="form-group">
                             <label class="col-form-label">Profile Pic (Optional)</label>
                             <div class="form-input position-relative">
@@ -104,41 +132,52 @@
                         
                             </div>
                             </div>
-                        </div> --}}
+                        </div>   </div> --}}
 
-                        
-                        <div class="form-group mt-3 mb-3 col">
-                            <div class="col-md-6 profile_image-container p-2" >                                  
-                                <img src="{{ asset('profileImages/' . $val['cust_profile_pic']) }}" alt="Current Image" class="img-fluid" id="currentImage">
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <!-- Upload New Image -->
+                                        <div class="form-group mb-3">
+                                            <label for="mainimg">Or Upload New Image (Optional)</label>
+                                            <input type="file" class="form-control" id="cust_profile_pic"
+                                                name="cust_profile_pic" accept="image/*">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 profile_image-container p-2">
+                                        <img src="{{ asset('profileImages/' . $val['cust_profile_pic']) }}"
+                                            alt="Current Image" class="img-fluid" id="currentImage">
+                                    </div>
+
+                                </div>
                             </div>
-
-                           <!-- Upload New Image -->
-                          <div class="form-group mt-3 mb-3">
-                            <label for="mainimg">Or Upload New Image (Optional)</label>
-                           <input type="file" class="form-control" id="cust_profile_pic"   name="cust_profile_pic"  accept="image/*" >
-                          </div>
-                        </div>
-
-
-                        <div class="form-group mb-0">
-                            {{-- <div class="checkbox p-0">
+                            <hr />
+                            <div class="form-group mb-0">
+                                {{-- <div class="checkbox p-0">
                             <input id="checkbox1" class="check_privacy_aggrement" type="checkbox">
                             <label class="text-muted" for="checkbox1">Agree with<a class="ms-2" href="#">Privacy Policy</a></label>
                             </div> --}}
-                            <button class="btn btn-dark btn-block w-100" id='updateAccountBtn' type="submit">Update Account</button>
-                        </div>
-                    
+                            </div>
 
-                    </form>
+                            <div class="form-group">
+                                <button class="btn btn-dark" id='updateAccountBtn' type="submit">Update
+                                    Account</button>
+                                <a href="{{ route('customer.admin_panel') }}" class="btn btn-danger btn-block"
+                                    type="submit">Discard</a>
 
+                            </div>
+                </div>
+
+
+                </form>
                 @endforeach
-            
+
             </div>
-            </div>
-        </div>
+
         </div>
     </div>
 </div>
+</div>
+
 @endsection
 
 

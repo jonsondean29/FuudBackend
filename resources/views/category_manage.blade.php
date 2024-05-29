@@ -2,124 +2,116 @@
 
 @section('main_panel_container')
 
- <div class="page-body">
+<div class="page-body">
     <div class="container-fluid">
         <div class="page-title">
             <div class="row">
                 <div class="col-6">
                     <h3>Category Management</h3>
                 </div>
-                        <div class="col-6">
-                                <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="#">
-                                       <svg class="stroke-icon">
-                                      <use
-                                               href="assets/svg/icon-sprite.svg#stroke-home">
-                                      </use>
-                                       </svg></a></li>
-                                     <li class="breadcrumb-item active">Category Management</li>
-                                </ol>
-                             </div>
+                <div class="col-6">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">
+                                <svg class="stroke-icon">
+                                    <use href="assets/svg/icon-sprite.svg#stroke-home">
+                                    </use>
+                                </svg></a></li>
+                        <li class="breadcrumb-item active">Category Management</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+
+                        <form>
+                            <div class="row">
+                                <p class="alert alert-warning mb-4">Note :- Mapped Category to the Owner Will Show on
+                                    the Create Restaurant Page</p>
+
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <label for="category_input" class="form-label">Category Name <span
+                                                class="required-indicator">*</span></label>
+                                        <input class="form-control" type="text" placeholder="Enter category"
+                                            name="category_input" id='category_input'>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3  mt-3">
+                                    <label for="cat_desciption" class="form-label">Category Description
+                                        (Optional)</label>
+                                    <textarea class="form-control" rows="4" placeholder="Enter category Description" name="cat_desciption"
+                                        id='cat_desciption'></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col">
+                                    <div class="text-end">
+                                        <!-- Add Time Slot Button -->
+                                        <button id="addCategory" class="btn btn-primary btn-sm">Add Category</button>
+                                        <button id="updateCategory" style="display:none;"
+                                            class="btn btn-primary btn-sm">Update Category</button>
+
+                                        <!-- Clear Button -->
+                                        <button id="clearInput" class="btn btn-secondary btn-sm">Reset</button>
+
+                                        <a class="btn btn-danger btn-sm"
+                                            href="{{ route('customer.admin_panel') }}">Discard</a>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="container-fluid basic_table  mx-auto">
+                <div class="row">
+                    <div class="col-sm-15">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="display" id="viewCatList">
+                                        <thead>
+                                            <tr>
+                                                <th>Sr No</th>
+                                                <th>Category Name </th>
+                                                <th>Category Description</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+
+
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
-              
-                               <div class="container-fluid">
-                                   <div class="row">
-                                       <div class="col-sm-6 mx-auto">
-                                           <div class="card">
-                                               <div class="card-body">
-                                                   <p class="form theme-form">
-
-                                        <!-- =================== form starts here ============================
-                                        ======================================================================= -->
-
-                                    <form>
-
-                                        {{-- @if(session('customer_type') === 1)
-                                            <div class="form-group mb-3">
-                                                <p class="alert alert-warning">Note :- Mapped Category to the Owner Will Show on the Create Restaurant Page</p>
-                                                    <label for="parentid">Owner List<span class="required-indicator">*</span></label>
-                                                    <div class="form-input position-relative">
-                                                        <select  id='parentid'  name='parentid' required>
-                                                            <option value='0'>Choose Owner</option>
-                                                        </select>
-                                                </div>
-                                            </div>
-                                        @endif  --}}
-
-                                                <div class="mb-3">
-                                                    <label for="category_input" class="form-label">Category Name <span class="required-indicator">*</span></label>
-                                                    <input class="form-control" type="text" placeholder="Enter category" name="category_input"  id='category_input'
-                                                    >
-                                                </div>
-
-                                                <div class="mb-3">
-                                                    <label for="cat_desciption" class="form-label">Category Description  (Optional)</label>
-                                                    <textarea class="form-control" rows="4"  placeholder="Enter category Description" name="cat_desciption"  
-                                                    id='cat_desciption' ></textarea>
-                                                </div>
-
-                                               <div class="row mt-5">
-                                                      <div class="col">
-                                                          <div class="text-end">
-                                                                 <!-- Add Time Slot Button -->
-                                                                <button id="addCategory" class="btn btn-primary btn-sm">Add Category</button>
-                                                                <button id="updateCategory" style="display:none;"  class="btn btn-primary btn-sm">Update Category</button>
-
-                                                                <!-- Clear Button -->
-                                                                <button id="clearInput" class="btn btn-secondary btn-sm">Reset</button>
-
-                                                                  <a
-                                                                  class="btn btn-danger btn-sm"
-                                                                  href="{{route('customer.admin_panel')}}">Discard</a></div>
-                                                  
-                                                      </div>
-                                                  </div>
-                                    </form>
-                </div>
-                      </div>
-              </div>
-
-                
-    <div class="container-fluid basic_table  mx-auto">
-        <div class="row">
-            <div class="col-sm-15">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="display" id="viewCatList">
-                                <thead>
-                                    <tr>
-                                        <th>Sr No</th>
-                                        <th>Category Name </th>
-                                        <th>Category Description</th>
-                                    <th>Actions</th>
-                                    </tr>
-                                </thead >
-                                <tbody >
-                               
-                                    
-                            
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
                 </div>
-            </div>
             </div>
         </div>
-
-
-
     </div>
 
 
-    
-</div>  
+
+</div>
+
+
+
+</div>
 
 
 
