@@ -3,6 +3,7 @@ function searchCountryStateCity(api, email, showAllCountry , routeName='') {
     $("#city").select2();
     $("#state").select2();
 
+
     function fetchAccessToken() {
         const apiUrl = "https://www.universal-tutorial.com/api/getaccesstoken";
 
@@ -18,6 +19,7 @@ function searchCountryStateCity(api, email, showAllCountry , routeName='') {
 
     function fetchCountries() {
         let getCoutnries = axios.get(routeName);
+        console.log("SDd " , routeName)
         return getCoutnries;
     }
 
@@ -53,7 +55,7 @@ function searchCountryStateCity(api, email, showAllCountry , routeName='') {
             let countries = response.data;
             let selectedCoutryList = [];
 
-            console.log(countries.data)
+            console.log("country " , countries.data)
             countries = countries.data ;
 
             $.each(countries, function (index, item) {
