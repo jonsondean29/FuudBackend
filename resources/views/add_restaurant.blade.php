@@ -356,27 +356,44 @@
 
                                       </div>
                                   </div>
-                                  <div class="col-md-4">
-                                      <div class="mb-3">
-                                          <label for="fblink">Facebook Link (Optional)</label>
-                                          <input type="text" class="form-control" id="fblink"
-                                              placeholder='Enter Facebook link' name="fblink">
+
+                                  <div class="col-md-4 mt-2">
+                                    <div class="mb-3">
+                                          <label class="form-check-label" for="price">Price (Optional)</label>
+                                          <input type="text" class="form-control" name="price" id="price"  >
                                       </div>
-                                  </div>
-                                  <div class="col-md-4">
-                                      <div class="mb-3">
-                                          <label for="instalink">Instagram Link (Optional)</label>
-                                          <input type="text" class="form-control" id="instalink"
-                                              placeholder='Enter Instagram link' name="instalink">
-                                      </div>
-                                  </div>
-                                  <div class="col-md-4">
+                                    </div>
+                               
+                                    <div class="col-md-4">
                                       <div class="mb-3">
                                           <label for="barcode">Barcode (Optional)</label>
                                           <input type="text" class="form-control" id="barcode"
                                               placeholder='Enter Barcode' name="barcode">
                                       </div>
                                   </div>
+                                    
+
+                        
+
+
+                                  <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="fblink">Facebook Link (Optional)</label>
+                                        <input type="text" class="form-control" id="fblink"
+                                            placeholder='Enter Facebook link' name="fblink">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="instalink">Instagram Link (Optional)</label>
+                                        <input type="text" class="form-control" id="instalink"
+                                            placeholder='Enter Instagram link' name="instalink">
+                                    </div>
+                                </div>
+
+
+                                                                    
+                           
                                   <div class="col-md-4">
                                       <div class="mb-3">
                                           <label for="is_exclusive">Is Premium<span
@@ -437,55 +454,6 @@
                                   </div>
 
 
-                                  <div class="col-md-4">
-                                    <div class="mb-3" >
-                                          <label class="form-check-label" for="use_third_party_booking">Google Rating </label>
-                                          <div id="half-stars-example">
-                                            <div class="rating-group">
-                                                <label aria-label="0.5 stars" class="rating__label rating__label--half" for="rating2-05"><i class="rating__icon rating__icon--star fa fa-star-half"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-05" value="0.5" type="radio" >
-
-                                                <label aria-label="1 star" class="rating__label" for="rating2-10"><i class="rating__icon rating__icon--star fa fa-star"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-10" value="1" type="radio" checked>
-
-                                                <label aria-label="1.5 stars" class="rating__label rating__label--half" for="rating2-15"><i class="rating__icon rating__icon--star fa fa-star-half"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-15" value="1.5" type="radio">
-
-                                                <label aria-label="2 stars" class="rating__label" for="rating2-20"><i class="rating__ico
-                                                  n rating__icon--star fa fa-star"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-20" value="2" type="radio">
-                                                <label aria-label="2.5 stars" class="rating__label rating__label--half" for="rating2-25"><i class="rating__icon rating__icon--star fa fa-star-half"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-25" value="2.5" type="radio" >
-
-                                                <label aria-label="3 stars" class="rating__label" for="rating2-30"><i class="rating__icon rating__icon--star fa fa-star"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-30" value="3" type="radio">
-
-                                                <label aria-label="3.5 stars" class="rating__label rating__label--half" for="rating2-35"><i class="rating__icon rating__icon--star fa fa-star-half"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-35" value="3.5" type="radio">
-
-                                                <label aria-label="4 stars" class="rating__label" for="rating2-40"><i class="rating__icon rating__icon--star fa fa-star"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-40" value="4" type="radio">
-                                                
-                                                <label aria-label="4.5 stars" class="rating__label rating__label--half" for="rating2-45"><i class="rating__icon rating__icon--star fa fa-star-half"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-45" value="4.5" type="radio">
-                                                
-                                                <label aria-label="5 stars" class="rating__label" for="rating2-50"><i class="rating__icon rating__icon--star fa fa-star"></i></label>
-                                                <input class="rating__input" name="rating2" id="rating2-50" value="5" type="radio">
-                                            </div>
-                                        </div>
-
-                                      </div>
-                                  </div>
-                               
-                                  
-                                <div class="col-md-4">
-                                  <div class="mb-3">
-                                        <label class="form-check-label" for="price">Price <span class="required-indicator">*</span></label>
-                                        <input type="text" class="form-control" name="price" id="price"  required>
-                                    </div>
-                                  </div>
-                             
-
 
                               </div>
                               <div class="row mt-2">
@@ -526,7 +494,31 @@
     $('#is_exclusive').select2() ;
     $('#category_name').select2();
     $('#tag_name').select2();
-    // $('#country').select2();
+    
+
+    //! enter and check the google rating here
+    document.getElementById('rating').addEventListener('keyup', function(event) {
+            const ratingInput = event.target;
+            const saveButton = document.getElementById('saveRestaurantBtn');
+            const ratingValue = ratingInput.value;
+            let ratingWarning = $('#validationGoogleRating');
+
+            // Regular expression to match positive numbers and decimals
+            const validRating = /^(\d+(\.\d{1,2})?)$/;
+            const isValid = validRating.test(ratingValue) && parseFloat(ratingValue) >= 0 && parseFloat(ratingValue) <= 5;
+
+            if (isValid) {
+                saveButton.removeAttribute('disabled');
+                ratingWarning.empty() ;
+                ratingWarning.hide() ;
+            } else {
+                saveButton.setAttribute('disabled', 'disabled');
+                ratingWarning.text('Please Add Valid Rating') ;
+                ratingWarning.css('color' , 'green') ;
+                ratingWarning.show() ;
+                // validationGoogleRating
+            }
+        });
     
     
     fetchOwnerListHere($("#parentid")) ;

@@ -241,14 +241,7 @@
                                               <textarea class="form-control" id="description" name="description" rows="4" required>{{ $formData['description'] }}</textarea>
                                           </div>
                                       </div>
-                                      {{-- <div class="col-md-4">
-                                          <div class="form-group mb-3">
-                                              <label for="docuntry">Country <span
-                                                      class="required-indicator">*</span></label>
-                                              <select id='docuntry' name='docuntry' required>
-                                              </select>
-                                          </div>
-                                      </div> --}}
+
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
                                               <label for="state">State <span
@@ -330,28 +323,9 @@
                                                   name="lng" value="{{ $formData['lng'] }}" required>
                                           </div>
                                       </div>
-                                      <div class="col-md-4">
-                                          <div class="form-group mb-3">
-                                              <label for="fblink">Facebook Link (Optional)</label>
-                                              <input type="text" class="form-control" id="fblink"
-                                                  name="fblink" value="{{ $formData['fblink'] }}">
-                                          </div>
-                                      </div>
-                                      <div class="col-md-4">
-                                          <div class="form-group mb-3">
-                                              <label for="instalink">Instagram Link (Optional)</label>
-                                              <input type="text" class="form-control" id="instalink"
-                                                  name="instalink" value="{{ $formData['instalink'] }}">
-                                          </div>
-                                      </div>
-                                      <div class="col-md-4">
-                                          <div class="form-group mb-3">
-                                              <label for="barcode">Barcode (Optional)</label>
-                                              <input type="text" class="form-control" id="barcode"
-                                                  name="barcode" value="{{ $formData['barcode'] }}">
-                                          </div>
-                                      </div>
-                                      <div class="col-md-4">
+                            
+
+                                      <div class="col-md-4 mt-2">
                                           <div class="form-group mb-3">
 
                                               <label for="slug">Slug <span
@@ -361,7 +335,56 @@
                                               <p class="" id='validationSlug'></p>
                                           </div>
                                       </div>
-                                      <div class="col-md-4">
+
+
+                                      <div class="col-md-4 mt-2">
+                                        <label class="form-check-label" for="price">Price (Optional)</label>
+                                        <input type="text" class="form-control" name="price" id="price"  value="{{$formData['price']}}" required>
+                                      </div>
+
+                                      <div class="col-md-4 mt-2">
+                                        <div class="form-group mb-3">
+                                            <label for="barcode">Barcode (Optional)</label>
+                                            <input type="text" class="form-control" id="barcode"
+                                                name="barcode" value="{{ $formData['barcode'] }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3 mt-2">
+                                      <p class="alert alert-warning">Number and decimals Allowed Only  Ex:- 4 or 4.5 , 4.7</p>
+                                    
+  
+                                      <label class="form-check-label" for="use_third_party_booking">Google Rating <span class="required-indicator">*</span></label>
+                                      <input type='text' class='form-control' id='rating' name='rating2' value="{{$formData['rating']}}"  />
+                                      <p class="" id='validationGoogleRating' style="display:none ;"></p>
+  
+                                    </div>
+  
+                                    <div class="col-md-6 mb-3 mt-2">
+                                      <p class="alert alert-warning">You can add google rating link here </p>
+                                      <label class="form-check-label" for="use_third_party_booking">Google Rating Link</label>
+                                      <input type='text' class='form-control' id='rating_link' name='rating_link' value="{{$formData['rating_link']}}"   />
+  
+                                    </div>
+                                    
+                                
+                                      <div class="col-md-4 mt-2">
+                                        <div class="form-group mb-3">
+                                            <label for="fblink">Facebook Link (Optional)</label>
+                                            <input type="text" class="form-control" id="fblink"
+                                                name="fblink" value="{{ $formData['fblink'] }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mt-2">
+                                        <div class="form-group mb-3">
+                                            <label for="instalink">Instagram Link (Optional)</label>
+                                            <input type="text" class="form-control" id="instalink"
+                                                name="instalink" value="{{ $formData['instalink'] }}">
+                                        </div>
+                                    </div>
+                             
+
+                                      <div class="col-md-4 mt-2">
                                           <div class="form-group mb-3">
                                               <label for="is_exclusive">Is Premium <span
                                                       class="required-indicator">*</span></label>
@@ -449,7 +472,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-6">
+                                {{-- <div class="col-md-6">
                                     <label class="form-check-label" for="rating2">Google Rating </label>
                                     <div id="half-stars-example">
                                         <div class="rating-group">
@@ -506,14 +529,9 @@
                                     </div>
                                 </div>
                                 
-                               
+                                --}}
                                   
-                                <div class="col-md-4">
-                                        <label class="form-check-label" for="price">Price <span class="required-indicator">*</span></label>
-                                        <input type="text" class="form-control" name="price" id="price"  value="{{$formData['price']}}" required>
-                                </div>
-                                
-                             
+
                                 
 
                                   <div class="row mt-2">

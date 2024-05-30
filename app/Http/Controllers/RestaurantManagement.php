@@ -68,7 +68,6 @@ class RestaurantManagement extends Controller
 
 
         
-        
         //! insert the restaurant data 
         $sRest = new RestaurantManagementModel() ;
         $sRest->name = $req->name ;
@@ -149,6 +148,8 @@ class RestaurantManagement extends Controller
 
         //! add the google rating and price here
         $sRest->rating  = $req->rating2 ?  $req->rating2 : 0.0  ;
+        $sRest->rating_link  = $req->rating_link ?  $req->rating_link : 'N/A'  ;
+
         $sRest->price  = $req->price ?  $req->price : 0  ;
         
         //! save the form data
@@ -530,6 +531,7 @@ class RestaurantManagement extends Controller
                 'restaurants.updated_at',
                 'restaurants.price',
                 'restaurants.rating',
+                'restaurants.rating_link',
                 DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
             )
             ->groupBy('restaurants.id',
@@ -577,6 +579,7 @@ class RestaurantManagement extends Controller
                     'restaurants.updated_at',
                     'restaurants.price',
                     'restaurants.rating',
+                    'restaurants.rating_link' ,
             )
     
         ->where('restaurants.id', $sRestId)->get();
@@ -771,6 +774,8 @@ class RestaurantManagement extends Controller
             
             //! add the google rating and price here
             $sRest->rating  = $req->rating2 ?  $req->rating2 : 0.0  ;
+            $sRest->rating_link  = $req->rating_link ?  $req->rating_link : 'N/A'  ;
+
             $sRest->price  = $req->price ?  $req->price : 0  ;
             
             
