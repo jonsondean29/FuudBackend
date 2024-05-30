@@ -240,9 +240,10 @@
                                     </div>
 
                                     <div class="form-group mt-3">
-                                    <p class="alert " id="phonenoValidationMSg" style='display:none;'></p>
+                                        
                                         <label for="guestPhone">Phone <span class="required-indicator">*</span></label>
                                         <input type="tel" class="form-control" id="guestPhone" name="guest_phone" placeholder="Enter phone number" required>
+                                        <p class="" id="phonenoValidationMSg" style='display:none;'></p>
                                     </div>
 
                                     

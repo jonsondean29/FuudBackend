@@ -38,20 +38,20 @@ class TableManagement extends Controller
                 if($sId){
 
                     //! if table create then add the occupied status
-                    $sAddTableOccupy = DB::table('restaurant_tables_occupied_status')
-                        ->insert(
-                            [
-                                'rest_id' => $req->rest_id ,
-                                'table_id' => $sId->id ,
-                                'is_occupied' => '0' ,
-                                'added_by'  => session('customer_id') ,
-                                'deleted' => '0'
-                            ]
-                            ) ;
-                    if($sAddTableOccupy ){
+                    // $sAddTableOccupy = DB::table('restaurant_tables_occupied_status')
+                    //     ->insert(
+                    //         [
+                    //             'rest_id' => $req->rest_id ,
+                    //             'table_id' => $sId->id ,
+                    //             'is_occupied' => '0' ,
+                    //             'added_by'  => session('customer_id') ,
+                    //             'deleted' => '0'
+                    //         ]
+                    //         ) ;
+                    // if($sAddTableOccupy ){
                          session(['msg' => config('workflow.S1')]) ;
                          return redirect()->back() ;
-                     }
+                    //  }
                 }
                 
                 else{
@@ -91,50 +91,62 @@ class TableManagement extends Controller
     }
 
     //! fetch the table list
-    public function fetchTableList(){
+    public function fetchTableList(Request $req){
         
         try{
             $sTab = '' ;
 
+            $sRestId = isset($req->restId)  ? (int)$req->restId :  0 ;
+
             if(session('parent_id') !== null && session('parent_id')){
                 $sTab = DB::table('restaurant_tables as tab')
                 ->leftJoin('restaurants as res', 'tab.rest_id', '=', 'res.id') 
-                ->leftJoin('restaurant_tables_occupied_status as otb', 'otb.table_id', '=', 'tab.id') 
+                // ->leftJoin('restaurant_tables_occupied_status as otb', 'otb.table_id', '=', 'tab.id') 
                 ->leftJoin('fuud_restaurant_users as users', function($join) {
                     $join->on(DB::raw("FIND_IN_SET(res.id, users.user_rest_mapping)"), '>', DB::raw("0"));
-                })
+                }) ;
                 // ->where(function($query) {
                 //     $query->where('tab.added_by', session('customer_id'))
                 //         ->orWhere('tab.added_by', session('parent_id'));
                 // })
-                ->where('res.added_by', session('parent_id')) 
-                ->where('tab.deleted', '=', '1')
-                ->where('users.id' , session('customer_id'))
-                ->whereNotNull('users.user_rest_mapping') 
-                ->select('tab.*', 'res.name as restauratn_name', 'otb.is_occupied as occupied', 'users.*')
-                ->distinct()
-                ->get();
+                if($sRestId > 0) {
+                    $sTab->where('tab.rest_id', $sRestId ) ;
+                }
 
-                return $sTab ;
+                $sResult =  $sTab
+                    ->where('res.added_by', session('parent_id')) 
+                    ->where('tab.deleted', '=', '1')
+                    ->where('users.id' , session('customer_id'))
+                    ->whereNotNull('users.user_rest_mapping') 
+                    ->select('tab.*', 'res.name as restauratn_name',  'users.*')
+                    ->distinct()
+                    ->get();
+
+                return $sResult ;
             
 
         }else {
 
           
                 $sTab = DB::table('restaurant_tables as tab')
-                ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id') 
-                ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id')  ;
+                ->leftJoin('restaurants as res' ,'tab.rest_id' ,'=' , 'res.id')  ;
+                // ->leftJoin('restaurant_tables_occupied_status as otb' ,'otb.table_id' ,'=' , 'tab.id')  ;
 
                 if(session('customer_type') == 2){
                     $sTab->where('res.added_by', session('customer_id')) ;
                 }
+
+                if($sRestId > 0) {
+                    $sTab->where('tab.rest_id', $sRestId ) ;
+                }
+
 
             //   $s  $sTab->where(function($query) {
             //                         $query->where('tab.added_by', session('customer_id'))
             //                         ->orWhere('tab.added_by', session('parent_id'));
             //                 })
                $sResult =  $sTab->where('tab.deleted', '=', '1')
-                ->select('tab.*', 'res.name as restauratn_name' , 'otb.is_occupied as occupied')
+                ->select('tab.*', 'res.name as restauratn_name' )
                 ->get();
              
         }
@@ -344,14 +356,48 @@ class TableManagement extends Controller
                     $sResult = $sGetBookingsLogs->save() ;
 
                     if($sResult){
-                        return response()->json(['status' => true ,  'msg' => "Seats Freed Successful..." ]) ;
+                        $sTab = TableManagementModel::where('id'  , $req->tableId )->first() ;
+
+                        $sFreeSpaceForTable = (int)$sTab->max_cover - (int)$sFreeCount  ;
+
+
+                        $sGetFreedTableCounts = DB::table('restaurant_tables_occupied_status')
+                                                ->where('table_id' , $req->tableId)->first() ;
+
+                        if (!is_null($sGetFreedTableCounts)) {
+                            if((int)$sGetFreedTableCounts->free_space === (int)$sTab->max_cover){   
+                                return response()->json(['status' => false ,  'msg' => "No Seats Left To be freed for the table..." ]) ;
+                            }
+                        }
+
+                        $sAddTableOccupy = DB::table('restaurant_tables_occupied_status')
+                                                ->insert(
+                                                    [
+                                                        'rest_id' => $sRestId ,
+                                                        'table_id' => $req->tableId ,
+                                                        'free_space'  => $sFreeSpaceForTable ,
+                                                        'total_space'  => (int)$sTab->max_cover ,
+                                                        'is_occupied' => '0' ,
+                                                        'added_by'  => session('customer_id') ,
+                                                        'deleted' => '0'
+                                                    ]
+                                                ) ;
+
+
+                            if($sAddTableOccupy){
+                                return response()->json(['status' => true ,  'msg' => "Seats Freed Successful..." ]) ;
+                            }else{
+                                return response()->json(['status' => false ,  'msg' => config('workflow.E5')]) ;
+                            }
+
+                        
                     }else{
                         return response()->json(['status' => false ,  'msg' => config('workflow.E5')]) ;
                     }
                     
 
             }else{
-                return response()->json(['status' => true ,  'msg' => 'No Seats Left to be Freed !!']) ;
+                return response()->json(['status' => true ,  'msg' => 'No Seats Available to be Freed !!']) ;
                 
             }
 

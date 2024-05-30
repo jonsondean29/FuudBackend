@@ -40,7 +40,7 @@
                                 <div class="form-group">
                                <label for="rest_id">Restaurant <span class="required-indicator">*</span></label>
                                  <select  id="rest_id" class="form-control" name="rest_id" required>
-                                 {{-- <option value="0">Choose Any</option> --}}
+                                 <option value="0">Choose Any</option>
                                </select>
                              </div>
 
@@ -52,6 +52,14 @@
                                 <input class="form-control mb-2" id="inline-calender"   type="date">
                                 </div>
                              </div>
+
+                             <div class="form-group mt-3">
+                                <label for="table_list">Table List<span class="required-indicator">*</span></label>
+                                {{-- <input type="number" class="form-control" id="table_list" name="table_list" required> --}}
+                                <select id='table_list' name='table_list' required >
+                                    <option value='0'>Choose Table</option>
+                                </select>
+                              </div>
 
                               <div class="form-group mt-3">
                                <label for="free_space">Free Up Space  <span class="required-indicator">*</span></label>
@@ -71,7 +79,7 @@
                                             class="btn btn-dark me-3"
                                            >Update Space</button>
                                             <a
-                                            class="btn btn-dark"
+                                            class="btn btn-danger"
                                             href="{{route('customer.admin_panel')}}">Discard</a></div>
                                 </div>
                             </div>
@@ -93,6 +101,7 @@
   $(document).ready(()=>{
 
     $('#rest_id').select2();
+    $('#table_list').select2();
 
 
 
@@ -234,6 +243,7 @@
 
                         getTotalSeatsRestWithDates(restaurant , getDefaultDate) ;
                             //! on change the date
+                        fetchTablesListRest(restaurant) ;
             });
 
             $('#inline-calender').change(function() {
@@ -243,6 +253,7 @@
                 //  const { monthName, date: day  , year} = getMonthNameAndDate(choosedRestDate);
 
                 getTotalSeatsRestWithDates(restaurant , choosedRestDate )
+                fetchTablesListRest(restaurant) ;
 
             });
 
@@ -273,12 +284,21 @@
         let freeSpaceCount  = $('#free_space').val() ;
         let choosenDate  = $('#inline-calender').val() ;
         let restid  = $('#rest_id').val() ;
+        let tableid  = $('#table_list').val() ;
+
+        tableid = parseInt(tableid) ;
+        if(tableid == 0 || tableid < 0){
+
+            NotifyMsg('Please Choose the Table to free Space') ;
+            return false ;
+        }
 
 
         const params = {
             rest_id : restid ,
             choosenDate : choosenDate ,
             freeSpaceCount : freeSpaceCount ,
+            tableId : tableid ,
             _token : "{{csrf_token()}}" ,
 
         };
@@ -307,6 +327,41 @@
                                 })
     })
 
+
+            //! fetch all the table list according to it .
+            function fetchTablesListRest(restid=null){
+                // console.log("rst " , restid)
+                $.ajax({
+                    type : "GET" ,
+                    url  : "{{ route('tab.fetch_table_list')}}" ,
+                    data:{restId : restid } ,
+                    success:(data)=>{
+
+                        // console.log("Table list " , data)
+                        $('#table_list').empty() ;
+                        $('#table_list').append("<option value='0'>Choose Table</option>")
+
+
+                            $.each(data, function(index, item) {
+                                $('#table_list').append($('<option>', {
+                                    value: item.id,
+                                    text: item.table_no
+                                }));
+                            });
+
+
+                            //! check the select refresh now 
+                            $('#table_list').select2();
+
+                             let restId = $('#table_list').val();
+
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Error fetching data:', error);
+                        }
+                })
+
+            }
 
 
   })
