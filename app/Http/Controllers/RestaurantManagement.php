@@ -32,7 +32,7 @@ class RestaurantManagement extends Controller
 
 
     try{
-
+  
         $sGetParentId = session('customer_id') ;
         $sSuperAdded = 0 ;
         if(session('customer_type') ===  1 && $req->parentid ){
@@ -54,16 +54,18 @@ class RestaurantManagement extends Controller
         $sAddNewTagInput = $req->use_add_new_tags  ;
         $sNewTagsId =  0 ;
 
-        if(isset($sAddNewTags) &&  isset($sAddNewTagInput) && $sAddNewTagInput !== "" ){
-                    $sTagAdd = new TagsManagerModel() ;
-                    $sTagAdd->tag_name = $sAddNewTagInput ;
-                    $sTagAdd->parentid = $sGetParentId ;
-                    $sTagAdd->added_by_super  = 0 ;
-                    $sResult = $sTagAdd->save() ;
-                    $sNewTagsId = $sTagAdd->id ;
+        $tagsArray =  [] ;
+
+        if(isset($req->use_add_new_tags)){
+            $tagsArray =  explode(',', $sAddNewTagInput) ;
+
+            // Trim whitespace from each element in the array
+            $tagsArray = array_map('trim', $tagsArray);
+
         }
-        
-        $sTags = trim($sTags) . ',' . $sNewTagsId ;
+
+
+
 
         
         
@@ -74,8 +76,27 @@ class RestaurantManagement extends Controller
         $sRest->phone = $req->phone ;
         $sRest->categoryid = $sCategoryIds ;
         $sRest->added_by_super = $sSuperAdded ;
-       
+
+        //! tags functioanlity here
+        if(isset($sAddNewTags) &&  isset($sAddNewTagInput) ){
+
+            foreach($tagsArray as $key => $val){
+                
+                $sTagAdd = new TagsManagerModel() ;
+                $sTagAdd->tag_name = $val ;
+                $sTagAdd->parentid = $sGetParentId ;
+                $sTagAdd->added_by_super  = 0 ;
+                $sResult = $sTagAdd->save() ;
+                $sNewTagsId = $sTagAdd->id ;
+
+                $sTags = trim($sTags) . ',' . $sNewTagsId ;
+
+            }
+
+        }
+
         $sRest->tags = $sTags ;
+
         $sRest->shortdescription = $req->shortdescription ;
         $sRest->description = $req->description ;
         $sRest->location = $req->location ;
@@ -125,6 +146,10 @@ class RestaurantManagement extends Controller
                 $sRest->mainimg = $imageName;
             }
         }
+
+        //! add the google rating and price here
+        $sRest->rating  = $req->rating2 ?  $req->rating2 : 0.0  ;
+        $sRest->price  = $req->price ?  $req->price : 0  ;
         
         //! save the form data
         $sResult = $sRest->save() ;
@@ -503,6 +528,8 @@ class RestaurantManagement extends Controller
                 'restaurants.deleted',
                 'restaurants.created_at',
                 'restaurants.updated_at',
+                'restaurants.price',
+                'restaurants.rating',
                 DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
             )
             ->groupBy('restaurants.id',
@@ -547,7 +574,9 @@ class RestaurantManagement extends Controller
                     'restaurants.added_by_super',
                     'restaurants.deleted',
                     'restaurants.created_at',
-                    'restaurants.updated_at'
+                    'restaurants.updated_at',
+                    'restaurants.price',
+                    'restaurants.rating',
             )
     
         ->where('restaurants.id', $sRestId)->get();
@@ -616,16 +645,17 @@ class RestaurantManagement extends Controller
             $sAddNewTagInput = $req->use_add_new_tags  ;
             $sNewTagsId =  0 ;
 
-            if(isset($sAddNewTags) &&  isset($sAddNewTagInput) && $sAddNewTagInput !== "" ){
-                        $sTagAdd = new TagsManagerModel() ;
-                        $sTagAdd->tag_name = $sAddNewTagInput ;
-                        $sTagAdd->parentid = $sGetParentId ;
-                        $sTagAdd->added_by_super  = 0 ;
-                        $sResult = $sTagAdd->save() ;
-                        $sNewTagsId = $sTagAdd->id ;
-            }
+            $tagsArray =  [] ;
+
             
-            $sTags = trim($sTags) . ',' . $sNewTagsId ;
+            if(isset($req->use_add_new_tags)){
+                $tagsArray =  explode(',', $sAddNewTagInput) ;
+
+                // Trim whitespace from each element in the array
+                $tagsArray = array_map('trim', $tagsArray);
+
+            }
+
             
     
         
@@ -641,7 +671,26 @@ class RestaurantManagement extends Controller
             $sRest->phone = $req->phone ;
             $sRest->categoryid = $sCategoryId ;
             $sRest->categoryname = $sCategoryName ;
+
+            //! tags functioanlity here
+            if(isset($sAddNewTags) &&  isset($sAddNewTagInput) ){
+
+                foreach($tagsArray as $key => $val){
+                    
+                    $sTagAdd = new TagsManagerModel() ;
+                    $sTagAdd->tag_name = $val ;
+                    $sTagAdd->parentid = $sGetParentId ;
+                    $sTagAdd->added_by_super  = 0 ;
+                    $sResult = $sTagAdd->save() ;
+                    $sNewTagsId = $sTagAdd->id ;
+
+                    $sTags = trim($sTags) . ',' . $sNewTagsId ;
+
+                }
+            }
+
             $sRest->tags = $sTags ;
+
             $sRest->shortdescription = $req->shortdescription ;
             $sRest->description = $req->description ;
             $sRest->location = $req->location ;
@@ -718,6 +767,12 @@ class RestaurantManagement extends Controller
                 }
                 
             }
+
+            
+            //! add the google rating and price here
+            $sRest->rating  = $req->rating2 ?  $req->rating2 : 0.0  ;
+            $sRest->price  = $req->price ?  $req->price : 0  ;
+            
             
             // //! save the form data
             $sResult = $sRest->update() ;

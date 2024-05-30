@@ -37,7 +37,7 @@
                             <th>Max Cover</th>
                             <th>Restaurant</th>
                             <th>Online Status</th>
-                            <th>Occupied</th>
+                            {{-- <th>Occupied</th> --}}
 							              <th>Actions</th>
 
                           </tr>
@@ -99,7 +99,7 @@
                             { data: 'max_cover' },
                             { data: 'restauratn_name' },
                             { data: 'online_status' },
-                            { data: 'occupied' },
+                            // { data: 'occupied' },
                             { 
                                 data: 'id',
                                 render: function (data, type, row) {
