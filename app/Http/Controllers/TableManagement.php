@@ -11,8 +11,21 @@ use Illuminate\Support\Facades\DB;
 
 class TableManagement extends Controller
 {
-    public function addRestaurantTables(){
-        return view('add_tables') ;
+    public function addRestaurantTables(Request $req){
+
+        try{
+            $sRestId = isset($req->restId) ? $req->restId :  0 ;
+
+            return view('add_tables' , ['restId' =>  $sRestId ]) ;
+
+        }catch(Exception $e){
+            // session(['msg' => config('workflow.E2')]) ;
+             ErrorLogger::logError($e->getMessage());
+             return response()->json(['status' => false ,  'table' => $e->getMessage()]) ;
+             
+     }
+
+        
     }
 
 
@@ -242,7 +255,7 @@ class TableManagement extends Controller
                 return redirect()->back() ;
              }
             } catch(Exception $e){
-                echo $e->getMessage();die;
+                // echo $e->getMessage();die;
                 session(['msg' => config('workflow.E1')]) ;
                 ErrorLogger::logError($e->getMessage());
                 return redirect()->back() ;

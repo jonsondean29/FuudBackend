@@ -30,6 +30,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/vendors/animate.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/vendors/flatpickr/flatpickr.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/vendors/datatables.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 <!-- Plugins css Ends-->
 
 <!-- App css-->
@@ -236,11 +237,11 @@ class="middle fa fa-angle-down"></i>
 
 @if(session('parent_id') !== null &&  session('parent_id') )
     <li><a href="{{route('user.open_restuser_account_details')}}">
-    <i data-feather="user"></i><span>Account
+    <i data-feather="user"></i><span>My Account
     </span></a></li>
 @else
 <li><a href="{{route('customer.open_customer_account_details')}}">
-<i data-feather="user"></i><span>Account
+<i data-feather="user"></i><span>My Account
 </span></a></li>
 @endif
 
@@ -518,16 +519,30 @@ List</a></li>
     <li><a href="{{route('book.open_customer_booking_form')}}">Add User Bookings </a></li>
     <li><a href="{{route('book.view_bookings_list')}}">View  Booking List</a></li>
 
-    @if(session('customer_type') === 1)
-        <li><a href="{{route('book.view_enduser_bookings_list')}}">View  EndUser List</a></li>
-        <li><a href="{{route('book.view_guestuser_bookings_list')}}">View  GuestUser's List</a></li>
-
-    @endif
 
     </ul>
 
 </li>
 
+
+@if(session('customer_type') === 1)
+<li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
+    <svg class="stroke-icon">
+        <use href="{{asset('assets/svg/icon-sprite.svg#customers')}}"></use>
+    </svg>
+
+<span>Customer</span></a>
+    <ul class="sidebar-submenu">
+        <li><a href="{{route('book.view_enduser_bookings_list')}}">View  EndUser List</a></li>
+        <li><a href="{{route('book.view_guestuser_bookings_list')}}">View  GuestUser's List</a></li>
+
+    
+
+    </ul>
+
+</li>
+
+@endif
 
 @if(session('customer_type') === 1 )
 
@@ -651,7 +666,7 @@ List</a></li>
     <svg class="stroke-icon">
         <use href="{{asset('assets/svg/icon-sprite.svg#stroke-ui-kits')}}"></use>
     </svg>
-<span>Settings</span></a>
+<span>My Account</span></a>
 </li>
 
 @endif

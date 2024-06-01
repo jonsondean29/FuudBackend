@@ -163,6 +163,7 @@
                                                   value="{{ $formData['name'] }}" required>
                                           </div>
                                       </div>
+
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
 
@@ -173,63 +174,78 @@
                                               <p class="" id='validationMessage'></p>
                                           </div>
                                       </div>
+
                                       <div class="col-md-4">
-                                        <div class="form-group mt-3 mb-3">
-                                          <label for="categoryname">Category Name  <span class="required-indicator">*</span></label>
-                                            
-                                            <select  id="category_name" class="category_name" name="categoryname[]" required multiple>
-                                             
-                                           </select>
-                                       </div>
-           
-           
+                                        <div class="mb-3">
+    
+                                            <label for="phone">Alternate Phone (Optional)</label>
+                                            <input type="text" class="form-control" id="alternate_phone" name="alternate_phone"  value="{{ $formData['alternate_phone'] }}"
+                                                placeholder='Enter alternate Phone' >
+                                                <p id='validationALternateMessage'></p>
+                                        </div>  
+                                    </div>
+
+                                      
            
 
-                                      </div>
+                                      {{-- </div> --}}
 
-                                      <div class="col-md-12 mb-3">
-                                      </div>
-
-                                      <div class="col-md-6">
+                                      {{-- <div class='row'> --}}
+                                        <div class="col-md-4">
                                           <div class="mb-3">
-                                              <label for="tags">Tags <span
+                                              <label for="categoryname">Category Name <span
                                                       class="required-indicator">*</span></label>
-                                              <select id="tag_name" class="tag_name" name="tags[]" required
-                                                  multiple>
-
+                                              <select id="category_name" class="category_name" name="categoryname[]"
+                                                  required multiple>
+                                                  <option value>Choose Any</option>
                                               </select>
-
                                           </div>
                                       </div>
+                                  
+
+                                  <div class="col-md-4 ">
+                                    <div class="mb-3">
+                                        <label for="tags">Tags <span class="required-indicator">*</span></label>
+                                        <select id="tag_name" class="tag_name" name="tags[]" required multiple>
+                                            <option value>Choose Any</option>
+                                        </select>
+                                    </div>
+                                </div>
 
 
+                                <div class="col-md-10">
+                                  <p class="alert alert-warning" style='font-size:0.7rem;'>Please Enable to add  new tag and enter tags with comma seperated Ex:- Test1 , Test2</p>
+                                      <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
+                                            <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
+                                        </div>
+                                      </div>
+                                    
+
+                                    <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
+                                        <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
+                                        <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
+                                    </div>
+
+                                </div>
+
+                                
+                              {{-- </div> --}}
+
+
+                                {{-- <div class='row'> --}}
 
                                       <div class="col-md-6">
                                           <div class="form-group mb-3">
                                               <label for="shortdescription">Short Description <span
                                                       class="required-indicator">*</span></label>
-                                              <input type="text" class="form-control" id="shortdescription"
-                                                  name="shortdescription" value="{{ $formData['shortdescription'] }}"
-                                                  required>
-                                          </div>
-                                      </div>
 
-                                      <div class="col-md-6">
-                                        <p class="alert alert-warning">Please Enable to add  new tag and enter tags with comma seperated Ex:- Test1 , Test2</p>
-                                        <div class="mb-3">
-                                          <div class="form-check form-switch">
-                                              <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
-                                              <label class="form-check-label" for="useAddNewTag">Add New Tag</label>
+                                              <textarea class="form-control" id="shortdescription" name="shortdescription" rows="3" placeholder='Enter Short Description Description'
+                                                  required>{{ $formData['shortdescription'] }}</textarea>
+
                                           </div>
-                                        </div>
-                                      
-          
-                                      <div class="mb-3" id="userAddNewTagsContainer" style="display:none;">
-                                              <label class="form-check-label" for="use_add_new_tags">Enter New Tag <span class="required-indicator">*</span></label>
-                                              <input type="text" class="form-control" name="use_add_new_tags" id="use_add_new_tags" >
                                       </div>
-                                          
-                                   </div>
 
 
 
@@ -241,7 +257,9 @@
                                               <textarea class="form-control" id="description" name="description" rows="4" required>{{ $formData['description'] }}</textarea>
                                           </div>
                                       </div>
+                                {{-- </div> --}}
 
+                                      
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
                                               <label for="state">State <span
@@ -332,7 +350,7 @@
                                                       class="required-indicator">*</span></label>
                                               <input type="text" class="form-control" id="slug"
                                                   name="slug" value="{{ $formData['slug'] }}">
-                                              <p class="" id='validationSlug'></p>
+                                              <p class="alert w-100" id='validationSlug'></p>
                                           </div>
                                       </div>
 
@@ -351,10 +369,10 @@
                                     </div>
 
                                     <div class="col-md-6 mb-3 mt-2">
-                                      <p class="alert alert-warning">Number and decimals Allowed Only  Ex:- 4 or 4.5 , 4.7</p>
+                                      <p class="alert alert-warning">Number and decimals Allowed Upto 5 Only  Ex:- 4 or 4.5 , 4.7</p>
                                     
   
-                                      <label class="form-check-label" for="use_third_party_booking">Google Rating <span class="required-indicator">*</span></label>
+                                      <label class="form-check-label" for="use_third_party_booking">Google Rating </label>
                                       <input type='text' class='form-control' id='rating' name='rating2' value="{{$formData['rating']}}"  />
                                       <p class="" id='validationGoogleRating' style="display:none ;"></p>
   
@@ -411,41 +429,52 @@
                                               </select>
                                           </div>
                                       </div>
-                                      <div class="col-md-4">
-                                          <div class="form-group mb-3 col">
-                                              <!-- Current Image -->
 
-                                              <div class="restaurant_image-container p-2" style="margin-top: 32px;">
-                                                  <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}"
-                                                      alt="Current Image" class="img-fluid" id="currentImage">
+                                       <div class='row'>   
+                                              <div class="col-md-4">
+                                                  <div class="form-group mb-3 col">
+                                                      <!-- Current Image -->
+
+                                                      <div class="restaurant_image-container p-2" style="margin-top: 32px;">
+                                                          <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}" style="width:16rem;height:14.5rem; "
+                                                              alt="Current Image" class="img-fluid" id="currentImage">
+                                                      </div>
+                                                  </div>
                                               </div>
 
-
-                                          </div>
-                                      </div>
-                                      <div class="col-md-6">
-                                          <!-- Upload New Image -->
-                                          <div class="form-group mb-3">
-                                              <label for="mainimg">Or Upload Restaurant MainImage <span
-                                                      class="required-indicator">*</span></label>
-                                              <input type="file" class="form-control" id="mainimg"
-                                                  name="mainimg">
-                                          </div>
-                                          <div class="col-md-6  p-2 d-flex justify-content-between">
-                                              <div class="row restaurant_other_container">
-
+                                                 <!-- Upload New Image -->
+                                                 <div class="form-group mb-3">
+                                                  <div class="w-50">
+                                                        <label for="mainimg">Or Upload Restaurant MainImage <span
+                                                                class="required-indicator">*</span></label>
+                                                        <input type="file" class="form-control" id="mainimg"
+                                                            name="mainimg">
+                                                    </div>
                                               </div>
+                                       
+                                        </div>
+
+                                          {{-- other images --}}
+                                          <div class="row">
+                                            <div class="col-md-12">
+                                   
+                                              <div class="col-md-6  p-2 d-flex justify-content-between">
+                                                  <div class="row restaurant_other_container">
+    
+                                                  </div>
+                                              </div>
+    
+                                          </div>
+                                          <div class="col-md-6">
+                                              <div class="form-group mb-3">
+                                                  <label for="mainimg">Restaurant Other Images (Optional)</label>
+                                                  <input type="file" class="form-control" id="imagefile"
+                                                      name="imagefile[]" multiple>
+                                              </div>
+    
                                           </div>
 
-                                      </div>
-                                      <div class="col-md-6">
-                                          <div class="form-group mb-3">
-                                              <label for="mainimg">Restaurant Other Images (Optional)</label>
-                                              <input type="file" class="form-control" id="imagefile"
-                                                  name="imagefile[]" multiple>
                                           </div>
-
-                                      </div>
 
                                   </div>
 
@@ -570,6 +599,33 @@
 <script>
       $(document).ready(()=>{
 
+        $('#spinner-container').show() ;
+
+            //! enter and check the google rating here
+    document.getElementById('rating').addEventListener('keyup', function(event) {
+            const ratingInput = event.target;
+            const saveButton = document.getElementById('saveRestaurantBtn');
+            const ratingValue = ratingInput.value;
+            let ratingWarning = $('#validationGoogleRating');
+
+            // Regular expression to match positive numbers and decimals
+            const validRating = /^(\d+(\.\d{1,2})?)$/;
+            const isValid = validRating.test(ratingValue) && parseFloat(ratingValue) >= 0 && parseFloat(ratingValue) <= 5;
+
+            if (isValid) {
+                saveButton.removeAttribute('disabled');
+                ratingWarning.empty() ;
+                ratingWarning.hide() ;
+            } else {
+                saveButton.setAttribute('disabled', 'disabled');
+                ratingWarning.text('Please Add Valid Rating') ;
+                ratingWarning.css('color' , 'red') ;
+                ratingWarning.show() ;
+                // validationGoogleRating
+            }
+        });
+    
+
           // ! =================================================================================
       // ! ==========================tags all fucntionlity here ============================
       // ! =================================================================================
@@ -597,18 +653,32 @@
         const getParentIdAdded =  @json($formData) ;
   
         $(document).on('change', '#docuntry', function(e) {
-            let selectedOption = $(this).find('option:selected');
-            let countryId = selectedOption.data('id');
-            // console.log(countryId);
-            functionToAppendCategory(countryId);
-        });
+        let selectedOption = $(this).find('option:selected');
+        let countryId = selectedOption.data('id');
+        // console.log(countryId);
 
-        //! change category here
-        $(document).on('change', '#parentid' , (e)=>{
+
+        // searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
+        // "{{config('customApis.showAllCountry')}}" , @json($formData)  , "{{ route('country.fetch_owners_country') }}" , false  ) ;
+        
+        functionToAppendCategory(countryId);
+        
+    });
+
+
+        //! change owner here
+        $(document).on('change', '#parentid' , (e)=>  {
           let parentid =  $(e.target).val();
-          console.log("changes")
+
           // functionToAppendCategory(parentid  , true) 
           functionToAppendTags(parentid, true) ;
+
+          let paramater =  { parentId  :  parentid }
+
+            
+                searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
+                "{{config('customApis.showAllCountry')}}" , @json($formData)  , "{{ route('country.fetch_owners_country') }}" , false ,  paramater  ) ;
+               
         })
 
 
@@ -618,6 +688,7 @@
         function functionToAppendCategory(country=null , changeParent = false) {
           $('#category_name').empty() ;
 
+          $('#spinner-container').show() ;
             $.ajax({
                 url:"{{ route('catg.fetch_category_list')}}",
                 type: 'GET',
@@ -643,7 +714,10 @@
                       selectElement.appendChild(option);
                   });
 
+                  
+
                   $('#category_name').select2();
+                  $('#spinner-container').hide() ;
 
                 },
                 error: function(xhr, status, error) {
@@ -657,6 +731,8 @@
 
 
           getTags = getTags.tags.split(",");
+
+          $('#spinner-container').show() ;
 
           $.ajax({
             url: "{{ route('tags.fetch_tags_list')}}",
@@ -692,7 +768,9 @@
                   }
                   // Assuming 'selectElement' is your select element
                   selectElement.appendChild(option);
+
               });
+              $('#spinner-container').hide() ;
 
               $('#tag_name').select2();
 
@@ -727,7 +805,7 @@
           const fetchRestaurantOhterImages= ()=>{
             const restid = @json($formData);
            
-            
+            $('#spinner-container').show() ;
               $.ajax({
                 type:"GET" ,
                 url:"{{route('rest.fetchRestaurantOtherImages')}}" ,
@@ -738,11 +816,14 @@
 
                     data.imgfile.forEach((item)=>{
                       console.log(item.imgfile)
-                     let image = `<div class="col-md-4 mb-2"><img src="{{ asset('restaurantImages/${item.imgfile}') }}" alt="Current Image" class="img-fluid" id="currentOtherImage"> </div>` ;
+                     let image = `<div class="col-md-4 mb-2"><img src="{{ asset('restaurantImages/${item.imgfile}') }}" alt="Current Image" style='width:6rem;  height:6.5rem;' 
+                        class="img-fluid" id="currentOtherImage"> </div>` ;
 
                      restContainer.append(image) ;
 
                     })
+
+                    $('#spinner-container').hide() ;
                    
 
                 }
@@ -753,10 +834,7 @@
       fetchRestaurantOhterImages() ;
 
                     // Call the function initially to fetch categories
-                    // window.onload = function() {
 
-                                            
-                      console.log("run ") ;
                       setTimeout(() => {
                         const customerType = "{{ session('customer_type') }}";
 
@@ -767,11 +845,18 @@
                           functionToAppendTags() ;
                         }
 
-                        functionToAppendCategory() ;
+                        
+                        // let selectedOption = $(this).find('option:selected');
+                        // let countryId = selectedOption.data('id')
+                        // console.log("id " ,  @json($formData));
+
+                        // axios.get('')
+                        // console.log("countru i d" , ) ;
+                        functionToAppendCategory(@json($ownerCountry).cust_country_id);
 
                       }, 2000 );
 
-                      // }
+
 
       })
 
@@ -865,6 +950,8 @@
     //! validate the phone no
     ValidateThePhone( $('#phone')  , $('#validationMessage')) ;
 
+    //! alternate phone no
+    ValidateThePhone( $('#alternate_phone')  , $('#validationALternateMessage')) ;
 
 
   })
@@ -932,12 +1019,18 @@
 
 
                 
-         // $(window).on("load", function() {
-                 
+
+         
+        //! class on load
+        let getOwnerId = @json($formData)  ;
+        getOwnerId     = parseInt(getOwnerId.added_by) ;
+        let paramater =  { parentId  :  getOwnerId }
+        // console.log("pars "  , paramater) ;
+
         searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
-        "{{config('customApis.showAllCountry')}}" ,@json($formData)  , "{{ route('country.fetch_country_list') }}") ;
+        "{{config('customApis.showAllCountry')}}" , @json($formData)  , "{{ route('country.fetch_owners_country') }}" , true ,  paramater ) ;
                  
-        //  });
+
     })
 
 

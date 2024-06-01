@@ -243,6 +243,11 @@
                                 data: 'id',
                                 render: function (data, type, row) {
                                     return `<ul class="action justify-content-center gap-2"> 
+                                      <li class="btn btn-dark btn-xs  restaurantOpenTableManager"  data-id=${data} > <i class="fa fa-chair" style="cursor:pointer;"  data-id=${data}></i>
+                                      </li>
+                                      <li class="btn btn-warning btn-xs  restaurantOpenHoursBtn"  data-id=${data} ><i class="fa fa-clock" style="cursor:pointer;"  data-id=${data}></i>
+                                      </li>
+                                      
                                       <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
                                       </li>
                                       <li class="btn btn-success btn-xs updateRestList" data-id=${data}><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt "></i>
@@ -278,12 +283,31 @@
                                  //!  updateRestList  restuarnt from list
                             restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
                               const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                              var url = "{{ route('rest.individual_restuarant_info_page', ['restId' => '']) }}" + getId;
+                              let url = "{{ route('rest.individual_restuarant_info_page', ['restId' => '']) }}" + getId;
                               // Redirect the user to the constructed URL
                               window.location.href = url;
 
                             })
 
+
+                            //! table manager open here
+                            
+                            restaurantTable.on('click' ,'.restaurantOpenTableManager',(e)=>{
+                              const getId = e.target.dataset.id; 
+                              let url = "{{ route('tab.add_tables', ['restId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
+
+                            
+                            restaurantTable.on('click' ,'.restaurantOpenHoursBtn',(e)=>{
+                              const getId = e.target.dataset.id; 
+                              let url = "{{ route('time.add_open_hours', ['restId' => '']) }}" + getId;
+                              // Redirect the user to the constructed URL
+                              window.location.href = url;
+
+                            })
                             
 
                     

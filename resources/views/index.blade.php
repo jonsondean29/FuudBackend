@@ -189,33 +189,35 @@
         </div>
     </div>
         {{--!==========Boxes ends here ========================== --}}
-
-            <div class="col-xxl-auto col-xl-8 col-sm-6 ">
-                <div class="row">
-                    <div class="col-xl-8">
-                        <div class="card">
-                            <div class="card-header">Search User</div>
-                            <div class="card-body text-start">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
-                                            <div class="input-group flatpicker-calender me-3">
-                                                <label class="input-group-text mb-0" for="fromDate">By Booking ID</label>
-                                                <input type="text" id="userorderId" class="form-control" placeholder="#EEEEE9999999" />
-                                            </div>
-                                            <div class="input-group flatpicker-calender mb-3">
-                                                <label class="input-group-text mb-0" for="toDate">By Email ID</label>
-                                                <input type="email" id="useremailId" class="form-control" placeholder="test@gmail.com" />
-                                                <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
-                                            </div> 
+       
+        <div class="col-xxl-auto col-xl-10 col-sm-8">
+            <div class="row">
+                <div class="col-xl-10">
+                    <div class="card">
+                        <div class="card-header">Search Booking</div>
+                        <div class="card-body text-start">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div id="datePickers" class="d-flex align-items-center">
+                                        <div class="input-group me-3 flex-nowrap w-100">
+                                            <span class="input-group-text ">By Booking ID</span>
+                                            <input type="text" id="userorderId" class="form-control w-75" placeholder="#EEEEE9999999" />
                                         </div>
+                                        <div class="me-3">Or</div>
+                                        <div class="input-group me-3 flex-nowrap w-100">
+                                            <span class="input-group-text ">By Email ID</span>
+                                            <input type="email" id="useremailId" class="form-control w-75" placeholder="test@gmail.com" />
+                                        </div> 
+                                        <button class="btn btn-dark" id="searchEndUserDetails">Search</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div> 
-                </div>
+                    </div>
+                </div> 
             </div>
+        </div>
+        
 
         
 

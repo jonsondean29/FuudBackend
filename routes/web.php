@@ -469,6 +469,9 @@ Route::controller(CountryAddController::class)->group(function(){
     Route::get('fetch-countries-list', 'fetchCountryList' )->name('country.fetch_country_list') ;
     Route::get('remove-countries-list', 'removeCountryList' )->name('country.remove_country_name') ;
     Route::post('modify-countries-list', 'modifyCountryData' )->name('country.modify_country_data') ;
+
+    Route::get('fetch-owner-countries-list', 'fetchSelectedOwnerCountry' )->name('country.fetch_owners_country') ;
+    
     
 })->middleware(SanitizeInput::class);
 

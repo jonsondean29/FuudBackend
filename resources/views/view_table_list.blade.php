@@ -20,6 +20,26 @@
               </div>
             </div>
           </div>
+          <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-10">
+                            <div class="d-flex align-items-center">
+                                <label for="restidFilter" class="me-3">Filter By Restaurant</label>
+                                <div class="w-50">
+                                    <select id="restidFilter" class="form-control select2">
+                                        <option selected value='0'>Choose Any</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
@@ -69,7 +89,54 @@
 
   $(document).ready(() => {
 
-    const fetchAllTableList = () => {
+    $('#restidFilter').select2() ;
+
+    const fetchRestaurant = () =>{
+
+        $.ajax({
+            type : "GET" ,
+            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+            success:(data)=>{
+                  //! Iterate over the received data and append options to select box
+
+                  
+
+                  // $('#restidFilter').empty();
+                  // $('#restidFilter').append("<option value='0'>Choose Any</option>"); 
+                   $.each(data, function(index, item) {
+                     $('#restidFilter').append($('<option>', {
+                       value: item.id,
+                       text: item.name
+                     }));
+                   });
+
+
+                     //! check the select refresh now 
+                    $('#restidFilter').select2();
+
+                    
+
+                  },
+                   error: function(xhr, status, error) {
+                     console.error('Error fetching data:', error);
+                  }
+        })
+   }
+
+   fetchRestaurant() ;
+
+   //! filte with seach
+
+  $('#restidFilter').on('change',()=>{
+    let  restid = $('#restidFilter').val() ;
+
+    // console.log("id "  , restid) ;
+    restid =  parseInt(restid) ;
+    fetchAllTableList(restid) ;
+  })
+  
+
+    const fetchAllTableList = (restid=null) => {
 
         const restaurantTable = $('.viewTableListTable') ;
      
@@ -78,6 +145,7 @@
              $.ajax({
                     url: "{{ route('tab.fetch_table_list')}}",
                     type: 'GET',
+                    data:{restId:restid} ,
                     dataType: 'json',
                     success: function(data) {
 

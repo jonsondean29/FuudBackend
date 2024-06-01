@@ -21,8 +21,21 @@ class ShiftTimeManagement extends Controller
     private $sBusinnessHours   = 'restaurant_business_hours' ;
 
 
-    public function addRestaurantOpenHours(){
-        return view('add_open_hours') ;
+    public function addRestaurantOpenHours(Request $req){
+
+        try{
+
+            $sRestId = isset($req->restId) ? $req->restId :  0 ;
+
+            return view('add_open_hours' , ['restId' =>  $sRestId ]) ;
+
+        }catch(Exception $e){
+
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status'=> false  ,'msg' =>  config('workflow.E2') ]) ;
+            
+        }
+   
     }
 
     //! insert the timing here
@@ -32,7 +45,7 @@ class ShiftTimeManagement extends Controller
      try{
         //! add data into the shift schedule 
         $sRestId = $req->restaurant_id ;
-        // dd($req->all()) ;
+        // dd($req->all()) ;addRestaurantOpenHours
 
         $sAddedBy = session('customer_id') ;
         $sDeleted = '1' ;
@@ -173,7 +186,9 @@ class ShiftTimeManagement extends Controller
                              ->select('restaurants.*', 'shift.added_by')
                              ->whereNull('shift.restaurant_id') 
                              ->orWhere('shift.deleted' ,'=' ,'0')
-                             ->where('restaurants.added_by' ,session('parent_id'))->get();
+                             ->where('restaurants.added_by' ,session('parent_id'))
+                             ->orderBy('restaurants.id','desc')
+                             ->get();
      
                      return  $sUsersMappedRest ;
                  }   
@@ -194,7 +209,7 @@ class ShiftTimeManagement extends Controller
                     $sResult = $sRest->select('res.*', 'shift.added_by')->whereNull('shift.restaurant_id') 
                                 ->orWhere('shift.deleted' ,'=' ,'0') 
                                 ->where('res.deleted', '1')
-                             
+                                ->orderBy('res.id','desc')
                                 ->get();
 
 

@@ -183,4 +183,56 @@ class CountryAddController extends Controller
            }
     }
 
+
+    //! fetch owners country
+    public function fetchSelectedOwnerCountry(Request $req){
+        try{
+
+            // dd($req->all()) ;
+            $sParentId = isset($req->parentId) ?  (int)$req->parentId :  0 ;
+
+            // dd($sParentId) ;    
+
+            $sGetCountrySelected = DB::table('fuud_customer_details as users')
+                                    ->leftJoin('countries as cnt' , 'cnt.id' , 'users.cust_country_id')
+                                    ->select('cnt.*') ;
+                                    
+
+
+            if(session('customer_type') === 1){
+                        if($sParentId > 0){
+                            $sGetCountrySelected->where('cust_id' , $sParentId ) ;
+                    }
+
+            }
+
+            
+            if(session('customer_type') === 2){
+                   
+                $sGetCountrySelected->where('cust_id' , session('customer_id') ) ;
+                
+
+            }
+
+            $sResult = $sGetCountrySelected->get() ;
+
+
+             if($sResult){
+                 return response()->json(['status' => true ,'data' => $sResult ]) ;
+
+             }else{
+                 return response()->json(['status' => false ,'msg' => config('workflow.E1') ]) ;
+             }
+                    
+
+        }catch(Exception $e){
+            ErrorLogger::logError($e->getMessage());
+            return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
+           }
+
+    }
+
+    //! get country id
+    
+
 }

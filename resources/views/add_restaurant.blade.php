@@ -188,28 +188,36 @@
                                       </div>
 
                                   </div>
-                                  <div class="col-md-4">
-
-                                      <div class="mb-3">
-                                          <label for="categoryname">Category Name <span
-                                                  class="required-indicator">*</span></label>
-                                          <select id="category_name" class="category_name" name="categoryname[]"
-                                              required multiple>
-                                              <option value>Choose Any</option>
-                                          </select>
-                                      </div>
-                                  </div>
-                              </div>
-
-
-
-
-                              <div class="row">
                                   
-                                  <div class="col-md-6">
+
+                                  <div class="col-md-4">
+                                    <div class="mb-3">
+
+                                        <label for="phone">Alternate Phone (Optional)</label>
+                                        <input type="text" class="form-control" id="alternate_phone" name="alternate_phone"
+                                            placeholder='Enter alternate Phone' >
+                                            <p id='validationALternateMessage'></p>
+                                    </div>
+
+                                </div>
+                                
+
+                                <div class='row'>
+                                          <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="categoryname">Category Name <span
+                                                        class="required-indicator">*</span></label>
+                                                <select id="category_name" class="category_name" name="categoryname[]"
+                                                    required multiple>
+                                                    <option value>Choose Any</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    
+
+                                    <div class="col-md-4 ">
                                       <div class="mb-3">
                                           <label for="tags">Tags <span class="required-indicator">*</span></label>
-                                          {{-- <input type="text" class="tag_name" id="tag_name" placeholder='Enter Tags'  name="tags[]"> --}}
                                           <select id="tag_name" class="tag_name" name="tags[]" required multiple>
                                               <option value>Choose Any</option>
                                           </select>
@@ -217,19 +225,8 @@
                                   </div>
 
 
-
-                                  <div class="col-md-6">
-                                      <div class="mb-3">
-                                          <label for="shortdescription">Short Description <span
-                                                  class="required-indicator">*</span></label>
-                                          <input type="text" class="form-control" id="shortdescription"
-                                              name="shortdescription" placeholder='Enter Short Desc...' required>
-                                      </div>
-                                  </div>
-
-                                  
-                                  <div class="col-md-8">
-                                    <p class="alert alert-warning">Please Enable to add  new tag and enter tags with comma seperated Ex:- Test1 , Test2</p>
+                                  <div class="col-md-10">
+                                    <p class="alert alert-warning" style='font-size:0.7rem;'>Please Enable to add  new tag and enter tags with comma seperated Ex:- Test1 , Test2</p>
                                         <div class="mb-3">
                                           <div class="form-check form-switch">
                                               <input class="form-check-input" type="checkbox" id="useAddNewTag" name="use_AddNew_Tag_btn" style="cursor:pointer;"  >
@@ -244,6 +241,23 @@
                                       </div>
 
                                   </div>
+
+                                  
+                                </div>
+
+
+                              <div class="row">  
+                                  
+                                  <div class="col-md-6 mt-2">
+                                    <div class="mb-3">
+                                        <label for="shortdescription">Short Description <span
+                                                class="required-indicator">*</span></label>
+
+                                        <textarea class="form-control" id="shortdescription" name="shortdescription" rows="3" placeholder='Enter Short Description Description'
+                                            required></textarea>
+                                    </div>
+                                </div>
+
 
                                   <div class="col-md-12">
                                       <div class="mb-3">
@@ -348,11 +362,12 @@
                                   </div>
                                   <div class="col-md-4">
                                       <div class="mb-3">
-                                          <p class="m-0" id='validationSlug'></p>
+                                          
                                           <label for="slug">Slug <span
                                                   class="required-indicator">*</span></label>
                                           <input type="text" class="form-control" id="slug" name="slug"
                                               placeholder='Enter Slug' required>
+                                            <p class="alert w-100" id='validationSlug'></p>
 
                                       </div>
                                   </div>
@@ -374,7 +389,22 @@
                                     
 
                         
+                                  <div class="col-md-6 mb-3 mt-2">
+                                    <p class="alert alert-warning">Number and decimals Allowed Upto 5 Only  Ex:- 4 or 4.5 , 4.7</p>
+                                  
 
+                                    <label class="form-check-label" for="use_third_party_booking">Google Rating </label>
+                                    <input type='text' class='form-control' id='rating' name='rating2'  />
+                                    <p class="" id='validationGoogleRating' style="display:none ;"></p>
+
+                                  </div>
+
+                                  <div class="col-md-6 mb-3 mt-2">
+                                    <p class="alert alert-warning">You can add google rating link here </p>
+                                    <label class="form-check-label" for="use_third_party_booking">Google Rating Link</label>
+                                    <input type='text' class='form-control' id='rating_link' name='rating_link'  />
+
+                                  </div>
 
                                   <div class="col-md-4">
                                     <div class="mb-3">
@@ -400,8 +430,8 @@
                                                   class="required-indicator">*</span></label>
                                           <select id="is_exclusive" class="is_exclusive" name="isexclusive"
                                               required>
-                                              <option value='1'>Yes</option>
                                               <option value='0'>No</option>
+                                              <option value='1'>Yes</option>
                                           </select>
                                       </div>
                                   </div>
@@ -430,7 +460,7 @@
                                               name="imagefile[]" multiple>
                                       </div>
                                   </div>
-
+                                </div>
 
                                   <div class="col-md-10 mt-3">
                                       <div class="mb-3">
@@ -514,7 +544,7 @@
             } else {
                 saveButton.setAttribute('disabled', 'disabled');
                 ratingWarning.text('Please Add Valid Rating') ;
-                ratingWarning.css('color' , 'green') ;
+                ratingWarning.css('color' , 'red') ;
                 ratingWarning.show() ;
                 // validationGoogleRating
             }
@@ -731,6 +761,9 @@
 
     //! functions call group here
     //   functionToAppendCategory(null) ;
+
+    $('#docuntry').select2() ;
+    $('#state').select2() ;
     $(document).on('change', '#docuntry', function(e) {
         let selectedOption = $(this).find('option:selected');
         let countryId = selectedOption.data('id');
@@ -738,17 +771,42 @@
         functionToAppendCategory(countryId);
     });
 
+      let getSessionType =  "{{ session('customer_type') }}" ;
 
-    $(document).on('change', '#parentid' , (e)=>{
-      let parentid =  $(e.target).val();
-      // functionToAppendCategory(parentid) ;
-      functionToAppendTags(parentid) ;
-    })
+        if(parseInt(getSessionType) === 1){
+          $(document).on('change', '#parentid' , (e)=>{
+            let parentid =  $(e.target).val();
+            // functionToAppendCategory(parentid) ;
+            functionToAppendTags(parentid) ;
+
+            const params = { parentId : parentid  } ;
+          
+            $('#docuntry').empty() ;
+
+            // $('#docuntry').append("<option value='0'>Choose Country</option>") ;
+
+            searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+              "{{ route('country.fetch_owners_country') }}"  ,  params
+              ) ;
+
+          })
+        }
+
+        if(parseInt(getSessionType) === 2){
+
+          searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+              "{{ route('country.fetch_owners_country') }}" 
+              ) ;
+        }
 
 
   
   //! phone no validation
     ValidateThePhone( $('#phone')  , $('#validationMessage')) ;
+
+    //! alternate phone no
+    ValidateThePhone( $('#alternate_phone')  , $('#validationALternateMessage')) ;
+
 
 
     })
@@ -761,9 +819,7 @@
     //! =============== fetch the countries and axios calling here=====
     //! ===============================================================
     
-    searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
-    "{{ route('country.fetch_country_list') }}"
-    ) ;
+
       
       
 
