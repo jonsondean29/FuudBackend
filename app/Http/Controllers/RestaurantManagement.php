@@ -73,6 +73,8 @@ class RestaurantManagement extends Controller
         $sRest->name = $req->name ;
         $sRest->added_by = $sGetParentId ;
         $sRest->phone = $req->phone ;
+        $sRest->alternate_phone = isset($req->alternate_phone) ? $req->alternate_phone : "N/A" ;
+
         $sRest->categoryid = $sCategoryIds ;
         $sRest->added_by_super = $sSuperAdded ;
 
@@ -532,6 +534,7 @@ class RestaurantManagement extends Controller
                 'restaurants.price',
                 'restaurants.rating',
                 'restaurants.rating_link',
+                'restaurants.alternate_phone',                
                 DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
             )
             ->groupBy('restaurants.id',
@@ -580,12 +583,16 @@ class RestaurantManagement extends Controller
                     'restaurants.price',
                     'restaurants.rating',
                     'restaurants.rating_link' ,
+                    'restaurants.alternate_phone',  
+                    
             )
     
         ->where('restaurants.id', $sRestId)->get();
 
+        $sGetCountryId = AuthenticationCustModel::where('cust_id' , (int)$sRest[0]['added_by'] )->select('cust_country_id')->first() ;
 
-        return view('update_restaurant',['formData' => $sRest   ,'rest_id' => $sRestId ]) ;
+
+        return view('update_restaurant',['formData' => $sRest   ,'rest_id' => $sRestId , 'ownerCountry' => $sGetCountryId ]) ;
 
     }
 
@@ -672,6 +679,8 @@ class RestaurantManagement extends Controller
             $sRest->name = $req->name ;
             // $sRest->added_by = session('customer_id');
             $sRest->phone = $req->phone ;
+            $sRest->alternate_phone = isset($req->alternate_phone) ? $req->alternate_phone : "N/A" ;
+
             $sRest->categoryid = $sCategoryId ;
             $sRest->categoryname = $sCategoryName ;
 

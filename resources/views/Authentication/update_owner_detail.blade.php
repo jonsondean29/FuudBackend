@@ -1,6 +1,14 @@
 @extends('include.main_container')
 
 @section('main_panel_container')
+
+<style>
+    #currentImage{
+        width: 10rem ;
+        height : 10.5rem ;
+    }
+
+</style>
 <div class="page-body">
     <div class="row">
         <div class="col-12">
@@ -58,12 +66,13 @@
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
-                                        <p class="alert" id='validationMessage' style="display:none ;"></p>
+                                        
                                         <label class="col-form-label">Phone no <span
                                                 class="required-indicator">*</span></label>
                                         <input class="form-control" type="text" id='cust_phone_no'
                                             name="cust_phone_no" value="{{ $val['cust_phone_no'] }}" required=""
                                             placeholder="0000000000">
+                                            <p class="" id='validationMessage' style="display:none ;"></p>
                                     </div>
                                 </div>
 
@@ -74,7 +83,7 @@
                             <div class="show-hide"><span class="show" id='show-password'></span></div>
                             </div>
                         </div> </div> --}}
-                                <div class="col-4">
+                                {{-- <div class="col-4">
                                     <div class="form-group">
                                         <label class="col-form-label">Bio (Optional)</label>
                                         <div class="form-input position-relative">
@@ -83,9 +92,9 @@
 
                                         </div>
                                     </div>
-                                </div>
+                                </div> --}}
 
-                                <div class="col-4">
+                                <div class="col-4 ">
                                     <div class="form-group mb-3">
                                         <label class='col-form-label' for="cust_country">Country <span
                                                 class="required-indicator">*</span></label>
@@ -121,20 +130,22 @@
                                     </div>
                                 </div>
 
-                                {{-- <div class="col-4">
-                        <div class="form-group">
-                            <label class="col-form-label">Profile Pic (Optional)</label>
-                            <div class="form-input position-relative">
-                    
-                        <div class="upload-btn-wrapper">
-                            <button type="button" class="btn btn-outline-primary">Pick an image</button>
-                            <input type="file" name="cust_profile_pic" id="cust_profile_pic" class="cust_profile_pic" class="form-control" accept="image/*">
-                        
-                            </div>
-                            </div>
-                        </div>   </div> --}}
+                                
 
-                                <div class="col-4">
+                  <div class="col-8">               
+                    <div class="form-group">
+                        <label class="col-form-label">Bio (Optional)</label>
+                        <div class="form-input position-relative">
+                        {{-- <input class="form-control" type="text" id='cust_bio' name="cust_bio"  placeholder="Bio"> --}}
+                        <textarea class="form-control"   id='cust_bio' name="cust_bio" rows='4'  placeholder="Bio">{{ $val['cust_bio'] }}</textarea>
+                        
+                        </div>
+                    </div></div>
+    
+
+                  
+
+                                <div class="col-6 mt-2 mb-2">
                                     <div class="form-group">
                                         <!-- Upload New Image -->
                                         <div class="form-group mb-3">
@@ -144,12 +155,13 @@
                                         </div>
                                     </div>
                                     <div class="col-md-12 profile_image-container p-2">
-                                        <img src="{{ asset('profileImages/' . $val['cust_profile_pic']) }}"
+                                        <img  src="{{ asset('profileImages/' . $val['cust_profile_pic']) }}"
                                             alt="Current Image" class="img-fluid" id="currentImage">
                                     </div>
 
                                 </div>
                             </div>
+
                             <hr />
                             <div class="form-group mb-0">
                                 {{-- <div class="checkbox p-0">
@@ -185,7 +197,7 @@
 @push('main_panel_scripts')
 <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
 
-<script src="{{asset('assets/custom-js/utils.js')}}"></script>
+<script src="{{asset('assets/custom-js/owner_util.js')}}"></script>
 
 <script>
 

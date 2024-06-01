@@ -220,7 +220,7 @@
                                                                   Opening Hour : ${openingHourObj.start_time ? startTime: "N/A"}
                                                                 </div>
                                                                   <div class="col">
-                                                                  Opening Hour : ${openingHourObj.end_time ? endTime : "N/A"}
+                                                                  Closing Hour : ${openingHourObj.end_time ? endTime : "N/A"}
                                                                 </div>
                                                                 </div>` ;
 

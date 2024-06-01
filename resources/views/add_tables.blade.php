@@ -37,6 +37,12 @@
                         <form method="post" action="{{route('tab.register_table_data')}}" enctype="multipart/form-data">
                           @csrf
 
+                          <div class="form-group">
+                            <label for="rest_id">Restaurant <span class="required-indicator">*</span></label>
+                              <select  id="rest_id" class="form-control" name="rest_id" required>
+                            </select>
+                          </div>
+
                             <div class="form-group">
                                <label for="name">Table Unique Id <span class="text-secondary">(Auto Generated)</span></label>
                                <input type="text" class="form-control" id="table_unique_id" name="table_unique_id" required readonly>
@@ -65,11 +71,6 @@
                                </select>
                              </div>
 
-                             <div class="form-group">
-                               <label for="rest_id">Restaurant <span class="required-indicator">*</span></label>
-                                 <select  id="rest_id" class="form-control" name="rest_id" required>
-                               </select>
-                             </div>
 
                               <div class="form-group">
                                  <label for="table_area">Table Area (Optional)</label>
@@ -116,19 +117,40 @@
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{
+        let getSelectedRestId =  @json($restId) ;
+        getSelectedRestId = parseInt(getSelectedRestId) ;
+
         $.ajax({
             type : "GET" ,
             url  : "{{ route('rest.fetch_restaurant_list')}}" ,
             success:(data)=>{
                   //! Iterate over the received data and append options to select box
+
+                  
+
+                  if(getSelectedRestId > 0 ){
+                    $('#rest_id').empty() ;
+                  }else{
+                    $('#rest_id').empty() ;
+                    $('#rest_id').append('<option value="0" selected >Choose Restaurant</option>') ;
+                  }
+           
                    $.each(data, function(index, item) {
                      $('#rest_id').append($('<option>', {
                        value: item.id,
                        text: item.name
                      }));
                    });
+
+                   if(getSelectedRestId > 0 ){
+                    $('#rest_id').val(getSelectedRestId);
+                   }
+
                      //! check the select refresh now 
                     $('#rest_id').select2();
+
+                    
+
                   },
                    error: function(xhr, status, error) {
                      console.error('Error fetching data:', error);

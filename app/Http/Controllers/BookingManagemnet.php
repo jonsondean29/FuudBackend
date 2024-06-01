@@ -310,8 +310,8 @@ class BookingManagemnet extends Controller
      
 
                         if($sRestAllBok == false){
-                            $sSql->where('user.is_end_user', '0')
-                            ->where('bok.deleted', '0') ;
+                            // $sSql->where('user.is_end_user', '0')
+                            // ->where('bok.deleted', '0') ;
 
                         }
             
@@ -373,8 +373,8 @@ class BookingManagemnet extends Controller
                                  
 
                         if($sRestAllBok == false){
-                            $sSql->where('user.is_end_user', '0')
-                            ->where('bok.deleted', '0') ;
+                            // $sSql->where('user.is_end_user', '0')
+                            // ->where('bok.deleted', '0') ;
 
                         }
 

@@ -40,13 +40,14 @@
                     <label class="col-form-label">Email Address <span class="required-indicator">*</span></label>
                     <input class="form-control" type="email" name="cust_email_id" required="" placeholder="user@gmail.com">
                 </div></div>
-<div class="col-4">
-                    <div class="form-group">
-                    <p class="alert" id='validationMessage' style="display:none ;"></p>
+<div class="col-4 mt-2">
+                    <div class="form-group ">
+               
                     <label class="col-form-label">Phone no <span class="required-indicator">*</span></label>
                     <input class="form-control" type="text" id='cust_phone_no' name="cust_phone_no" required="" placeholder="0000000000">
+                    <p class="" id='validationMessage' style="display:none ;"></p>
                     </div></div>
-<div class="col-4">
+<div class="col-4 mt-2">
                 <div class="form-group">
                     <label class="col-form-label">Password <span class="required-indicator">*</span></label>
                     <div class="form-input position-relative">
@@ -55,14 +56,6 @@
                     </div>
                 </div></div>
 
- <div class="col-4">               
-                <div class="form-group">
-                    <label class="col-form-label">Bio (Optional)</label>
-                    <div class="form-input position-relative">
-                    <input class="form-control" type="text" id='cust_bio' name="cust_bio"  placeholder="Bio">
-                    
-                    </div>
-                </div></div>
 
  <div class="col-4"> 
                 <div class="form-group mb-3">
@@ -84,16 +77,30 @@
                        </div>
                   </div></div>
 
+                  <div class="col-4">          
+                    <div class="form-group">
+                        <label class="col-form-label">Postal (Optionl)</label>
+                        <div class="form-input position-relative">
+                        <input class="form-control" type="text" id='cust_postal' name="cust_postal"  placeholder="Postal">
+                        
+                        </div>
+                    </div></div>
 
-        <div class="col-4">          
-                <div class="form-group">
-                    <label class="col-form-label">Postal (Optionl)</label>
-                    <div class="form-input position-relative">
-                    <input class="form-control" type="text" id='cust_postal' name="cust_postal"  placeholder="Postal">
-                    
-                    </div>
-                </div></div>
- <div class="col-4"> 
+
+                  <div class="col-8">               
+                    <div class="form-group">
+                        <label class="col-form-label">Bio (Optional)</label>
+                        <div class="form-input position-relative">
+                        {{-- <input class="form-control" type="text" id='cust_bio' name="cust_bio"  placeholder="Bio"> --}}
+                        <textarea class="form-control"   id='cust_bio' name="cust_bio" rows='4'  placeholder="Bio"></textarea>
+                        
+                        </div>
+                    </div></div>
+    
+
+
+
+ <div class="col-6 mt-2 mb-2"> 
 
                 <div class="form-group">
                     <label class="col-form-label">Profile Pic (Optional)</label>
@@ -147,7 +154,7 @@
 @push('main_panel_scripts')
 <script src="https://maps.googleapis.com/maps/api/js?key={{config('customApis.googlePlaceAPI')}}&libraries=places"></script>
 
-<script src="{{asset('assets/custom-js/utils.js')}}"></script>
+<script src="{{asset('assets/custom-js/owner_util.js')}}"></script>
 
 <script>
 

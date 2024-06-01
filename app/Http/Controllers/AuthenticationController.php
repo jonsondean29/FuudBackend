@@ -49,6 +49,12 @@ class AuthenticationController extends Controller
               $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
               $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
               $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
+
+              //! get country id 
+              $sCountrId = DB::table('countries')->where('country_name' , trim($req->cust_country))->first() ;
+              $sCust->cust_country_id  = isset($sCountrId->id) ?  $sCountrId->id :  0 ;
+
+
               $sCust->deleted =    $sDeleted ;
               $sCust->type =    2 ;
 
@@ -231,6 +237,11 @@ class AuthenticationController extends Controller
             $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
             $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
             $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
+
+            //! get country id 
+            $sCountrId = DB::table('countries')->where('country_name' , trim($req->cust_country))->first() ;
+            $sCust->cust_country_id  = isset($sCountrId->id) ?  $sCountrId->id :  0 ;
+
             $sCust->deleted =    $sDeleted ;
             $sCust->type =    2 ;
 

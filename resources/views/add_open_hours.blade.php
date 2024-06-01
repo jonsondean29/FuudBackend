@@ -298,20 +298,43 @@ input:disabled {
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{
+
+        let getSelectedRestId =  @json($restId) ;
+        getSelectedRestId = parseInt(getSelectedRestId) ;
+
         $.ajax({
             type : "GET" ,
             url  : "{{ route('time.fetch_restaurants_timeMapping')}}" ,
             data: {key: 'AvalForTime'} ,
             success:(data)=>{
-                console.log(data)
+                // console.log(data)
+                    let checkRestaurantExists = [] ;
+
+
                   //! Iterate over the received data and append options to select box
                    $.each(data, function(index, item) {
+
+                    checkRestaurantExists.push(parseInt(item.id)) ;
+
                      $('#restaurant_id').append($('<option>', {
                        value: item.id,
                        text: item.name
                      }));
                    });
                      //! check the select refresh now 
+                    
+
+
+                    if(getSelectedRestId > 0){
+                        if(checkRestaurantExists.includes(getSelectedRestId)){
+                            // console.log("id jhr " , getSelectedRestId) ;
+                            $('#restaurant_id').val(getSelectedRestId) ;
+                        }else{
+                            NotifyMsg(`<p style='font-size:0.7rem;'> Restaurant Hours Existed. Please Check in Available Time List </p> ` , 4500) ;
+
+                        }
+                    }
+
                     $('#restaurant_id').select2();
                        
 
