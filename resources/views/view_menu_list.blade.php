@@ -173,13 +173,15 @@
 
                                 if(data === 'img'){
                                     return `<ul class="action justify-content-center"> 
-                                              <p class='text downloadRestaurant' id='downloadMenuImage' style='cursor:pointer;' data-name="${row.imgfile}" ><i class="fa fa-image" data-name="${row.imgfile}" ></i></p>
+                                              <p class='text downloadRestaurant' id='downloadMenuImage' style='cursor:pointer;' data-name="${row.imgfile}" >
+                                                <i class="fa fa-image" data-name="${row.imgfile}" ></i></p>
                                             </ul>` ;
                                 }
 
                                 if(data === 'pdf'){
                                     return `<ul class="action justify-content-center"> 
-                                              <p class='text downloadRestaurant' id='downloadMenuRest' style='cursor:pointer;' data-name="${row.pdffile}" ><i class="fa fa-file-pdf" data-name="${row.pdffile}"></i></p>
+                                              <p class='text downloadRestaurant' id='downloadMenuRest' style='cursor:pointer;' data-name="${row.pdffile}" >
+                                                <i class="fa fa-file-pdf" data-name="${row.pdffile}"></i></p>
                                             </ul>` ;
                                 }
                       

@@ -51,7 +51,7 @@
 
                             <div class="form-group mt-3">
                                <label for="code">Coupon Code  <span class="required-indicator">*</span></label>
-                               <input type="text" class="form-control" id="code" name="code" placeholder='TEST10' required >
+                               <input type="text" class="form-control" id="code" name="code" placeholder='Enter Code ex:- test10' required >
                              </div>
 
                              <div class="input-group-wrapper mt-3">
