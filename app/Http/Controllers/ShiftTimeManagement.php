@@ -376,12 +376,10 @@ class ShiftTimeManagement extends Controller
                         ->where("shift.restaurant_id" , $sRestId)
                         ->where("shift.deleted" , '1')
                         // ->where('shift.added_by' ,session('customer_id'))
-                        ->where(function($query) {
-                            $query->where('shift.added_by', session('customer_id'))
-                            ->orWhere('shift.added_by', session('parent_id'));
-                })
-                
-                        
+                        // ->where(function($query) {
+                        //     $query->where('shift.added_by', session('customer_id'))
+                        //     ->orWhere('shift.added_by', session('parent_id'));
+                        // })        
                         ->get() ;
                         
                     
@@ -446,7 +444,7 @@ class ShiftTimeManagement extends Controller
                                     ->get() ;
 
                             if( $sGet->count() > 0){
-                                return response()->json(['status' => false , 'error' => "Duplicate Entry  {$val}. Please Add Unique Slot "]) ;
+                                return response()->json(['status' => false , 'error' => "Duplicate Entry  {$val} for $req->day. Add Unique Slot "]) ;
                             }
                     }
             }
