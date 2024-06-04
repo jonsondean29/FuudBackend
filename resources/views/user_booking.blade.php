@@ -461,10 +461,11 @@
                   //  data:{rest_id : restid , day: timeSlotDaySelected ,start: startTxt ,end :endTxt ,  _token : "{{csrf_token()}}"} ,
                     data: params ,
                     success:(response) =>{
-                        console.log("Tables availTable" , response) ;
+                        // console.log("Tables availTable" , response) ;
 
                         if(response.availTable < 1){
                              displayTables(response.availTable);
+                             NotifyMsg('No Table Available for the Selected Date', 3200) ;
                             $('#bookTableForUser').attr('disabled', true);
                             $('#bookTableForUser').prop("value", "Book Table");
                             return false ;
@@ -636,7 +637,10 @@
                                                                     }
                                                                 if(data.status == false ){
                                                                             if(data.availSeats === 0){
-                                                                                NotifyMsg("Total Guest Number Greater Than Available Seats" , 3000) ;
+                                                                                NotifyMsg("Total Guest Number Greater Than Available Seats " , 3000) ;
+                                                                                                                    
+                                                                                // $('#bookTableForUser').attr('disabled', false );
+                                                                                // $('#bookTableForUser').prop("value", "Book Table");
                                                                                 return ;
                                                                             }
 

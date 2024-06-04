@@ -103,7 +103,7 @@
                                     </div>
                             
                                     <div class="col-xxl-8 col-lg-8 col-md-8 box-col-8 col-ed-8"> 
-                                        <h5>{{ $sRestData->name }}</h5>
+                                        <h5>{{ $sRestData->name }} <span style='font-size:0.7rem;'>({{ ucfirst($sRestData->city) }})</span></h5>
                                         <div class="note-content mt-4 row">
                                             <p>{{ $sRestData->shortdescription }}</p>
                                             <p>{{ $sRestData->description }}</p>

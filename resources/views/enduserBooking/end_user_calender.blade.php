@@ -769,18 +769,18 @@
                                 slugRestaurantDataContainer.empty() ;
 
                                 $.each(restData , (index , item) =>{
-                                    console.log(item)
+                                    // console.log(item)
 
                                     let template = `<div class="card papernote-wrap">
                                         <div class="card-header card-no-border">
                                             <div class="header-top">
-                                                <h4>${item.name}</h4>
+                                                <h4>${item.name} <span style='font-size:0.7rem;'>( ${item.city} )</span></h4>
                                             </div>
                                         </div>
                                         <div class="card-body pt-0"> <img
                                                 class="banner-img img-fluid"
                                                 src="{{asset('restaurantImages/${item.mainimg}')}}"
-                                                alt="multicolor background">
+                                                alt="multicolor background" style="widht:10rem;height:17.5rem;">
                                             <div
                                                 class="note-content mt-sm-4 mt-2">
                                                 <p>${item.description}</p>
@@ -1062,6 +1062,8 @@
                                                                         contentType: false, 
                                                                         processData: false,
                                                                         success:(data) => {
+
+                                                                            // return ;
                                                                             $('#spinner-container').hide() ;
 
                                                                                 if(data.status){
@@ -1071,7 +1073,9 @@
                                                                             if(data.status === false ){
                                                                                     if(data.availSeats === 0){
                                                                                         $('#saveGuestInfoBook').prop('disabled', false) ;
-                                                                                        NotifyMsgPop("No Seats Avaialable . " , 3500) ;
+                                                                                        NotifyMsgPop("No Seats Avaialable for the selected date . " , 3500) ;
+                                                                                        $('#saveGuestInfoBook').prop('disabled', false);
+                                                                                            $('#saveGuestInfoBook').text('Book');
                                                                                         return ;
                                                                                     }
 
@@ -1196,7 +1200,7 @@
                                                     
                                                                              $('#changeEndUserEmailModel').modal('hide') ;
                                                                             bookEndUserData(sSelectedRestId  , sSelectedDay , sSelectedTime , noOfGuests ,
-                                                                                getSelectedDate , '1' ,     restLat , restLng  ) ;
+                                                                            sSelectedReserveDate , '1' ,     restLat , restLng  ) ;
                                                                             
 
                                                                         }else{

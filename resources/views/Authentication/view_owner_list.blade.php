@@ -137,7 +137,13 @@
                                 {
                                     data: 'cust_profile_pic' ,
                                     render: function(data, type, row) {
+                                      if(data != null){
                                             return `<img src="{{ asset('profileImages/${data}')}}" class="img-thumbnail">`;
+                                      }else{
+                                            return `<img class="img-thumbnail rounded-circle"
+                                                src="{{asset('assets/images/dashboard-4/user.png') }}"
+                                                alt="">`;
+                                      }
                                     }
                                 },
                                 { 

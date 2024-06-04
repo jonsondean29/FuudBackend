@@ -54,6 +54,7 @@
                             <th>Sr No</th>
                             <th>Restaurant</th>
                             <th>Menu Type</th>
+                            <th>Menu</th>
                             <th>Action</th>
 
                           </tr>
@@ -166,6 +167,25 @@
                             { data: 'restName'}, 
                             { data: 'file_type' },
                             // { data: 'occupied' },
+                            { data: 'file_type',
+                              render : function(data,type , row){
+                                console.log("here " , row.imgfile)
+
+                                if(data === 'img'){
+                                    return `<ul class="action justify-content-center"> 
+                                              <p class='text downloadRestaurant' id='downloadMenuImage' style='cursor:pointer;' data-name="${row.imgfile}" ><i class="fa fa-image" data-name="${row.imgfile}" ></i></p>
+                                            </ul>` ;
+                                }
+
+                                if(data === 'pdf'){
+                                    return `<ul class="action justify-content-center"> 
+                                              <p class='text downloadRestaurant' id='downloadMenuRest' style='cursor:pointer;' data-name="${row.pdffile}" ><i class="fa fa-file-pdf" data-name="${row.pdffile}"></i></p>
+                                            </ul>` ;
+                                }
+                      
+                              }
+
+                             },
                             { 
                                 data: 'id',
                                 render: function (data, type, row) {
@@ -186,6 +206,25 @@
                             $("td:first", nRow).html(iDisplayIndex + 1);
                             return nRow;
                         },
+                          })
+
+
+                          
+                          //! download menu for the restaurant
+                          $(document).on('click' , '.downloadRestaurant' , (e)=>{
+                            e.preventDefault() ;
+
+                            const fileName = $(e.target).data('name') ;
+
+                            console.log(fileName) ;
+                            const params = {
+                              filename : fileName
+                            } ;
+
+                            window.location.href = `{{route('menu.download_restaurant_file' , ['filename' => ''])}}` + fileName ;
+
+
+
                           })
 
 

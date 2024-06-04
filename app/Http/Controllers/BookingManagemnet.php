@@ -94,18 +94,16 @@ class BookingManagemnet extends Controller
                 //         return response()->json(['status' => false ,'availSeats' => 0  ]) ;
                 //     }
                 // }
-
+                // dd("ehre ") ;
                 $sGetBookingsLogs = BookingLogsModel::where('rest_id', $sRestId)
                             ->where('book_date', $aBookedDate)
                             ->select('busy_seats', 'avail_seats')
                             ->first();
-
+                    // dd($sGetBookingsLogs) ;
                         if ($sGetBookingsLogs) {
                             if ($sGetBookingsLogs->avail_seats < $aNoOfGuests) {
                                 return response()->json(['status' => false, 'availSeats' =>  0]);
                             } 
-                        } else {
-                            return response()->json(['status' => false, 'msg' => 'No booking logs found.']);
                         }
 
             }
