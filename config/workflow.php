@@ -13,6 +13,7 @@ return [
     'E4' => 'Try After Some Time!!',
     'E5' => 'Something Wrong . Contact Support!!',
     'E6' => 'Plese Upload Valid Image!!',
+    'E7' => '404 File Not Found !!!',
     
 
     // timer

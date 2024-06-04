@@ -544,6 +544,20 @@ List</a></li>
 
 @endif
 
+            <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">
+                <svg class="stroke-icon">
+                    <use href="{{asset('assets/svg/icon-sprite.svg#bookmark')}}"></use>
+                </svg>
+
+            <span>Menu</span></a>
+                <ul class="sidebar-submenu">
+                    <li><a href="{{route('menu.menu_upload_manager')}}">Upload  Menu</a></li>
+                    <li><a href="{{route('menu.view_restaurant_menu_list')}}">View Restaurant Menu's</a></li>
+
+                </ul>
+
+            </li>
+
 @if(session('customer_type') === 1 )
 
         <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title " href="#">

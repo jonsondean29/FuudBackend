@@ -9,6 +9,30 @@
     }
     .social-details .social-follow li + li::before {height: 45px;}   
     .f-light { white-space: nowrap;}   
+
+
+    .count-display {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.4rem;
+            background-color: #f8f9fa;
+            box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s;
+            color: #002d0a;
+            font-size: 1rem;
+        }
+
+        .count-display:hover {
+            transform: scale(1.05);
+            text-decoration: none;
+        }
+
+        /* .f-light {
+            font-weight: 300;
+            color: #6c757d;
+        } */
+
 </style>
 
 
@@ -51,7 +75,7 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-xxl-4 col-lg-4 col-md-4 box-col-4 col-ed-4">
-                            <img class="banner-img img-fluid" src="{{ asset('restaurantImages/' . $sRestData->mainimg ) }}" alt="restaurant main image">
+                            <img class="banner-img img-fluid" style="height: 21.5rem;" src="{{ asset('restaurantImages/' . $sRestData->mainimg ) }}" alt="restaurant main image">
                         
                             <div class="social-details text-center">
                                     <div class="d-flex align-items-center justify-content-between">
@@ -89,7 +113,7 @@
                                                     <ul>
                                                             @foreach ($alldata['tagname'] as $item)
                                                                 
-                                                                <li> <span class="badge badge-light-warning">{{ $item->tag_name }}</span></li>
+                                                                <li> <span class="">#{{ $item->tag_name }}</span></li>
                                                                     
                                                             @endforeach
                                                 </ul>
@@ -122,6 +146,39 @@
                 </div>
             </div>
 
+
+        {{-- view all other images for the restaurant  --}}
+
+        <div class="container-fluid">
+          <div class="card">
+            <div class="card-header" >
+                <h6>Other Images</h6>
+            </div>
+              <div class="card-body">
+                
+                  <div class="row">
+                  
+                      <!-- Repeat this card for each image -->
+                      @foreach ($alldata['restOtherImages'] as $key =>  $val)
+                      <div class="col-md-2 col-sm-2 mb-4">
+                          <div class="card widget-hover">
+                              {{-- <div class="card-body"> --}}
+                                  {{-- <div class="social-content"> --}}
+                                      <div class="d-flex align-items-center justify-content-between">
+                                          <img src="{{ asset('restaurantImages/' . $val->imgfile) }}" class="img-fluid w-100" alt="Current Image" style='height:6.5rem;' id="currentOtherImage">
+                                      </div>
+                                  {{-- </div> --}}
+                              {{-- </div> --}}
+                          </div>
+                      </div>
+                      @endforeach
+                      <!-- Repeat end -->
+                  </div>
+              </div>
+          </div>
+      </div>
+      
+        
         
 
         {{--  ! restaurnat all additioanl details here  --}}
@@ -168,7 +225,7 @@
               </div>
             </div>
 
-            {{--! add the opening hour of the restaurant  --}}
+            {{--! view the opening hour of the restaurant  --}}
             <div class="col-md-3 col-sm-6"> 
               <div class="card widget-hover ">
                 <div class="card-body"> 
@@ -183,6 +240,95 @@
                 </div>
               </div>
             </div>
+
+
+            
+            {{--! view tables  of the restaurant  --}}
+            <div class="col-md-3 col-sm-6"> 
+              <div class="card widget-hover ">
+                <div class="card-body"> 
+                  <div class=""> 
+                    <h6 class="mb-3">Tables <span style="font-size:0.5rem; ">(Click on button to View Tables)</span></h6>
+                    <hr/>
+                    <div class="row mt-2 mb-3">
+                        <div class='col text-end'>
+                          <a class="btn btn-xs btn-dark text-end" href="{{ route('tab.view_table_list', ['restId' => $sRestData->id]) }}">
+                              View Tables
+                          </a>
+                        </div>
+                      </div>
+
+                      {{-- <hr/> --}}
+
+                    <div class="social-content">
+                      <div class="d-flex align-items-center justify-content-between"> 
+                        <h6 class="mb-1" id='nos'>
+
+                          @if((int)$alldata['allTablesList'] > 0)
+                          {{-- <a class="count-display text-decoration-none" href="{{ route('tab.view_table_list', ['restId' => $sRestData->id]) }}"> --}}
+                              {{ $alldata['allTablesList'] }}
+                          {{-- </a> --}}
+
+                            @else
+                            <a class="text-reset">
+                              0
+                          </a>
+                          @endif
+                      </h6>
+                      <span class="f-light ml-2">Total</span>
+                      </div>
+                      </div>
+                
+                </div>
+               
+                </div>
+              </div>
+            </div>
+
+                  {{--! view menu  of the restaurant  --}}
+                  <div class="col-md-3 col-sm-6"> 
+                    <div class="card widget-hover ">
+                      <div class="card-body"> 
+                        <div class=""> 
+                          <h6 class="mb-3">Menus <span style="font-size:0.5rem; ">(Click on view  to Download)</span></h6>
+                          <hr/>
+                          <div class="social-content">
+                            @foreach ($alldata['menu'] as $key => $item)
+                              <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h6 class="mb-1">
+
+                                  @if ($item->file_type == 'img' &&  isset($item->imgfile))
+                                    {{-- <img src="{{ isset($item['image_url']) ? $item['image_url'] : $item->image_url }}" alt="Social Media Image"> --}}
+                                    <p class='text'><i class="fa fa-image"></i></p>
+
+                                  @elseif($item->file_type == 'pdf' &&  isset($item->pdffile))
+                                    <p class='text'><i class="fa fa-file-pdf"></i></p>
+                                  @endif
+                                  
+
+
+                                </h6>
+                                  @if ($item->file_type == 'img' &&  isset($item->imgfile))
+                                    <button class="btn btn-dark btn-xs downloadRestaurant" data-name="{{$item->imgfile}}" id='downloadMenuImage'>View Img</button>
+
+                                @elseif($item->file_type == 'pdf' &&  isset($item->pdffile))
+                                  <button class="btn btn-dark btn-xs downloadRestaurant" data-name="{{$item->pdffile}}" iTd='downloadMenuRest'>View PDF</button>
+                                @endif
+                              </div>
+                            @endforeach
+                          </div>
+                          
+                      
+                      </div>
+                     
+                      </div>
+                    </div>
+                  </div>
+
+            
+
+
+       
 
             {{--! socail media   --}}
             <div class="col-md-3 col-sm-6"> 
@@ -226,6 +372,10 @@
                 </div>
               </div>
             </div>
+
+            
+
+
             </div>
         </div>
          
@@ -458,6 +608,28 @@
         shiowOpeningAndClosingHr();
 
     })
+
+
+
+
+
+    //! download menu for the restaurant
+    $(document).on('click' , '.downloadRestaurant' , (e)=>{
+      e.preventDefault() ;
+
+      const fileName = $(e.target).data('name') ;
+
+      console.log(fileName) ;
+      const params = {
+        filename : fileName
+      } ;
+
+      window.location.href = `{{route('menu.download_restaurant_file' , ['filename' => ''])}}` + fileName ;
+
+
+
+    })
+
 </script>
 
 

@@ -36,7 +36,7 @@
 
                                     <form>
 
-                                        @if(session('customer_type') === 1)
+                                        {{-- @if(session('customer_type') === 1)
                                             <div class="form-group mb-3">
                                                 <p class="alert alert-warning">Note :- Mapped Tags to the Owner Will Show on the Create Restaurant Page</p>
                                                     <label for="parentid">Owner List<span class="required-indicator">*</span></label>
@@ -46,7 +46,7 @@
                                                         </select>
                                                 </div>
                                             </div>
-                                        @endif 
+                                        @endif  --}}
 
                                         <div class="form-group mt-3">
                                             <label for="category_input" class="form-label">Tag Name <span class="required-indicator">*</span></label>
@@ -80,13 +80,13 @@
                                                       <div class="col">
                                                           <div class="text-end">
                                                              <!-- Add Time Slot Button -->
-                                                            <button id="addTags" class="btn btn-primary btn-sm">Add Tags</button>
-                                                            <button id="updateTags" style="display:none;"  class="btn btn-primary btn-sm">Update Tags</button>
+                                                            <button id="addTags" class="btn btn-outline-dark btn-sm">Add Tags</button>
+                                                            <button id="updateTags" style="display:none;"  class="btn btn-outline-dark btn-sm">Update Tags</button>
 
                                                              <!-- Clear Button -->
-                                                             <button id="clearInput" class="btn btn-secondary btn-sm">Reset</button>
+                                                             <button id="clearInput" class="btn btn-outline-secondary btn-sm">Reset</button>
                                                                <a
-                                                              class="btn btn-danger btn-sm"
+                                                              class="btn btn-outline-danger btn-sm"
                                                               href="{{route('customer.admin_panel')}}">Discard</a></div>
                                                   
                                                 </div>
@@ -109,9 +109,9 @@
                                                     <th>Sr No</th>
                                                     <th>Tag Name </th>
 
-                                                    @if(session('customer_type') === 1)
+                                                    {{-- @if(session('customer_type') === 1)
                                                         <th>Owner Name</th>
-                                                    @endif
+                                                    @endif --}}
 
                                                     <th>Actions</th>
                                                 </tr>
@@ -306,14 +306,14 @@
                         columns: [
                             { data: null }, 
                             { data: 'tag_name' }, 
-                            @if(session('customer_type') == 1)
-                                { data: 'cust_first_name',
-                                    render : function(data, type ,row){
-                                        return `${data} ${row.cust_last_name}` ;
-                                    }
+                            // @if(session('customer_type') == 1)
+                            //     { data: 'cust_first_name',
+                            //         render : function(data, type ,row){
+                            //             return `${data} ${row.cust_last_name}` ;
+                            //         }
 
-                                 },
-                            @endif
+                            //      },
+                            // @endif
 
                             { 
                                 data: 'id',

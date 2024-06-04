@@ -4,82 +4,38 @@
 
 <style>
       
-    .star-ratings .stars {width:auto;}    
-    #half-stars-example {
-  
-      /* use display:inline-flex to prevent whitespace issues. alternatively, you can put all the children of .rating-group on a single line */
-      .rating-group {
-        display: inline-flex;
-      }
-      
-      /* make hover effect work properly in IE */
-      .rating__icon {
-        pointer-events: none;
-      }
-      
-      /* hide radio inputs */
-      .rating__input {
-      position: absolute !important;
-      left: -9999px !important;
-      }
-  
-      /* set icon padding and size */
-      .rating__label {
-        cursor: pointer;
-        /* if you change the left/right padding, update the margin-right property of .rating__label--half as well. */
-        padding: 0 0.1em;
-        font-size: 1.5rem;
-      }
-  
-      /* add padding and positioning to half star labels */
-      .rating__label--half {
-        padding-right: 0;
-        margin-right: -0.6em;
-        z-index: 2;
-      }
-      
-      /* set default star color */
-      .rating__icon--star {
-        color: orange;
-      }
-      
-      /* set color of none icon when unchecked */
-      .rating__icon--none {
-        color: #eee;
-      }
-  
-      /* if none icon is checked, make it red */
-      .rating__input--none:checked + .rating__label .rating__icon--none {
-        color: red;
-      }
-  
-      /* if any input is checked, make its following siblings grey */
-      .rating__input:checked ~ .rating__label .rating__icon--star {
-        color: #ddd;
-      }
-      
-      /* make all stars orange on rating group hover */
-      .rating-group:hover .rating__label .rating__icon--star,
-      .rating-group:hover .rating__label--half .rating__icon--star {
-        color: orange;
-      }
-  
-      /* make hovered input's following siblings grey on hover */
-      .rating__input:hover ~ .rating__label .rating__icon--star,
-      .rating__input:hover ~ .rating__label--half .rating__icon--star {
-        color: #ddd;
-      }
-      
-      /* make none icon grey on rating group hover */
-      .rating-group:hover .rating__input--none:not(:hover) + .rating__label .rating__icon--none {
-        color: #eee;
-      }
-  
-      /* make none icon red on hover */
-      .rating__input--none:hover + .rating__label .rating__icon--none {
-        color: red;
-      }
-    }
+      .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.overlay i {
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    margin: 0 5px;
+}
+
+#otherImagesContainer:hover .overlay {
+    opacity: 1;
+}
+
+
+/* #otherImagesContainer:hover .overlay {
+    display: flex;
+} */
+
+
+
   
   
   </style>
@@ -730,7 +686,7 @@
           let getTags  =  @json($formData) ;
 
 
-          getTags = getTags.tags.split(",");
+          getTags = getTags.tagsId.split(",");
 
           $('#spinner-container').show() ;
 
@@ -816,14 +772,53 @@
 
                     data.imgfile.forEach((item)=>{
                       console.log(item.imgfile)
-                     let image = `<div class="col-md-4 mb-2"><img src="{{ asset('restaurantImages/${item.imgfile}') }}" alt="Current Image" style='width:6rem;  height:6.5rem;' 
-                        class="img-fluid" id="currentOtherImage"> </div>` ;
+                     let image = `<div class="col mb-2" id='otherImagesContainer'>
+                     <img src="{{ asset('restaurantImages/${item.imgfile}') }}" class="img-fluid w-100" alt="Current Image" style=' height:6.5rem;' 
+                        id="currentOtherImage">
+                        <div class="overlay">
+                          <i class="fas fa-trash delete-icon removeRestOtherImageSelected" data-img="${item.imgfile}"  data-rest-id="${restid.id}"></i>
+                      </div> </div>` ;
 
                      restContainer.append(image) ;
 
                     })
 
                     $('#spinner-container').hide() ;
+
+                    restContainer.on('click' , '.removeRestOtherImageSelected' , (e)=>{
+                        e.preventDefault() ;
+                        const imageId = $(e.target).data('img') ;
+                        const restId =  $(e.target).data('rest-id') ;
+                        // console.log("dd ", restId , imageId )
+                        
+
+                        $.ajax({
+                          type:"DELETE" ,
+                          url :"{{route('rest.remove_restaurant_other_image')}}" ,
+                          data:{rest_id: restId ,  img : imageId ,  _token:"{{csrf_token()}}"},
+                          success:(response)=>{
+                            // console.log("Rest " , response) ;
+
+                            if(response.status){
+                              if(response.is_deleted){
+                                NotifyMsg('Image Deleted for Restauratnt ' , 3400) ;
+                                setTimeout(() =>{
+                                  location.reload() ;
+                                }  , 2800 )
+                                return  ;
+                              }
+                            }
+
+
+                            if(response.status){
+                              NotifyMsg(response.msg) ;
+                              return  ;
+                            }
+
+                          }
+                        })
+
+                    })
                    
 
                 }

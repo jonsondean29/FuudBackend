@@ -43,11 +43,11 @@ class TagsManagerController extends Controller
                     foreach($sTagName as $key => $val){
                         $sTagModel = TagsManagerModel::where('tag_name', $val);
 
-                        if (session('customer_type') === 2) {
-                            $sTagModel = $sTagModel->where('parentid', session('customer_id'));
-                        } else {
-                            $sTagModel = $sTagModel->where('parentid', (int)$sParentId);
-                        }
+                        // if (session('customer_type') === 2) {
+                        //     $sTagModel = $sTagModel->where('parentid', session('customer_id'));
+                        // } else {
+                        //     $sTagModel = $sTagModel->where('parentid', (int)$sParentId);
+                        // }
                     
                         $sResult = $sTagModel->first();
 
@@ -68,9 +68,9 @@ class TagsManagerController extends Controller
                 $sTagModel = TagsManagerModel::where('tag_name', $sTagName);
 
 
-                if(session('customer_type') === 2 ){
-                    $sTagModel->where('parentid', session('customer_id')) ;
-                }
+                // if(session('customer_type') === 2 ){
+                //     $sTagModel->where('parentid', session('customer_id')) ;
+                // }
 
 
                 $sTagId = $req->tagid != null ? (int)$req->tagid : 0;
@@ -146,13 +146,13 @@ class TagsManagerController extends Controller
 
                 $sTag = TagsManagerModel::query();
     
-                $sCheckBySuperAdminType   = session('customer_type') ;
+                // $sCheckBySuperAdminType   = session('customer_type') ;
     
-                if($req->parentid){
-                    $sCheckBySuperAdminType =  2 ;
-                }
+                // if($req->parentid){
+                //     $sCheckBySuperAdminType =  2 ;
+                // }
     
-                if( $sCheckBySuperAdminType === 1) {
+                // if( $sCheckBySuperAdminType === 1) {
                     $sTag->whereNotNull('fuud_tags.id')
                     ->leftJoin('fuud_customer_details as cust' ,'cust.cust_id','=','fuud_tags.parentid') ;
                               
@@ -166,20 +166,21 @@ class TagsManagerController extends Controller
                     
                     ;
                         //  ->leftJoin('restaurants as cust' , 'res.added_by' ,'=' , 'fuud_tags.parentid') ; 
-                } 
+                // } 
                 
-                if( $sCheckBySuperAdminType === 2) { 
+                // if( $sCheckBySuperAdminType === 2) { 
                     
-                    $sTag->where('parentid', $sParentId );
-                    if(isset($sTagid) && $sTagid > 0){
-                        $sTag->where('id' , $sTagid );
-                    }
+                //     $sTag->where('parentid', $sParentId );
+
+                //     if(isset($sTagid) && $sTagid > 0){
+                //         $sTag->where('id' , $sTagid );
+                //     }
                     
-                    $sResult = $sTag->select('id', 'tag_name', 'parentid')
-                                    ->orderBy('id', 'desc')
-                                    ->get();
+                //     $sResult = $sTag->select('id', 'tag_name', 'parentid')
+                //                     ->orderBy('id', 'desc')
+                //                     ->get();
                     
-                }
+                // }
                 
            
     

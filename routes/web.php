@@ -10,6 +10,7 @@ use App\Http\Controllers\CountryAddController;
 use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\EndUserBookingController;
 use App\Http\Controllers\ExcelSheetController;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RestaurantManagement;
@@ -115,6 +116,8 @@ Route::controller(RestaurantManagement::class)->group(function(){
     Route::post('modify-restaurant-datas', 'modifyRestaurantAllData')->name('rest.modify_restaurant');
     Route::get('fetch-restaurant-other-images', 'fetchRestaurantOtherImages')->name('rest.fetchRestaurantOtherImages');
     Route::get('restaurant-view-info', 'openIndividualRestuarantPage')->name('rest.individual_restuarant_info_page');
+
+    Route::delete('remove-restaurant-other-image', 'removeRestaurantOtherImage')->name('rest.remove_restaurant_other_image');
 
 })->middleware(SanitizeInput::class);
 
@@ -479,4 +482,23 @@ Route::controller(CountryAddController::class)->group(function(){
 
 // *=============== country  configuration ends here=========================
 
+
+// *=============== country  configuration start here=========================
+
+Route::controller(MenuController::class)->group(function(){
+    
+    Route::get('menu-upload-maanger', 'openMenuManager' )->name('menu.menu_upload_manager') ;
+    Route::post('upload-restaurant-menu', 'uploadRestaurantMenu' )->name('menu.upload_restaurant_menu') ;
+    Route::get('view-restaurant-menu', 'viewRestaurantMenu' )->name('menu.view_restaurant_menu_list') ;
+    Route::get('fetch-restaurant-menu', 'fetchRestaurantMenu' )->name('menu.fetch_menu_list') ;
+    Route::delete('menu-restaurant-menu', 'menuRestaurantMenu' )->name('menu.remove_menu_data') ;
+    Route::get('download-restaurant-menu-file', 'downloadRestMenuFile' )->name('menu.download_restaurant_file') ;
+
+    
+    
+})->middleware(SanitizeInput::class);
+
+
+
+// *=============== country  configuration ends here=========================
 
