@@ -99,8 +99,11 @@ class TableManagement extends Controller
 
 
     //! view Table List
-    public function viewTableList(){
-        return view('view_table_list') ;
+    public function viewTableList(Request $req){
+
+        $restId  =  isset($req->restId) ?  $req->restId:  0 ;
+
+        return view('view_table_list' , ['restId' => $restId ]) ;
     }
 
     //! fetch the table list

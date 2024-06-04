@@ -84,16 +84,30 @@ class BookingManagemnet extends Controller
 
             //! check if the seats are low than the guests
             if($sTableAvailFlag !== null &&  $sTableAvailFlag){
-                $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $aBookedDate)
-                                    ->select('busy_seats' , 'avail_seats')->first() ;
+                // $sGetBookingsLogs = BookingLogsModel::where('rest_id' ,$sRestId)->where('book_date' , $aBookedDate)
+                //                     ->select('busy_seats' , 'avail_seats')->first() ;
                             
-                if($sGetBookingsLogs ){
+                // if($sGetBookingsLogs ){
                 
-                    if($sGetBookingsLogs->avail_seats <  $aNoOfGuests ){
+                //     if($sGetBookingsLogs->avail_seats <  $aNoOfGuests ){
                     
-                        return response()->json(['status' => false ,'availSeats' => 0  ]) ;
-                    }
-                }
+                //         return response()->json(['status' => false ,'availSeats' => 0  ]) ;
+                //     }
+                // }
+
+                $sGetBookingsLogs = BookingLogsModel::where('rest_id', $sRestId)
+                            ->where('book_date', $aBookedDate)
+                            ->select('busy_seats', 'avail_seats')
+                            ->first();
+
+                        if ($sGetBookingsLogs) {
+                            if ($sGetBookingsLogs->avail_seats < $aNoOfGuests) {
+                                return response()->json(['status' => false, 'availSeats' =>  0]);
+                            } 
+                        } else {
+                            return response()->json(['status' => false, 'msg' => 'No booking logs found.']);
+                        }
+
             }
 
             

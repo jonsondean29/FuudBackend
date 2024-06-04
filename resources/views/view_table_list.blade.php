@@ -90,6 +90,8 @@
   $(document).ready(() => {
 
     $('#restidFilter').select2() ;
+    let getSelectedRestId =  @json($restId)  ;
+    getSelectedRestId =  parseInt(getSelectedRestId) ;
 
     const fetchRestaurant = () =>{
 
@@ -104,10 +106,24 @@
                   // $('#restidFilter').empty();
                   // $('#restidFilter').append("<option value='0'>Choose Any</option>"); 
                    $.each(data, function(index, item) {
-                     $('#restidFilter').append($('<option>', {
-                       value: item.id,
-                       text: item.name
-                     }));
+                    //  if(parseint(getSelectedRestId) === ) 
+                    if(parseInt(getSelectedRestId) > 0){
+                      if(parseInt(getSelectedRestId) === item.id  ) {
+                          $('#restidFilter').append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                          }));
+                        }
+
+                        $('#restidFilter').val(getSelectedRestId);
+                    }else{
+                      $('#restidFilter').append($('<option>', {
+                        value: item.id,
+                        text: item.name
+                      }));
+                    }
+
+
                    });
 
 
@@ -124,6 +140,8 @@
    }
 
    fetchRestaurant() ;
+
+
 
    //! filte with seach
 
@@ -208,6 +226,14 @@
     }
 
 
+       //! fetch on restaurant selected
+        if(getSelectedRestId >= 0){
+          fetchAllTableList(getSelectedRestId) ;
+        }else{
+          fetchAllTableList() ;
+        }
+
+
                               //! delete table
                              $('.viewTableListTable').on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
@@ -238,7 +264,7 @@
 
 
 //! function  call here
-    fetchAllTableList() ;
+    
 
   })
 

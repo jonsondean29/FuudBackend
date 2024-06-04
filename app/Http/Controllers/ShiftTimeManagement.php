@@ -412,22 +412,45 @@ class ShiftTimeManagement extends Controller
         try{
 
             $sSlotTimes = $req->slot ;
+            $stimeInterval = isset($req->timeInterval)  ? $req->timeInterval  : false ;
             
             //! check if  [rest , day , time] same exit then restrict
+            // dd($sSlotTimes) ;
+            $sFilterTimes = [] ;
 
-            foreach($sSlotTimes as $key => $val){
-                    $sGet = DB::table("{$this->sBusinnessHours}")
-                            ->where('restaurant_id',$req->restId )
-                            ->where('day_of_week' , strtolower($req->day))
-                            ->where('slot_time' , $val)
-                            ->where('added_by' , session('customer_id') )
-                            ->get() ;
+            if($stimeInterval){
+                // array_push($sFilterTimes)
+                        foreach($sSlotTimes as $key => $val){
+                            $sGet = DB::table("{$this->sBusinnessHours}")
+                                    ->where('restaurant_id',$req->restId )
+                                    ->where('day_of_week' , strtolower($req->day))
+                                    ->where('slot_time' , $val)
+                                    ->where('added_by' , session('customer_id') )
+                                    ->get() ;
 
-                    if( $sGet->count() > 0){
-                        return response()->json(['status' => false , 'error' => "Duplicate Entry  {$val}. Please Add Unique Slot "]) ;
+                            if( $sGet->count() <= 0){
+                                // return response()->json(['status' => false , 'error' => "Duplicate Entry  {$val}. Please Add Unique Slot "]) ;
+                                array_push($sFilterTimes ,  $val) ;
+                            }
+                    }
+
+                    $sSlotTimes = $sFilterTimes ;
+            }else{
+
+                    foreach($sSlotTimes as $key => $val){
+                            $sGet = DB::table("{$this->sBusinnessHours}")
+                                    ->where('restaurant_id',$req->restId )
+                                    ->where('day_of_week' , strtolower($req->day))
+                                    ->where('slot_time' , $val)
+                                    ->where('added_by' , session('customer_id') )
+                                    ->get() ;
+
+                            if( $sGet->count() > 0){
+                                return response()->json(['status' => false , 'error' => "Duplicate Entry  {$val}. Please Add Unique Slot "]) ;
+                            }
                     }
             }
-
+// dd($sSlotTimes);
 
             $sAddBussinessData = '' ;
             foreach($sSlotTimes as $key => $val){

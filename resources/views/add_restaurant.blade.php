@@ -528,7 +528,7 @@
 
     //! enter and check the google rating here
     document.getElementById('rating').addEventListener('keyup', function(event) {
-            const ratingInput = event.target;
+            const ratingInput = event.target; 
             const saveButton = document.getElementById('saveRestaurantBtn');
             const ratingValue = ratingInput.value;
             let ratingWarning = $('#validationGoogleRating');
@@ -716,14 +716,14 @@
       });
    }
 
-      const functionToAppendTags = (ownerid)=>{
+      const functionToAppendTags = (ownerid=null)=>{
             // $('#tag_name').select2();
 
 
           $.ajax({
             url: "{{ route('tags.fetch_tags_list')}}",
             type: 'GET',
-            data : {parentid:ownerid} ,
+            // data : {parentid:ownerid} ,
             dataType: 'json',
             success: function(response) {
         
@@ -751,10 +751,10 @@
       // console.log("PARENT " , $('#parentid').val())
 
         const customerType = "{{ session('customer_type') }}";
-        if (customerType == 2) {
+        // if (customerType == 2) {
             // functionToAppendCategory(null) ;
             functionToAppendTags(null) ;
-        }
+        // }
         
 
 
@@ -777,7 +777,7 @@
           $(document).on('change', '#parentid' , (e)=>{
             let parentid =  $(e.target).val();
             // functionToAppendCategory(parentid) ;
-            functionToAppendTags(parentid) ;
+            // functionToAppendTags(parentid) ;
 
             const params = { parentId : parentid  } ;
           

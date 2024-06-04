@@ -69,8 +69,31 @@
 
                                               <div id="openingClosingHours" style="display:none ;" class="openingClosingHours mt-2 mb-2 alert alert-warning"></div>
 
+
+
+                                              <div class="col-md-10 mt-3">
+                                                <div class="mb-3">
+                                                    <div class="form-check form-switch">
+                                                        <label class="form-check-label" for="useTimeSlotCheck">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                id="useTimeSlotCheck" name="useTimeSlotCheck"
+                                                                style="cursor:pointer;">
+                                                            Add Interval for Time Slots</label>
+                                                    </div>
+                                                </div>
+          
+                                                
+                                                <div class="mb-3" id="userTimeSlotsContainer"
+                                                    style="display:none;">
+                                                    <label class="form-check-label" for="use_time_slots_avail">
+                                                        Enter Valid Time Interval  Ex:- 15 , 20 ,30 (in minutes)</label>
+                                                    <input type="number" class="form-control" name="use_time_slots_avail"
+                                                        id="use_time_slots_avail">
+                                                </div>
+                                            </div>
+
                                               <!-- Start Time Input -->
-                                              <div class="form-group mt-3">
+                                              <div class="form-group mt-3" id='main_time_container_block'>
                                                 <label for="start_time">Start Time </label>
                                                 {{-- <input type="text" id="startTime" class="form-control" multiple> --}}
 
@@ -329,103 +352,201 @@
                 let day = $('#day').val();
                 let restid = $('#rest_id').val();
 
-                // Fetch opening and closing hours via AJAX
-                $.ajax({
-                    url: "{{route('time.fetch_timeslot_restaurant')}}",
-                    type: 'GET',
-                    data: { rest_id:restid , day: day },
-                    success: function(response) {
-                      
-                      if(response.timeSlots.length  === 0){
-                        
-                        $('#restauranTimeAdded').show() ;
-                        $('#restauranTimeAdded').text('No Time Added Yet !!') ;
-                        $('#timeSlots').html('');
-                        $('#openingClosingHours').hide() ;
-                        $('#openingClosingHours').html("Not Hours Found !!") ;
-                        $('#addSlot').prop("disabled",true) ;
-                        
-                      }else{
-                        $('#addSlot').prop("disabled",false) ;
-
-                        $('#restauranTimeAdded').hide() ;
-                        $('#restauranTimeAdded').text('') ;
-
-                       // openingClosingHours
-                        var hours = response.timeSlots[0];
-
-                        // Find the object corresponding to the selected day
-                          var openingHourObj = null;
-                          if (hours && hours.hasOwnProperty(day.toLowerCase() + '_start_time')) {
-                              openingHourObj = {
-                                  start_time: hours[day.toLowerCase() + '_start_time'],
-                                  end_time: hours[day.toLowerCase() + '_end_time']
-                              };
-                          }
+                const getTimeInterval = $('#useTimeSlotCheck') ;
+                let availIntervalSLots = $('#use_time_slots_avail').val() ;
 
 
-                      if (openingHourObj) {
-                          let openHour = openingHourObj.start_time;
-                          let closingHour = openingHourObj.end_time;
-                         
-                          let startTimes = $('.start_time').map(function() {
-                                      return $(this).val();
-                                  }).get();
+
+                if(getTimeInterval.is(':checked') && availIntervalSLots != ''  ){
+                  $.ajax({
+                        url: "{{route('time.fetch_timeslot_restaurant')}}",
+                        type: 'GET',
+                        data: { rest_id:restid , day: day },
+                        success: function(response) {
                           
-                     
-                           // Loop through each start time
-                         for (let i = 0; i < startTimes.length; i++) {
-                          let startTime = startTimes[i] + ":00" ;
-                           console.log(startTime);
+                            var hours = response.timeSlots[0];
 
-                         
-                              // Validate selected time within open hours
-                              // Validate selected time within open hours
-                            if (compareTimes(startTime, openHour) < 0 || (compareTimes(startTime, closingHour) >= 0 && closingHour !== '00:00:00')) {
-                                NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
-                                return;
-                            } else if (closingHour === '00:00:00' && compareTimes(startTime, openHour) < 0) {
-                                NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
-                                return;
+                            // Find the object corresponding to the selected day
+                              var openingHourObj = null;
+                              if (hours && hours.hasOwnProperty(day.toLowerCase() + '_start_time')) {
+                                  openingHourObj = {
+                                      start_time: hours[day.toLowerCase() + '_start_time'],
+                                      end_time: hours[day.toLowerCase() + '_end_time']
+                                  };
+                              }
+
+
+
+                          if (openingHourObj) {
+                            let openHour = openingHourObj.start_time;
+                                  let closingHour = openingHourObj.end_time;
+
+                                  let start_time = openHour;
+                                  let end_time = closingHour;
+                                  let availIntervalSLots = 15;
+
+                                  let currentTime = start_time;
+                                  let timeSlots = [];
+
+                                  while (currentTime <= end_time) {
+                                      let [hours, minutes] = currentTime.split(":").map(Number);
+
+                                      timeSlots.push(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`);
+
+                                      minutes += availIntervalSLots;
+                                      hours += Math.floor(minutes / 60);
+                                      minutes %= 60;
+
+                                      currentTime = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+                                  }
+
+                                  console.log(timeSlots);
+
+
+                          // console.log(timeSlots);
+
+                          // return ;
+                            
+                              let startTimes = $('.start_time').map(function() {
+                                          return $(this).val();
+                                      }).get();
+                              
+                                
+                                  // let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+                                  let shift_name  = $('#shift_name') ;
+
+                                    //! add the valid time into the slot
+                                    $.ajax({
+                                      type:"POST" ,
+                                      url :"{{route('time.add_bussiness_hours_slot')}}" ,
+                                      data : {restId  : restid , day : day , slot : timeSlots ,shift_name:shift_name.val() , _token:"{{csrf_token()}}" , timeInterval:true} ,
+                                      success:(data) =>{
+                                        if(data.status){
+                                          $('#startTime').val('');
+                                          NotifyMsg(`Bussiness Hours Added for${ day}`) ;
+                                          shift_name.val('') ;
+                                            $('#time-container').empty() ;
+                                            $('.start_time').val('') ;
+                                          showBussinessHourList(restid , day) ;
+                                          //! fetch the bussiness hours added and fetch 
+                                        }else{
+                                          NotifyMsg(`${data.error}` , 3000) ;
+                                          return  ;
+                                        }
+                                      }
+                                    })
                             }
-                      }
+                     
+                        },
+                        error: function(xhr, status, error) {
+                            console.error(xhr.responseText);
+                        }
+                    });
+                
+
+
+                }else{
+
+                    //! start to add the individual time
+
+                    // Fetch opening and closing hours via AJAX
+                    $.ajax({
+                        url: "{{route('time.fetch_timeslot_restaurant')}}",
+                        type: 'GET',
+                        data: { rest_id:restid , day: day },
+                        success: function(response) {
+                          
+                          if(response.timeSlots.length  === 0){
+                            
+                            $('#restauranTimeAdded').show() ;
+                            $('#restauranTimeAdded').text('No Time Added Yet !!') ;
+                            $('#timeSlots').html('');
+                            $('#openingClosingHours').hide() ;
+                            $('#openingClosingHours').html("Not Hours Found !!") ;
+                            $('#addSlot').prop("disabled",true) ;
+                            
+                          }else{
+                            $('#addSlot').prop("disabled",false) ;
+
+                            $('#restauranTimeAdded').hide() ;
+                            $('#restauranTimeAdded').text('') ;
+
+                          // openingClosingHours
+                            var hours = response.timeSlots[0];
+
+                            // Find the object corresponding to the selected day
+                              var openingHourObj = null;
+                              if (hours && hours.hasOwnProperty(day.toLowerCase() + '_start_time')) {
+                                  openingHourObj = {
+                                      start_time: hours[day.toLowerCase() + '_start_time'],
+                                      end_time: hours[day.toLowerCase() + '_end_time']
+                                  };
+                              }
+
+
+                          if (openingHourObj) {
+                              let openHour = openingHourObj.start_time;
+                              let closingHour = openingHourObj.end_time;
+                            
+                              let startTimes = $('.start_time').map(function() {
+                                          return $(this).val();
+                                      }).get();
+                              
+                        
+                              // Loop through each start time
+                            for (let i = 0; i < startTimes.length; i++) {
+                              let startTime = startTimes[i] + ":00" ;
+                              //  console.log(startTime);
 
                             
-                              // let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
-                               let shift_name  = $('#shift_name') ;
+                                  // Validate selected time within open hours
+                                  // Validate selected time within open hours
+                                if (compareTimes(startTime, openHour) < 0 || (compareTimes(startTime, closingHour) >= 0 && closingHour !== '00:00:00')) {
+                                    NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
+                                    return;
+                                } else if (closingHour === '00:00:00' && compareTimes(startTime, openHour) < 0) {
+                                    NotifyMsg(`Slot must be within Added Day's Time (${openHour} to ${closingHour}).`, 5000);
+                                    return;
+                                }
+                          }
 
-                                //! add the valid time into the slot
-                                $.ajax({
-                                  type:"POST" ,
-                                  url :"{{route('time.add_bussiness_hours_slot')}}" ,
-                                  data : {restId  : restid , day : day , slot : startTimes ,shift_name:shift_name.val() , _token:"{{csrf_token()}}"} ,
-                                  success:(data) =>{
-                                    if(data.status){
-                                       $('#startTime').val('');
-                                       NotifyMsg(`Bussiness Hours Added for${ day}`) ;
-                                       shift_name.val('') ;
-                                        $('#time-container').empty() ;
-                                        $('.start_time').val('') ;
-                                       showBussinessHourList(restid , day) ;
-                                       //! fetch the bussiness hours added and fetch 
-                                    }else{
-                                      NotifyMsg(`${data.error}` , 3000) ;
-                                      return  ;
-                                    }
-                                  }
-                                })
+                                
+                                  // let endTime = moment(startTime, 'HH:mm').add(1, 'hours').format('HH:mm');
+                                  let shift_name  = $('#shift_name') ;
+
+                                    //! add the valid time into the slot
+                                    $.ajax({
+                                      type:"POST" ,
+                                      url :"{{route('time.add_bussiness_hours_slot')}}" ,
+                                      data : {restId  : restid , day : day , slot : startTimes ,shift_name:shift_name.val() , _token:"{{csrf_token()}}"} ,
+                                      success:(data) =>{
+                                        if(data.status){
+                                          $('#startTime').val('');
+                                          NotifyMsg(`Bussiness Hours Added for${ day}`) ;
+                                          shift_name.val('') ;
+                                            $('#time-container').empty() ;
+                                            $('.start_time').val('') ;
+                                          showBussinessHourList(restid , day) ;
+                                          //! fetch the bussiness hours added and fetch 
+                                        }else{
+                                          NotifyMsg(`${data.error}` , 3000) ;
+                                          return  ;
+                                        }
+                                      }
+                                    })
 
 
-                                // Clear Start Time input
-                               
-                     //     }
+                                    // Clear Start Time input
+                                  
+                        //     }
+                            }
+                          }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error(xhr.responseText);
                         }
-                      }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error(xhr.responseText);
-                    }
-                });
+                    });
+              }
             });
 
 
@@ -512,6 +633,35 @@
 
 
             })  
+
+
+              //! use the third party url check 
+            $('#useTimeSlotCheck').on('click',(e)=>{
+                let userthirdparty =  e.target.checked ;
+                let userThirdPartyContainer = $('#userTimeSlotsContainer') ; 
+                let userThirdPartyinput = $('#use_time_slots_avail') ; 
+
+                if(userthirdparty){
+              
+                  userThirdPartyContainer.show() ;
+                  userThirdPartyinput.prop("required", true);
+
+                  $('#main_time_container_block').hide() ;
+                  $('.start_time').removeClass('timepicker');
+                  $('.start_time').val('');
+                  $('#time-container').empty() ;
+
+                }else{
+                    userThirdPartyinput.removeAttr("required");
+                    userThirdPartyContainer.hide() ;
+                    $('#main_time_container_block').show() ;
+                    $('.start_time').addClass('timepicker');
+                    userThirdPartyinput.val('') ;
+
+
+                }
+            })
+
 
         });
 

@@ -6,10 +6,12 @@ use App\Helpers\ErrorLogger;
 use App\Models\AuthenticationCustModel;
 use App\Models\CategoryManagementModel;
 use App\Models\CouponsModel;
+use App\Models\MenuModel;
 use App\Models\RestaurantManagementModel;
 use App\Models\RestaurantUserModel;
 use App\Models\ShiftScheduleModel;
 use App\Models\ShiftTimingModel;
+use App\Models\TableManagementModel;
 use App\Models\TagsManagerModel;
 use Exception;
 use Illuminate\Http\Request;
@@ -45,8 +47,10 @@ class RestaurantManagement extends Controller
         $sCategoryIds = implode(',',$req->categoryname) ;
         $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
 
-        //! store tag id here
-        $sTags = implode(',',$req->tags) ;
+        //! store tag id here and get tags name from tag id
+        $sTagsId = implode(',',$req->tags) ;
+        $sTags = DB::table('fuud_tags')->whereIn('id', $req->tags)->select('tag_name')->pluck('tag_name')->toArray();
+
 
 
         //! add the tags here
@@ -65,7 +69,7 @@ class RestaurantManagement extends Controller
         }
 
 
-
+      
 
         
         //! insert the restaurant data 
@@ -79,24 +83,32 @@ class RestaurantManagement extends Controller
         $sRest->added_by_super = $sSuperAdded ;
 
         //! tags functioanlity here
+
+        $sAllTagdId = trim($sTagsId) ;
+
+        // dd($tagsArray  , $sAllTagdId  ) ;
         if(isset($sAddNewTags) &&  isset($sAddNewTagInput) ){
 
             foreach($tagsArray as $key => $val){
                 
                 $sTagAdd = new TagsManagerModel() ;
                 $sTagAdd->tag_name = $val ;
-                $sTagAdd->parentid = $sGetParentId ;
+                $sTagAdd->parentid = session('customer_id') ;
                 $sTagAdd->added_by_super  = 0 ;
                 $sResult = $sTagAdd->save() ;
                 $sNewTagsId = $sTagAdd->id ;
 
-                $sTags = trim($sTags) . ',' . $sNewTagsId ;
+                $sAllTagdId = trim($sAllTagdId) . ',' . $sNewTagsId ;
+
+                array_push($sTags, $val);
+                
 
             }
 
         }
 
-        $sRest->tags = $sTags ;
+        $sRest->tags = implode(',', $sTags); 
+        $sRest->tagsId = $sAllTagdId ;
 
         $sRest->shortdescription = $req->shortdescription ;
         $sRest->description = $req->description ;
@@ -534,7 +546,8 @@ class RestaurantManagement extends Controller
                 'restaurants.price',
                 'restaurants.rating',
                 'restaurants.rating_link',
-                'restaurants.alternate_phone',                
+                'restaurants.alternate_phone',     
+                'restaurants.tagsId' ,       
                 DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
             )
             ->groupBy('restaurants.id',
@@ -584,6 +597,7 @@ class RestaurantManagement extends Controller
                     'restaurants.rating',
                     'restaurants.rating_link' ,
                     'restaurants.alternate_phone',  
+                    'restaurants.tagsId' ,  
                     
             )
     
@@ -647,8 +661,10 @@ class RestaurantManagement extends Controller
             $sCategoryName = DB::table('category')->whereIn('id',$req->categoryname)->select('name')->pluck('name')->toArray();
             $sCategoryName = implode(',',$sCategoryName)   ;
 
-             //! store tag id here
-            $sTags = implode(',',$req->tags) ;
+             //! store tag id here            
+            $sTagsId = implode(',',$req->tags) ;
+            $sTags = DB::table('fuud_tags')->whereIn('id', $req->tags)->select('tag_name')->pluck('tag_name')->toArray();
+
 
             //! add the tags here
             $sAddNewTags = $req->use_AddNew_Tag_btn  ;
@@ -685,6 +701,7 @@ class RestaurantManagement extends Controller
             $sRest->categoryname = $sCategoryName ;
 
             //! tags functioanlity here
+            $sAllTagdId = trim($sTagsId) ;
             if(isset($sAddNewTags) &&  isset($sAddNewTagInput) ){
 
                 foreach($tagsArray as $key => $val){
@@ -696,12 +713,16 @@ class RestaurantManagement extends Controller
                     $sResult = $sTagAdd->save() ;
                     $sNewTagsId = $sTagAdd->id ;
 
-                    $sTags = trim($sTags) . ',' . $sNewTagsId ;
+                    $sAllTagdId = trim($sAllTagdId) . ',' . $sNewTagsId ;
+                    array_push($sTags, $val);
+    
 
                 }
             }
 
-            $sRest->tags = $sTags ;
+            //! store tagsid and tagsname
+            $sRest->tags = implode(',', $sTags); 
+            $sRest->tagsId = $sAllTagdId ;
 
             $sRest->shortdescription = $req->shortdescription ;
             $sRest->description = $req->description ;
@@ -795,12 +816,11 @@ class RestaurantManagement extends Controller
                 if ($sRest->id) {
                     if ($req->hasFile('imagefile')) {
                    
-                    DB::table($this->RestImage)
-                        ->where('restroid', $sRestId)
-                        ->delete();
+                    // DB::table($this->RestImage)
+                    //     ->where('restroid', $sRestId)
+                    //     ->delete();
             
                     // Insert new images
-                    
                         foreach ($req->file('imagefile') as $image) {
                             $imagefileName = time() . "_" . $image->getClientOriginalName();
                             $sUploaded = $image->move(base_path('restaurantImages'), $imagefileName);
@@ -884,7 +904,7 @@ class RestaurantManagement extends Controller
                 //! get tags and categories
                 $sGetCat = CategoryManagementModel::whereIn('id' , explode(',',$sRest->categoryid))->get() ;
 
-                $sGetTag = TagsManagerModel::whereIn('id' , explode(',',$sRest->tags) )->select('tag_name' ,'id as tagId')->get() ;
+                $sGetTag = TagsManagerModel::whereIn('id' , explode(',',$sRest->tagsId))->select('tag_name' ,'id as tagId')->get() ;
 
 
                 //! ge tthe users marked list
@@ -902,11 +922,19 @@ class RestaurantManagement extends Controller
                                     ->leftJoin("fuud_registered_users as user", 'user.reg_user_id', '=', 'bok.user_id')
                                     ->where('user.rest_id' , $sId)
                                     ->count() ;
+
+                $sRestOtherImages =  DB::table($this->RestImage)->select('imgfile')->where('restroid'  , $sId)->get() ;
             
 
 
                 
                 $schedules = ShiftScheduleModel::with('timings')->where('restaurant_id' , $sId) ->get();
+
+                //! table show all list
+                $sGetTableList =  TableManagementModel::where('rest_id' , $sId)->count() ;
+
+                //! menu
+                $sMenuList = MenuModel::where('restroid' ,  $sId) ->get();
 
 
                     $sTimeArray = [] ;
@@ -933,6 +961,9 @@ class RestaurantManagement extends Controller
                     'timing'  =>  $sTimeArray ,
                     'couponsapplied' => $sGetCoupApplied ,
                     'totalBookingCount'  => $sGetTotalBookings ,
+                    'allTablesList'  => $sGetTableList ,
+                    'restOtherImages'  => $sRestOtherImages ,
+                    'menu'  => $sMenuList ,
                 ] ;
 
 
@@ -940,7 +971,7 @@ class RestaurantManagement extends Controller
                 return view('restaurant_info' , ['alldata' => $sRestData ]) ;
                 
             }catch(Exception $e){
-                echo  $e->getMessage();die;
+                // echo  $e->getMessage();die;
                 session(['msg' => 'Some Error Occured!!']);
             
                 ErrorLogger::logError($e->getMessage());
@@ -948,5 +979,38 @@ class RestaurantManagement extends Controller
         
 
         } 
+    }
+
+
+    //! remove the other image
+    public function removeRestaurantOtherImage(Request $req){
+              try{
+
+                $sRestId = isset($req->rest_id) ?  (int)$req->rest_id :  0 ;
+                $sImageName =  isset($req->img) ?  trim($req->img)  :  0 ;
+
+                $sRestModel = DB::table('restaurantimages') ;
+
+                if($sRestId > 0 && $sImageName != 0){
+                    // dd($sRestId , $sImageName) ;
+                    $sResult = $sRestModel->where('restroid' , $sRestId )->where('imgfile', $sImageName)->delete() ;
+
+
+                    if($sResult){
+                        return  response()->json(['status'=> true  , 'is_deleted' =>  true ]) ;
+                    }else{
+                        return  response()->json(['status'=> false , 'msg' => config('workflow.E!')]) ;
+                    }
+                }
+
+
+         
+
+                }catch(Exception $e){
+                    ErrorLogger::logError($e->getMessage());
+                    return  response()->json(['status'=> false , 'msg' => config('workflow.E2')]) ;
+
+
+            } 
     }
 }
