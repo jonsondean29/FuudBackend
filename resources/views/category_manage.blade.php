@@ -344,11 +344,11 @@
                                 let countrySelectedId = $('#countryId').val() ;
 
                                     const paramsData = {
-                                        id:Catgid ,
-                                        name    : catName.val() ,
-                                        desc : catDesc.val() ,
-                                        countryId:countryId.val() ,
-                                        _token:"{{csrf_token()}}"
+                                        id        : Catgid ,
+                                        name      : catName.val() ,
+                                        desc      : catDesc.val() ,
+                                        countryId : countryId.val() ,
+                                        _token    : "{{csrf_token()}}"
                                     };
 
 

@@ -31,12 +31,13 @@
                         <thead>
                           <tr>
                             <th>Sr No</th>
+                            <th>Restaurants</th>
                             <th>Coupon Code</th>
                             <th>Coupon Details</th>
                             <th>Coupon Discount</th>
                             <th>Start Date</th>
                             <th>End Date</th>
-
+                       
                             <th>Coupons Usage</th>
 							              <th>Actions</th>
                           </tr>
@@ -53,9 +54,34 @@
               </div>
 
 			  </div>
-          </div>
+      </div>
+
           <!-- Container-fluid Ends-->
-        </div>
+          <div class="modal fade" id="restaurantModel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Coupons Restaurant list</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="p-4 restaurantsMappedList ">
+
+                  </div>
+                  {{-- <ul>
+
+                  </ul> --}}
+                </div>
+                <div class="modal-footer">
+                  {{-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  <button type="button" class="btn btn-primary">Save changes</button> --}}
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+      </div>
         <!-- footer start-->
 
 @endsection
@@ -85,12 +111,21 @@
                       }
                         
                         let couponData =  response.data ;
+                        // console.log(couponData)
                         
                         couponTable.DataTable({
                            "scrollX": true ,
                             data: couponData ,
                             columns: [
                                 { data: null }, 
+                                {data : 'restaurants' ,
+                                  render :function(data,type,row){
+
+                                    let uniqueId = 'viewMappedRestaurants-' + row.id;
+                                    return `<span class='viewMappedRestaurants' id="${uniqueId}" >${data.length} <i class="fa fa-info-circle " id="${uniqueId}" style='cursor:pointer;' aria-hidden="true"></i></span>` ;
+                                  }
+
+                                },
                                 { data: 'code'}, 
                                 {
                                  data: 'details',
@@ -169,7 +204,7 @@
             })
     }
 
-    $('.viewCouponList').on('click' ,'.removeCouponList',(e)=>{
+                          $('.viewCouponList').on('click' ,'.removeCouponList',(e)=>{
                                const getId = e.target.dataset.id ;
                                
 
@@ -199,6 +234,38 @@
                                })
                           })
 
+
+        //! view mapped here
+        $('.viewCouponList').on('click' ,'.viewMappedRestaurants',(e)=>{
+                e.preventDefault();
+
+
+                let uniqueId = $(e.target).attr('id');
+              
+              // Find the corresponding data in the DataTable
+              let table = $('.viewCouponList').DataTable();
+              let rowData = table.rows().data().toArray().find(row => 'viewMappedRestaurants-' + row.id === uniqueId);
+
+              let templateCreate = '';
+
+                templateCreate += "<ul class='list-group'>";
+
+                // Loop through each element in rowData using $.each
+                $.each(rowData.restaurants, (index, val) => {
+                    templateCreate += `<li class="list-group-item">${val.name}</li>`;
+                });
+
+                templateCreate += '</ul>';
+
+
+                $('.restaurantsMappedList').empty();
+              $('.restaurantsMappedList').append(templateCreate);
+
+
+          $('#restaurantModel').modal('show');
+
+        })
+                          
 
 //! function  call here
     fetchAllCouponList() ;

@@ -117,7 +117,10 @@ Route::controller(RestaurantManagement::class)->group(function(){
     Route::get('fetch-restaurant-other-images', 'fetchRestaurantOtherImages')->name('rest.fetchRestaurantOtherImages');
     Route::get('restaurant-view-info', 'openIndividualRestuarantPage')->name('rest.individual_restuarant_info_page');
 
-    Route::delete('remove-restaurant-other-image', 'removeRestaurantOtherImage')->name('rest.remove_restaurant_other_image');
+    Route::post('remove-restaurant-other-image', 'removeRestaurantOtherImage')->name('rest.remove_restaurant_other_image');
+
+        
+    Route::get('fetch-restaurant-for-coupons', 'fetchRestaurantForCoupon')->name('rest.fetch_restaurant_for_coupons');
 
 })->middleware(SanitizeInput::class);
 
@@ -433,9 +436,9 @@ Route::controller(CommunityPostController::class)->group(function(){
     Route::get('view-all-community-post', 'fetchAllCommunityPosts' )->name('comm.fetch_all_community_post') ;
     Route::get('single-community-post', 'showSingleCoomunityPost' )->name('comm.single_community_post') ;
     Route::post('community-post-reply', 'saveComunityPostReply' )->name('comm.community_post_reply') ;
-
-    // Route::get('single-community-post', 'showSingleCoomunityPost' )->name('comm.') ;
-
+    Route::post('remove-community-post', 'removeComunityPost' )->name('comm.remove_community_post') ;
+    Route::post('remove-community-replies', 'removeComunityPostReply' )->name('comm.remove_community_reply') ;
+    
 
     
 })->middleware(SanitizeInput::class);
@@ -491,7 +494,7 @@ Route::controller(MenuController::class)->group(function(){
     Route::post('upload-restaurant-menu', 'uploadRestaurantMenu' )->name('menu.upload_restaurant_menu') ;
     Route::get('view-restaurant-menu', 'viewRestaurantMenu' )->name('menu.view_restaurant_menu_list') ;
     Route::get('fetch-restaurant-menu', 'fetchRestaurantMenu' )->name('menu.fetch_menu_list') ;
-    Route::delete('menu-restaurant-menu', 'menuRestaurantMenu' )->name('menu.remove_menu_data') ;
+    Route::post('menu-restaurant-menu', 'menuRestaurantMenu' )->name('menu.remove_menu_data') ;
     Route::get('download-restaurant-menu-file', 'downloadRestMenuFile' )->name('menu.download_restaurant_file') ;
 
     

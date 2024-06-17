@@ -30,7 +30,6 @@ class CheckSessionManager
                 'reserv.book_enduser_guest' ,
                 'reserv.fetch_rest_using_slug' ,
                 'reserv.check_end_user_registration' ,
-               // 'sess.remove-session-messages'
                'coupons.fetch_mapped_restaurants_coupons' ,
             ];
             

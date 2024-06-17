@@ -37,11 +37,11 @@ class TableManagement extends Controller
 
         try{
                 $sDeleted =  '1' ;
-              
+            //   dd($req->all());
                 
                 $req->merge(['added_by' => session('customer_id')]);
                 $req->merge(['deleted' => $sDeleted ]);
-              //  dd($req->all()) ;
+
 
                 //! store table data here 
                 $sTab = new TableManagementModel() ;
@@ -50,21 +50,24 @@ class TableManagement extends Controller
 
                 if($sId){
 
+                    $sBokLog  =  BookingLogsModel::where('rest_id' ,  $req->rest_id )->first()  ;
+                    
+                    if($sBokLog){
+                        $maxCover = (int)$req->max_cover;
+
+                        $sBokLog->total_seats += $maxCover;
+
+                        $sBokLog->avail_seats = $sBokLog->total_seats - $sBokLog->busy_seats;
+                        $sBokLog->added_by =    session('customer_id') !== null ?  session('customer_id') : 0 ;
+                        $sBokLog->updated_by =  session('customer_id') !== null ?  session('customer_id') : 0 ;
+                        $sBokLog->updated_ip =   $req->ip()  ;
+                        $sBokLog->Save() ;
+
+                    }
                     //! if table create then add the occupied status
-                    // $sAddTableOccupy = DB::table('restaurant_tables_occupied_status')
-                    //     ->insert(
-                    //         [
-                    //             'rest_id' => $req->rest_id ,
-                    //             'table_id' => $sId->id ,
-                    //             'is_occupied' => '0' ,
-                    //             'added_by'  => session('customer_id') ,
-                    //             'deleted' => '0'
-                    //         ]
-                    //         ) ;
-                    // if($sAddTableOccupy ){
                          session(['msg' => config('workflow.S1')]) ;
                          return redirect()->back() ;
-                    //  }
+         
                 }
                 
                 else{

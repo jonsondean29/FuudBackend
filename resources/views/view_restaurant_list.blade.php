@@ -137,138 +137,141 @@
                     data:{ownerId:ownerid,  catId:categoryid} ,
                     dataType: 'json',
                       success: function(data) {
+
                         if ($.fn.DataTable.isDataTable(restaurantTable)) {
                               restaurantTable.DataTable().destroy();
                           }
                         
-                         console.log("Test " ,data)
+                        //  console.log("Test " ,data)
                       
                         
+                      if(data){
                         restaurantTable.DataTable({
 
-                              // "scrollX": true,
-                              // "pagingType": "full_numbers" ,
-                               data: data,
-                               "autoWidth": true,
-                        "columnDefs": [
-                            { "className": "dt-wrap", "targets": "_all" } 
-                        ],
-                        columns: [
-                          
-                            { data: null },
-                            { data: 'docuntry' ,
-                              render: function(data,type,row){
-                                return  data.toUpperCase() ;
-                              }
+                                    // "scrollX": true,
+                                    // "pagingType": "full_numbers" ,
+                                    data: data,
+                                    "autoWidth": true,
+                                    "columnDefs": [
+                                        { "className": "dt-wrap", "targets": "_all" } 
+                                    ],
+                              columns: [
+                                
+                                  { data: null },
+                                  { data: 'docuntry' ,
+                                    render: function(data,type,row){
+                                      return  data.toUpperCase() ;
+                                    }
 
-                             },  
-                            { data: 'name' }, 
-                            { data: `${'phone' ? 'phone' : "N/A"}` },
-                            // { data: 'categoryname' },
-                            // { data: 'tagNames' },
-                            // { data: 'shortdescription'  ,
+                                  },  
+                                  { data: 'name' }, 
+                                  { data: `${'phone' ? 'phone' : "N/A"}` },
+                                  // { data: 'categoryname' },
+                                  // { data: 'tagNames' },
+                                  // { data: 'shortdescription'  ,
 
-                            // render: function (data, type, row) {
-                            //       let maxWords =  20 ;
-                            //       if (data.length > 0) {
-                            //           const words = data.split(' ');
-                            //           const shortDescription = words.slice(0, maxWords).join(' ');
-                                    
-                            //           if (words.length > maxWords) {
+                                  // render: function (data, type, row) {
+                                  //       let maxWords =  20 ;
+                                  //       if (data.length > 0) {
+                                  //           const words = data.split(' ');
+                                  //           const shortDescription = words.slice(0, maxWords).join(' ');
+                                          
+                                  //           if (words.length > maxWords) {
 
-                            //               return shortDescription + "...";
-                            //             } else {
-                            //               return data;
-                            //             }
-                            //       }else{
-                                    
-                            //         if(data != '' || data != null){
-                            //           return 'N/A' ;
-                            //         }
-                                   
-                            //       }
+                                  //               return shortDescription + "...";
+                                  //             } else {
+                                  //               return data;
+                                  //             }
+                                  //       }else{
+                                          
+                                  //         if(data != '' || data != null){
+                                  //           return 'N/A' ;
+                                  //         }
+                                        
+                                  //       }
 
-                            //     }
-                            // },
-                            // { 
-                            //   data: 'description',
-                            //   render: function (data, type, row) {
-                            //       let maxWords =  10 ;
-                            //       if (data.length > 0) {
-                            //           const words = data.split(' ');
-                            //           const shortDescription = words.slice(0, maxWords).join(' ');
-                                    
-                            //           if (words.length > maxWords) {
+                                  //     }
+                                  // },
+                                  // { 
+                                  //   data: 'description',
+                                  //   render: function (data, type, row) {
+                                  //       let maxWords =  10 ;
+                                  //       if (data.length > 0) {
+                                  //           const words = data.split(' ');
+                                  //           const shortDescription = words.slice(0, maxWords).join(' ');
+                                          
+                                  //           if (words.length > maxWords) {
 
-                            //               return shortDescription + "...";
-                            //             } else {
-                            //               return data;
-                            //             }
-                            //       }else{
-                                    
-                            //         if(data != '' || data != null){
-                            //           return 'N/A' ;
-                            //         }
-                                   
-                            //       }
+                                  //               return shortDescription + "...";
+                                  //             } else {
+                                  //               return data;
+                                  //             }
+                                  //       }else{
+                                          
+                                  //         if(data != '' || data != null){
+                                  //           return 'N/A' ;
+                                  //         }
+                                        
+                                  //       }
 
-                            //     }
-                            // },
-                            // { data: 'location' },
-                            // { data: `${'address_1'  ? 'address_1' : "N/A"}` },
-                            // { data: `${'address_2'  ? 'address_2' : "N/A"}` },
-                            // { data: 'docuntry' },
-                            // { data: 'state' },
-                            // { data: 'city' },
-                            // { data: 'pincode' },
-                            // { data: 'lat' },
-                            // { data: 'lng' },
-                            // { data: 'fblink' },
-                            // { data: 'instalink' },
-                            // { data: 'rating' },
-                            // { data: 'totreviews' },
-                            // { data: 'barcode' },
-                            { data: 'slug' },
-                            // {data:`${'isactive' == 1 ? "Yes" : "No"}`},
-                            // {data:'isactive'},
-                            // {
-                            //       data: 'mainimg',
-                            //       name: 'mainimg',
-                            //       render: function (data, type, full, meta) {
-                            //           return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
-                            //           // return `<img src="assets/'restaurantImages/${data}" class="img-fluid">`;
-                            //       }
-                            //   },
-                            { 
-                                data: 'id',
-                                render: function (data, type, row) {
-                                    return `<ul class="action justify-content-center gap-2"> 
-                                      <li class="btn btn-dark btn-xs  restaurantOpenTableManager"  data-id=${data} > <i class="fa fa-chair" style="cursor:pointer;"  data-id=${data}></i>
-                                      </li>
-                                      <li class="btn btn-warning btn-xs  restaurantOpenHoursBtn"  data-id=${data} ><i class="fa fa-clock" style="cursor:pointer;"  data-id=${data}></i>
-                                      </li>
-                                      
-                                      <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
-                                      </li>
-                                      <li class="btn btn-success btn-xs updateRestList" data-id=${data}><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt "></i>
-                                      </li>
-                                      <li class="btn btn-danger btn-xs removeRestList"  data-id=${data} ><i class="icon-trash " style="cursor:pointer;"  data-id=${data}></i>
-                                      </li>
-                                    </ul>` ;
-                                } 
-                            }
-                        ],
-                        "paging": true,
-                        "info": true,
-                        "language": {
-                            "emptyTable": "No data available"
-                        },
-                        "fnRowCallback": function(nRow, aData, iDisplayIndex) {
-                            // Dynamically generate Sr No
-                            $("td:first", nRow).html(iDisplayIndex + 1);
-                            return nRow;
-                        },
+                                  //     }
+                                  // },
+                                  // { data: 'location' },
+                                  // { data: `${'address_1'  ? 'address_1' : "N/A"}` },
+                                  // { data: `${'address_2'  ? 'address_2' : "N/A"}` },
+                                  // { data: 'docuntry' },
+                                  // { data: 'state' },
+                                  // { data: 'city' },
+                                  // { data: 'pincode' },
+                                  // { data: 'lat' },
+                                  // { data: 'lng' },
+                                  // { data: 'fblink' },
+                                  // { data: 'instalink' },
+                                  // { data: 'rating' },
+                                  // { data: 'totreviews' },
+                                  // { data: 'barcode' },
+                                  { data: 'slug' },
+                                  // {data:`${'isactive' == 1 ? "Yes" : "No"}`},
+                                  // {data:'isactive'},
+                                  // {
+                                  //       data: 'mainimg',
+                                  //       name: 'mainimg',
+                                  //       render: function (data, type, full, meta) {
+                                  //           return `<img src="{{ asset('restaurantImages/${data}')}}" class="img-fluid">`;
+                                  //           // return `<img src="assets/'restaurantImages/${data}" class="img-fluid">`;
+                                  //       }
+                                  //   },
+                                  { 
+                                      data: 'id',
+                                      render: function (data, type, row) {
+                                          return `<ul class="action justify-content-center gap-2"> 
+                                            <li class="btn btn-dark btn-xs  restaurantOpenTableManager"  data-id=${data} > <i class="fa fa-chair" style="cursor:pointer;"  data-id=${data}></i>
+                                            </li>
+                                            <li class="btn btn-warning btn-xs  restaurantOpenHoursBtn"  data-id=${data} ><i class="fa fa-clock" style="cursor:pointer;"  data-id=${data}></i>
+                                            </li>
+                                            
+                                            <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
+                                            </li>
+                                            <li class="btn btn-success btn-xs updateRestList" data-id=${data}><i data-id=${data}  style="cursor:pointer;" class="icon-pencil-alt "></i>
+                                            </li>
+                                            <li class="btn btn-danger btn-xs removeRestList"  data-id=${data} ><i class="icon-trash " style="cursor:pointer;"  data-id=${data}></i>
+                                            </li>
+                                          </ul>` ;
+                                      } 
+                                  }
+                              ],
+                              "paging": true,
+                              "info": true,
+                              "language": {
+                                  "emptyTable": "No data available"
+                              },
+                              "fnRowCallback": function(nRow, aData, iDisplayIndex) {
+                                  // Dynamically generate Sr No
+                                  $("td:first", nRow).html(iDisplayIndex + 1);
+                                  return nRow;
+                              },
                           })
+                        }
 
 
                             //!  updateRestList  restuarnt from list

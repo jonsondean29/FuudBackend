@@ -29,15 +29,35 @@
                 <div class="card">
                     <div class="card-body">
 
-                        <form>
+                        <form id='addcountryData'>
                             <div class="row">
 
                                 <div class="col-sm-6">
                                     <div class="mb-3">
-                                        <label for="country_name" class="form-label">Country Name <span
+                                        <label for="country_name" class="form-label">Country Name<span
                                                 class="required-indicator">*</span></label>
                                         <input class="form-control" type="text" placeholder="Enter country"
                                             name="country_name" id='country_name'>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <label for="short_name" class="form-label">Country ShortName<span
+                                                class="required-indicator">*</span></label>
+                                        <input class="form-control" type="text" placeholder="Enter ShortName"
+                                            name="short_name" id='short_name'>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="mb-3">
+                                        <div class="file-upload-wrapper">
+                                            <label for="flagimg" class="form-label">Flag <p style='display:inline;' id='flag_update'><span
+                                                    class="required-indicator">*</span></p></label>
+                                            <input class="form-control" type="file" 
+                                                name="flagimg" id='flagimg'  accept=".png, .jpg, .jpeg, .gif" required>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -77,7 +97,9 @@
                                         <thead>
                                             <tr>
                                                 <th>Sr No</th>
-                                                <th>Country Name </th>
+                                                <th>Country Name</th>
+                                                <th>Short Name</th>
+                                                <th>Flag</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -115,11 +137,40 @@
             $('#addCountry').click((e) => {
                 e.preventDefault() ;
                 let countryName =  $('#country_name').val() ;
+                let shortName = $('#short_name').val() ;
+                let flagImg = $('#flagimg')[0].files[0];
+
+                let form = document.getElementById('addcountryData');
+                let formData = new FormData(form);
+
+                
                 
                     if(countryName == ''){
                         NotifyMsg(`Country Name Cannot Be Empty` , 3200) ;
-                        return ;
+                        return false ;
                     }
+
+                     
+                    if(shortName == ''){
+                        NotifyMsg(`Short Name Cannot Be Empty` , 3200) ;
+                        return false ;
+                    }
+
+
+                    if(flagImg == '' || flagImg == undefined || flagImg == null){
+                        NotifyMsg(`Please choose a flag img` , 3200) ;
+                        return false ;
+                    }
+
+                       // Check the file type
+                       let validTypes = ['image/png', 'image/jpeg', 'image/gif'];
+                       if (!validTypes.includes(flagImg.type)) {
+                            NotifyMsg('Invalid Image type. Please select a PNG, JPG, or GIF image.' , 3200);
+                            return false ;
+                        }
+
+
+                    
 
                    const params = {
                         cntName: countryName ,
@@ -130,7 +181,7 @@
                         let Data = response.data ;
                         let isDuplicate = Data.is_duplicate ;
 
-                        console.log(response.data)
+                        // console.log(response.data)
                         
                         if(Data.status && isDuplicate){
                             NotifyMsg('Duplicate Country Found . Please add Different' , 3500) ;
@@ -138,15 +189,27 @@
                         }
 
                         if(Data.status && !isDuplicate ){
+
+                            formData.append('countryName' , countryName);
+                            formData.append('shortName' , shortName);
+                            formData.append('flagimg' , flagImg);
+                            formData.append('_token' , "{{csrf_token()}}");
+
                             $.ajax({
                                 type: "POST" ,
                                 url: "{{route('country.add_country_names')}}" ,
-                                data: {countryName: countryName  ,  _token:"{{csrf_token()}}"} ,
+                                data:  formData ,
+                                contentType: false,
+                                processData: false,
                                 success:(data) => {
                                     if(data.status){
-                                            $('#country_name').val('')  ;
+                                            // $('#country_name').val('')  ;
                                             NotifyMsg("Country Added Successfully" ) ;
-                                            fetchCountryNameList() ;
+                                            // fetchCountryNameList() ;
+
+                                            setTimeout(()=>{
+                                                window.location.href = "{{route('country.open_country')}}"
+                                            } , 3000) ;
                                             
                                     }
 
@@ -188,6 +251,12 @@
                         columns: [
                             { data: null }, 
                             { data: 'country_name' }, 
+                            { data: 'short_name' }, 
+                            { data: 'flagimg' ,
+                                render: function(data,type , row){
+                                    return `<img src="{{ config('workflow.flgaurl') }}${data}" class='img-thumbnail' />`;
+                                }
+                             }, 
 
                             { 
                                 data: 'id',
@@ -249,6 +318,14 @@
                 $('#addCountry').show();
                 $('#updateCountry').hide();
                 catName.val('') ;
+                $('#short_name').val('') ;
+                $('#flagimg').val('') ;
+
+                
+                $('#flag_update').empty() ;
+                $('#flag_update').append('<span class="required-indicator">*</span>')
+                $('#flagimg').prop('required', true);
+
 
         })
         let updateBurttonClickable = false ;
@@ -261,19 +338,38 @@
                                 e.preventDefault() ;
 
                                 let catName =  $('#country_name') ;
+                                let shortName = $('#short_name').val() ;
+                                let flagImg = $('#flagimg')[0].files[0];
+
+                                let form = document.getElementById('addcountryData');
+                                let formData = new FormData(form);
 
 
-                                    const paramsData = {
-                                        id:Catgid ,
-                                        name    : catName.val() ,
-                                        _token:"{{csrf_token()}}"
-                                    };
+
 
 
                                         if(catName.val() == ''){
                                                 NotifyMsg(`Country Name Cannot Be Empty` , 3500) ;
                                                 return ;
                                             }
+
+                                        
+                                            if(shortName == ''){
+                                                NotifyMsg(`Short Name Cannot Be Empty` , 3200) ;
+                                                return false ;
+                                            }
+
+
+                                            if( flagImg != undefined){
+                                                    // Check the file type
+                                                    let validTypes = ['image/png', 'image/jpeg', 'image/gif'];
+                                                    if (!validTypes.includes(flagImg.type)) {
+                                                            NotifyMsg('Invalid Image type. Please select a PNG, JPG, or GIF image.' , 3200);
+                                                            return false ;
+                                                        }
+                                            }
+
+                                       
 
                                             const params = {
                                                 catid : catResdata.id ,
@@ -298,7 +394,23 @@
                                                                 } 
 
                                                                 if(Data.status && !isDuplicate){
-                                                                    axios.post("{{route('country.modify_country_data')}}",  paramsData )
+
+                                                                    formData.append('id' , catResdata.id);
+                                                                    formData.append('countryName' , catName.val());
+                                                                    formData.append('shortName' , shortName);
+                                                                    formData.append('flagimg' , flagImg);
+                                                                    formData.append('_token' , "{{csrf_token()}}");
+
+                                                                    // const paramsData = {
+                                                                    //     formData
+                                                                    // };
+
+
+                                                                    axios.post("{{route('country.modify_country_data')}}",  formData ,{
+                                                                        headers: {
+                                                                                'Content-Type': 'multipart/form-data'
+                                                                            }
+                                                                    })
                                                                         .then(response => {
 
                                                                             //  console.log(response.data)
@@ -312,7 +424,7 @@
                                                                                     // fetchCountryNameList() ;
 
                                                                             setTimeout(() => {
-                                                                                    location.reload() ;
+                                                                                location.reload(true);
                                                                             }, 2100 ) ;
                                                                             }
 
@@ -348,15 +460,18 @@
                             catResdata =  catResdata.data[0] ;
 
                             let catName =  $('#country_name') ;
+                            let shortName =  $('#short_name') ;
 
                             $('#addCountry').hide();
                             $('#updateCountry').show();
                             catName.val(catResdata.country_name) ;
+                            shortName.val(catResdata.short_name)
                           
 
-                            console.log(catResdata)
 
-
+                            $('#flag_update').empty() ;
+                            $('#flag_update').text('(Or , Upload new Flag Image)');
+                            $('#flagimg').prop('required', false);
                             updateTheCategoryData(catResdata , cId) ;
                             
 

@@ -137,4 +137,56 @@ class CommunityPostController extends Controller
         }
     }
 
+    //! remove the community
+    public function removeComunityPost(Request $req){
+        try{
+
+            $sId = isset($req->comId) ? (int)$req->comId : 0 ;
+
+
+            if($sId > 0){
+                    $sCom = CommunityPostModel::where('id' , $sId)->delete() ;
+
+                    if($sCom){
+                        return response()->json(['status' => true ]) ;
+                    }else{
+                        return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+                    }
+            }
+
+
+            }catch(Exception $e){
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+
+            }
+
+    }
+
+    public function removeComunityPostReply(Request $req){
+        try{
+
+            $sId = isset($req->replyId) ? (int)$req->replyId : 0 ;
+
+
+            if($sId > 0){
+                    $sCom = CommunityReplyModel::where('id' , $sId)->delete() ;
+
+                    if($sCom){
+                        return response()->json(['status' => true]) ;
+                    }else{
+                        return response()->json(['status' => false , 'msg' => config('workflow.E1')]) ;
+                    }
+            }
+
+
+            }catch(Exception $e){
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+
+            }
+
+    }
+
+
 }

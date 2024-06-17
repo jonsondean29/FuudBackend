@@ -245,7 +245,7 @@
                                $('#spinner-container').show() ;
                               
                                $.ajax({
-                                type:"DELETE" ,
+                                type:"POST" ,
                                 url:"{{route('menu.remove_menu_data')}}" ,
                                 data:{id: getId ,_token : "{{ csrf_token()}}" } ,
                                  success:(data)=>{

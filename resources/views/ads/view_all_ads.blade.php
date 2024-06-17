@@ -83,9 +83,9 @@
                         </button> --}}
                     </div>
                     <div class="modal-body">
-                        <ol id="restaurantsList" class="p-2 m-2 list-group">
+                        <ul id="restaurantsList" class="p-2 m-2 list-group">
                             <!-- Restaurant names will be appended here -->
-                        </ol>
+                        </ul>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -396,7 +396,7 @@
                     $('#restaurantsList').empty() ;
 
                         $.each(rest, (index,val) =>{
-                          let list =  `<li >${val.name}</li>` ;
+                          let list =  `<li class='list-group-item' >${val.name}</li>` ;
                               $('#restaurantsList').append(
                                 list
                               )

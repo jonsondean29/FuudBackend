@@ -38,6 +38,16 @@
                           @csrf
 
                           <div class="form-group">
+                            <div class="mb-3">
+                                <label for="country">Country <span
+                                        class="required-indicator">*</span></label>
+                                <select id='country' name='country' required>
+                                    <option value='0'>Choose Country</option>
+                                </select>
+                            </div>
+                        </div>
+
+                          <div class="form-group">
                             <label for="code">Choose All Restaurants </label>
                             <input type="checkbox"  data-toggle="toggle" data-onstyle="info" name='markAllRestaurants' id='markAllRestaurants'>
                           </div>
@@ -117,29 +127,52 @@
 <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
 <script>
   $(document).ready(()=>{
+    $('#country').select2() ;
+
+            const fetchCountryListHere = () =>{
+                $.ajax({
+                    url: "{{ route('country.fetch_country_list')}}",
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        // console.log(response)
+                        let catResdata = response.data ;
+                  
+
+                        let selector = $('#country') ;
+
+
+                        $.each(catResdata, function (index, item) {
+                            selector.append(
+                                    $("<option>", {
+                                        value: item.id,
+                                        text:  item.country_name.toUpperCase() ,
+                                    })
+                                );
+                            });
+
+                            // Set the selected option based on the catId
+                            selector.select2() ;
+                    }
+                
+                })
+
+            }
+
+            fetchCountryListHere() ;
+
 
 
             $('#couponForm').on('submit' ,() =>{
+              if($('#discount-type').val() === 'percent' ){
                 if($('#discount').val() > 100 ){
                     NotifyMsg("Discount Can't be More than 100%", 3500) ;
                     return false ;
                 }
+              }
             })
 
-            $('#markAllRestaurants').change(function() {
-                let isChecked =   $(this).prop('checked') ;
-                // console.log("sdfd " , isChecked ) ;
-                if(isChecked){
-                  $('#restroid').prop('disabled', true).trigger('change');
-                  $('#restroIdContainer').hide() ;
-                  $('#restroid').empty() ;
-                }else{
-                  $('#restroid').prop('disabled', false).trigger('change');
-                  $('#restroIdContainer').show() ;
-                  fetchRestaurant() ;
 
-                }
-            })
 
                   
         flatpickr("#startdate", {
@@ -166,14 +199,17 @@
     NotifyMsg(sessionMsg , 3200) ;
 
   //! append the restaurants added by customer
-   const fetchRestaurant = () =>{
+
+   const fetchRestaurant = (getCountryId=0) =>{
 
 
         $.ajax({
             type : "GET" ,
-            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+            url  : "{{ route('rest.fetch_restaurant_for_coupons')}}" ,
+            data : {country:getCountryId , _token:"{{{csrf_token()}}}"} ,
             success:(data)=>{
-                  //! Iterate over the received data and append options to select box
+              $('#restroid').empty();
+
                    $.each(data, function(index, item) {
                      $('#restroid').append($('<option>', {
                        value: item.id,
@@ -190,11 +226,38 @@
         })
    }
   
+            $('#markAllRestaurants').change(function() {
 
+              let getCountryId  = $('#country').val() ;
+                let isChecked =   $(this).prop('checked') ;
+
+                if(isChecked){
+                  $('#restroid').prop('disabled', true).trigger('change');
+                  $('#restroIdContainer').hide() ;
+                  $('#restroid').empty() ;
+        
+                }
+                if(isChecked == false){
+                  $('#restroid').prop('disabled', false).trigger('change');
+                  $('#restroIdContainer').show() ;
+
+                  // console.log(getCountryId);
+                  fetchRestaurant(getCountryId) ;
+
+                }
+            })
 
 
     //! functions call group
-     fetchRestaurant() ;
+    $('#country').on('change',(e)=>{
+      let getCountryId  = $(e.target).val() ;
+
+      if(getCountryId > 0)
+        fetchRestaurant(getCountryId) ;
+
+        
+    })
+
 
 
 

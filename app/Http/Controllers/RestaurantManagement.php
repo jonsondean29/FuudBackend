@@ -16,6 +16,7 @@ use App\Models\TagsManagerModel;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 
 class RestaurantManagement extends Controller
@@ -146,17 +147,40 @@ class RestaurantManagement extends Controller
         if(isset($req->use_third_party_check) &&  isset($req->use_third_party_booking) && $req->use_third_party_booking !== "" ){
              $sRest->use_third_party_check = 1 ;
              $sRest->use_third_party_book_url = isset($req->use_third_party_booking) ? $req->use_third_party_booking : NULL ;
+
+             $sRest->booking_url = $req->use_third_party_booking ;
+        }else{
+            $sRest->booking_url = config('workflow.booking_url') . "reservations/{$req->slug}" ;
+
         }
+
+        // booking_url
 
 
         if ($req->file('mainimg')) {
             $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
+			
+			
+							    //! store the image to other locations
+								$disk = 'restaurant';
+								$directory = '';
+								$uploadedFile = $req->file('mainimg');
+
+
             
-            $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
+           // $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+			
+								$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imageName);	
+							
+							
+							$sConstructImgPath = 'resources/restaurant/' . $imageName ;
+			
+
+
            
             
             if($sUploaded){
-                $sRest->mainimg = $imageName;
+                $sRest->mainimg = $sConstructImgPath;
             }
         }
 
@@ -172,21 +196,33 @@ class RestaurantManagement extends Controller
     
         //! add the multiple images here
         if($sRest->id){
-            if ($req->hasFile('imagefile')) {
-                foreach ($req->file('imagefile') as $image) {
-                    $imagefileName =  time()."_".$image->getClientOriginalName() ;
-                    $sUploaded  = $image->move(base_path('restaurantImages'), $imagefileName);
-                    
-                    if($sUploaded){
-                       $sImageTable =  DB::table("{$this->RestImage}")
-                                        ->insert([
-                                            'restroid' => $sRest->id ,
-                                            'imgfile' => $imagefileName ,
-                                            'createdon' => now() ,
-                                ]) ;
-                    }
-                    
-                }
+				if ($req->hasFile('imagefile')) {
+					foreach ($req->file('imagefile') as $image) {
+						$imagefileName =  time()."_".$image->getClientOriginalName() ;
+				
+
+									$disk = 'restaurant';
+									$directory = '';
+									$uploadedFile = $image ;
+
+
+						$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);	
+							
+							
+							$sConstructImgPath = 'resources/restaurant/' . $imagefileName ;
+
+					//	$sUploaded  = $image->move(public_path('restaurantImages'), $imagefileName);
+
+						if($sUploaded){
+						   $sImageTable =  DB::table("{$this->RestImage}")
+											->insert([
+												'restroid' => $sRest->id ,
+												'imgfile' => $sConstructImgPath ,
+												'createdon' => now() ,
+									]) ;
+						}
+
+					}
             }
         }
 
@@ -220,6 +256,8 @@ class RestaurantManagement extends Controller
             $sOwnerId = isset($req->ownerId)  ?  (int)$req->ownerId :  0;
             $sCatId = isset($req->catId)  ?   (int)$req->catId :  0;
 
+            $sCountryId =  isset($req->coutryId) ?  $req->coutryId :  0 ;
+
             $sRest = RestaurantManagementModel::query();
 
 
@@ -232,10 +270,20 @@ class RestaurantManagement extends Controller
             if($sOwnerId && $sOwnerId > 0){
                 $sRest->where('restaurants.added_by' , $sOwnerId ) ;
             } 
-            // dd($sCatId);
+            // dd($sOwnerId);
             //! category  filter here
             if ($sCatId && $sCatId > 0) {
                 $sRest->whereRaw("FIND_IN_SET(?, restaurants.categoryid)", [$sCatId]);
+            }
+
+            // dd($sCountryId) ;
+            if($sCountryId > 0){
+
+                    // $sCountry =  DB::table('countries')->where('id' , $sCountryId)->first() ;
+
+                    // $cName = $sCountry->country_name ;
+                    // $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
+                    $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($sCountryId)] ) ;
             }
     
 
@@ -347,6 +395,7 @@ class RestaurantManagement extends Controller
             
        
             if(session('parent_id') !== null){
+                // dd("asdasds");  
               
                $sUsersMappedRest =  DB::table('fuud_restaurant_users as users')
                         ->select( 'restaurants.*')
@@ -401,9 +450,11 @@ class RestaurantManagement extends Controller
                             'restaurants.deleted',
                             'restaurants.created_at',
                             'restaurants.updated_at',
+                            'restaurants.booking_url' ,
                             DB::raw('GROUP_CONCAT(tag.tag_name) as tagNames')
                         )
                         ->groupBy('restaurants.id',
+                        'restaurants.booking_url' ,
                                 'restaurants.name',
                                 'restaurants.added_by',
                                 'restaurants.categoryid',
@@ -449,6 +500,7 @@ class RestaurantManagement extends Controller
                         )
                         ->where('users.id' ,session('customer_id'))->get();
 
+
                 return  $sUsersMappedRest ;
             }       
            
@@ -456,7 +508,7 @@ class RestaurantManagement extends Controller
             return  $sResult ;
         }catch(Exception $e){
             session(['msg' => 'Some Error Occured!!']);
-            echo  $e->getMessage();die;
+            // echo  $e->getMessage();die;
             ErrorLogger::logError($e->getMessage());
             return false  ;
     
@@ -784,19 +836,34 @@ class RestaurantManagement extends Controller
                 if(isset($req->use_third_party_check) && isset($req->use_third_party_booking) && $req->use_third_party_booking !== "" ){
                     $sRest->use_third_party_check = 1 ;
                     $sRest->use_third_party_book_url = isset($req->use_third_party_booking) ? $req->use_third_party_booking : NULL ;
+
+                    $sRest->booking_url = $req->use_third_party_booking ;
                 }else{
                     $sRest->use_third_party_check = 0 ;
                     $sRest->use_third_party_book_url = NULL ;
+                    $sRest->booking_url = config('workflow.booking_url') . "reservations/{$req->slug}" ;
                 }
 
             
             if ($req->file('mainimg')) {
                 $imageName = time()."_".$req->file('mainimg')->getClientOriginalName() ;
+				
+				    //! store the image to other locations
+								$disk = 'restaurant';
+								$directory = '';
+								$uploadedFile = $req->file('mainimg');
+
+								// $imageName = $uploadedFile->getClientOriginalName();
+						$sUploaded = Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imageName);
+
+							$sConstructImgPath = 'resources/restaurant/' . $imageName ;
                 
-                $sUploaded = $req->mainimg->move(base_path('restaurantImages'), $imageName);
+                // $sUploaded = $req->mainimg->move(public_path('restaurantImages'), $imageName);
+
+
                 
                 if( $sUploaded){
-                    $sRest->mainimg = $imageName;
+                    $sRest->mainimg = $sConstructImgPath ;
                 }
                 
             }
@@ -823,12 +890,24 @@ class RestaurantManagement extends Controller
                     // Insert new images
                         foreach ($req->file('imagefile') as $image) {
                             $imagefileName = time() . "_" . $image->getClientOriginalName();
-                            $sUploaded = $image->move(base_path('restaurantImages'), $imagefileName);
-            
+       
+								$disk = 'restaurant';
+								$directory = '';
+								$uploadedFile = $image;
+
+								// $imageName = $uploadedFile->getClientOriginalName();
+							$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);	
+							
+							
+							$sConstructImgPath = 'resources/restaurant/' . $imagefileName ;
+
+							
+						//	 $sUploaded = $image->move(public_path('restaurantImages'), $imagefileName);
+
                             if ($sUploaded) {
                                 DB::table($this->RestImage)->insert([
                                     'restroid' => $sRestId,
-                                    'imgfile' => $imagefileName,
+                                    'imgfile' => $sConstructImgPath ,
                                     'createdon' => now() 
                                     
                                 ]);
@@ -1012,5 +1091,45 @@ class RestaurantManagement extends Controller
 
 
             } 
+    }
+
+    //! fetch restaurnt for coupon
+
+       //! fetch all the restaurant data list 47
+       public function fetchRestaurantForCoupon(Request $req){
+
+        try{
+            
+            //! owner and category id by filter 
+            $cID = isset($req->country)  ?  (int)$req->country :  0;
+
+            $sCountry =  DB::table('countries')->where('id' , $cID)->first() ;
+
+
+
+            $cName = $sCountry->country_name ;
+
+
+            $sRest = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)]) ;
+            
+            $sRest->select(
+                'id',
+                'name',
+            );
+
+
+            $sRest->orderBy('id', 'desc') ;
+
+            $sResult = $sRest->get();
+
+  
+
+            return  $sResult ;
+        }catch(Exception $e){
+
+            ErrorLogger::logError($e->getMessage());
+            return false  ;
+    
+        }
     }
 }

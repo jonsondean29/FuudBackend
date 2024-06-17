@@ -187,18 +187,18 @@ table.dataTable.no-border thead th {
             </div>
 			  </div>
 
-            <h4 class='alert alert-secondary' id='favListContainerTag'>Favorites</h4>
+            <h4 class='alert alert-info' id='favListContainerTag'>Favorites</h4>
             <div class="row" id='favListContainer'>
                     
             </div> 
 
 
-            <h4 class='alert alert-primary' id='beenListContainerTag'>Been To List</h4>
+            <h4 class='alert alert-info' id='beenListContainerTag'>Been To List</h4>
             <div class="row" id='beenListContainer'>
                   
             </div> 
 
-            <h4 class='alert alert-warning' id='tryListContainerTag'>Try  List</h4>
+            <h4 class='alert alert-info' id='tryListContainerTag'>Try  List</h4>
             <div class="row" id='tryListContainer'>
 
             </div> 

@@ -23,7 +23,9 @@ class CouponsController extends Controller
     public function registerCouponsRestaurantData(Request $req){
 
         try{
-            
+
+            // $req->noofusage = empty($req->noofusage) ? 0 : $req->noofusage;
+
 
             $sValidatedData = $req->validate([
                 'code' => 'required|string|max:255',
@@ -32,13 +34,18 @@ class CouponsController extends Controller
                 'startdate' => 'required|date',
                 'enddate' => 'required|date',
                 'discount'  => 'required|integer' ,
-                'noofusage' =>  'required|integer' ,
+                'noofusage' =>  'nullable' ,
                 'discounttype'  => 'required|string' ,
                 'markAllRestaurants' => 'nullable' ,
                 'type'  => 'nullable' ,
+                'country'  => 'required|integer'
 
             ]);
+  
 
+            if($sValidatedData['noofusage'] == '' || empty($sValidatedData['noofusage']) ){
+                $sValidatedData['noofusage'] =  0 ;
+            }
             
             $sGetallRestroid = [] ;
 
@@ -56,6 +63,7 @@ class CouponsController extends Controller
             }
 
 
+
             $sValidatedData['restroid'] =  0 ;
 
             $sValidatedData['created_by'] = session('customer_id') ;
@@ -68,7 +76,13 @@ class CouponsController extends Controller
             if($sResult){
                 
                 if(isset($sValidatedData['markAllRestaurants']) && $sValidatedData['markAllRestaurants'] === 'on' ){
-                    $sGeAllRest  = RestaurantManagementModel::pluck('id')->toArray();
+
+                    //! get restaurant on country
+                    $cID = (int)$sValidatedData['country'] ;
+                    $sCountry =  DB::table('countries')->where('id' , $cID)->first() ;
+                    $cName = $sCountry->country_name ;
+
+                    $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
 
                     foreach ($sGeAllRest as $key => $value) {
                             $sAdd = DB::table("{$this->sCouponMapping}")
@@ -129,24 +143,28 @@ class CouponsController extends Controller
                             ->leftJoin('couponsuses', 'coupons.id', '=', 'couponsuses.couponid')
                             ->leftJoin('fuud_registered_users as  user_details', 'user_details.reg_user_id', '=', 'couponsuses.userid')
                             ->select('coupons.*', DB::raw('COUNT(couponsuses.couponid) as coupon_uses'))
-                            ->groupBy('coupons.id', 'coupons.details', 'coupons.code' ,'coupons.startdate' , 'coupons.enddate' ,'coupons.type' ,'coupons.restroid' ,
+                            ->groupBy('coupons.id', 'coupons.country' ,'coupons.details', 'coupons.code' ,'coupons.startdate' , 'coupons.enddate' ,'coupons.type' ,'coupons.restroid' ,
                             'coupons.all_restro_selected' , 'coupons.minorderamt' , 'coupons.maxdiscountamt' ,'coupons.discount' ,'coupons.discounttype'  ,
                             'coupons.createdon' ,  'coupons.isactive'  ,'coupons.noofusage' , 'coupons.created_by'  , 'coupons.updatedon' , 'coupons.created_at' ,'coupons.updated_at'
                             ) 
-                            ->orderBy('coupons.startdate', 'desc')
+                            ->orderBy('coupons.id', 'desc')
                             ->get();
 
-                        // foreach ($sFetchCoupons as $coupon) {
-                            
-                        //     $couponId = $coupon->id;
-                        //     $couponCode = $coupon->code;
-                        //     $couponUses = $coupon->coupon_uses;
                         
-                        // }
 
-                              
+                        foreach ($sFetchCoupons as $coupon) {
+                            
+                            $sCouponId = (int)$coupon->id;
+                            $sCouponsRest = DB::table('couponforrestaurant as coupon')
+                                            ->leftJoin('restaurants as rest' , 'rest.id','=' , 'coupon.restaurantid')
+                                            ->select('rest.name' ,'coupon.restaurantid','coupon.couponId')
+                                            ->where('coupon.couponId' , $sCouponId )
+                                            ->get() ;
+                            $coupon->restaurants = $sCouponsRest ;
+                        
+                        }
 
-            // $Result = $sFetchCoupons->orderBy('coupons.startdate', 'desc') ;
+
 
             // dd($sFetchCoupons) ;
 
@@ -246,10 +264,11 @@ class CouponsController extends Controller
                 'startdate' => 'required|date',
                 'enddate' => 'required|date',
                 'discount'  => 'required' ,
-                'noofusage' =>  'required|integer' ,
+                'noofusage' =>  'nullable' ,
                 'discounttype'  => 'required|string' ,
                 // 'markAllRestaurants' => 'nullable' ,
                 'type'  => 'nullable' ,
+                'country'  => 'required|integer'
                
             ]);
             
@@ -257,11 +276,20 @@ class CouponsController extends Controller
 
             // dd($sValidatedData['markAllRestaurants']) ;
             $sMarkAllRestaurants = $req->markAllRestaurants ;
+            // dd($sMarkAllRestaurants);
+
+            
+            
+            if($sValidatedData['noofusage'] == '' || empty($sValidatedData['noofusage']) ){
+                $sValidatedData['noofusage'] =  0 ;
+            }
 
             if(isset($sValidatedData['restroid'])){
                 $sGetallRestroid =  $sValidatedData['restroid'] ;
             }
             // dd($sGetallRestroid) ;
+
+            
 
             if($sValidatedData['noofusage'] == 0){
                 $sValidatedData['type'] =  'unlimited' ;
@@ -269,6 +297,8 @@ class CouponsController extends Controller
 
             if(isset($sMarkAllRestaurants) && $sMarkAllRestaurants  === 'on' ){
                 $sValidatedData['all_restro_selected'] =  '1' ;
+            }else{
+                $sValidatedData['all_restro_selected'] =  '0' ;
             }
 
 
@@ -285,8 +315,16 @@ class CouponsController extends Controller
 
                 $sDeleteOldMapping =  DB::table($this->sCouponMapping)->where('couponId' , $sId )->delete();
                 
-                if( isset($sMarkAllRestaurants)){
-                    $sGeAllRest  = RestaurantManagementModel::pluck('id')->toArray();
+                if(isset($sMarkAllRestaurants) && $sMarkAllRestaurants  === 'on' ){
+
+                             //! get restaurant on country
+                             $cID = (int)$sValidatedData['country'] ;
+                             $sCountry =  DB::table('countries')->where('id' , $cID)->first() ;
+                             $cName = $sCountry->country_name ;
+
+                             $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
+
+                    // $sGeAllRest  = RestaurantManagementModel::pluck('id')->toArray();
 
                     foreach ($sGeAllRest as $key => $value) {
                             $sAdd = DB::table("{$this->sCouponMapping}")
@@ -332,18 +370,18 @@ class CouponsController extends Controller
 
             // dd($sRestID) ;
 
-            $usageCounts = DB::table('couponsuses')
-                ->select('rc.couponId', 'rc.restaurantid', DB::raw('COUNT(couponsuses.id) as usage_count'))
-                ->leftJoin("{$this->sCouponMapping} as rc", 'couponsuses.restroid', '=', 'rc.restaurantid')
-                ->groupBy('rc.couponId', 'rc.restaurantid');
+            // $usageCounts = DB::table('couponsuses')
+            //     ->select('rc.couponId', 'rc.restaurantid', DB::raw('COUNT(couponsuses.id) as usage_count'))
+            //     ->leftJoin("{$this->sCouponMapping} as rc", 'couponsuses.restroid', '=', 'rc.restaurantid')
+            //     ->groupBy('rc.couponId', 'rc.restaurantid');
 
             // Main query
             $sGetAllCoupons = CouponsModel::leftJoin("{$this->sCouponMapping} as rc", 'rc.couponId', '=', 'coupons.id')
-                            ->leftJoin('couponsuses as cuses', 'cuses.restroid', '=', 'rc.restaurantid')
+                            // ->leftJoin('couponsuses as cuses', 'cuses.restroid', '=', 'rc.restaurantid')
                             ->where('rc.restaurantid', $sRestID)
                             ->whereDate('coupons.startdate', '<=', Carbon::now())
                             ->whereDate('coupons.enddate', '>=', Carbon::now())
-                            ->where('coupons.noofusage', '>', 0)
+                            // ->where('coupons.noofusage', '>', 0)
                             ->select(
                                 'rc.restaurantid',
                                 'coupons.id',
@@ -358,6 +396,8 @@ class CouponsController extends Controller
                             )
                             ->distinct()
                             ->get();
+
+                            // dd($sGetAllCoupons) ;
 
 
                 if($sGetAllCoupons){

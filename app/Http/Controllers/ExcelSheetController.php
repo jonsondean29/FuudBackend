@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class ExcelSheetController extends Controller
@@ -90,13 +91,12 @@ class ExcelSheetController extends Controller
         $sFileName = "Fuud_Booking_list_" . time() ;
         $sFullFileName  = $sFileName .'.xlsx'; 
         
-        // Save the spreadsheet to a file
-        $filePath = storage_path("app/excelFiles/{$sFullFileName}");
+        $fullFilePath = Storage::disk('excelpath')->path($sFullFileName);
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $writer->save($filePath);
+        $writer->save($fullFilePath);
         
         // Return a response with a download link
-        return response()->download($filePath, $sFullFileName);
+        return response()->download($fullFilePath, $sFullFileName);
     }
 
 
@@ -191,12 +191,12 @@ class ExcelSheetController extends Controller
         $sFullFileName  = $sFileName .'.xlsx'; 
         
         // Save the spreadsheet to a file
-        $filePath = storage_path("app/excelFiles/{$sFullFileName}");
+        $fullFilePath = Storage::disk('excelpath')->path($sFullFileName);
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $writer->save($filePath);
+        $writer->save($fullFilePath);
         
         // Return a response with a download link
-        return response()->download($filePath, $sFullFileName);
+        return response()->download($fullFilePath, $sFullFileName);
     }
 
 
@@ -294,12 +294,12 @@ class ExcelSheetController extends Controller
         $sFullFileName  = $sFileName .'.xlsx'; 
         
         // Save the spreadsheet to a file
-        $filePath = storage_path("app/excelFiles/{$sFullFileName}");
+        $fullFilePath = Storage::disk('excelpath')->path($sFullFileName);
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $writer->save($filePath);
+        $writer->save($fullFilePath);
         
         // Return a response with a download link
-        return response()->download($filePath, $sFullFileName);
+        return response()->download($fullFilePath, $sFullFileName);
     }
     
 }

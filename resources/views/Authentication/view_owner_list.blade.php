@@ -35,7 +35,7 @@
                             <th>Phone</th>
                             <th>Email</th>
                             <th>Bio</th>
-                            <th>Countr</th>
+                            <th>Country</th>
                             <th>State</th>
                             <th>Postal</th>
                             <th>Created On</th>

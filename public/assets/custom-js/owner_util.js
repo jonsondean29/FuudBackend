@@ -1,6 +1,6 @@
 function searchCountryStateCity(api, email, showAllCountry , routeName='') {
     $("#docuntry").select2();
-    $("#city").select2();
+    // $("#city").select2();
     $("#state").select2();
 
 
@@ -120,39 +120,39 @@ function searchCountryStateCity(api, email, showAllCountry , routeName='') {
                         //!===============================================
                         //!===============================================
                         //!===============================================
-                        $(document).on("change", "#state", (event) => {
-                            let getState = $(event.target).val();
-                            fetchAccessToken()
-                                .then(function (response) {
-                                    var accessToken = response.data.auth_token;
-                                    return fetchCity(accessToken, getState);
-                                })
-                                .then(function (response) {
-                                    let city = response.data;
-                                    console.log("city ", city);
-                                    $("#city").empty();
-                                    $("#city").append(
-                                        $("<option>", {
-                                            value: 0,
-                                            text: "Choose City",
-                                        })
-                                    );
+                        // $(document).on("change", "#state", (event) => {
+                        //     let getState = $(event.target).val();
+                        //     fetchAccessToken()
+                        //         .then(function (response) {
+                        //             var accessToken = response.data.auth_token;
+                        //             return fetchCity(accessToken, getState);
+                        //         })
+                        //         .then(function (response) {
+                        //             let city = response.data;
+                        //             console.log("city ", city);
+                        //             $("#city").empty();
+                        //             $("#city").append(
+                        //                 $("<option>", {
+                        //                     value: 0,
+                        //                     text: "Choose City",
+                        //                 })
+                        //             );
 
-                                    $.each(city, function (index, item) {
-                                        $("#city").append(
-                                            $("<option>", {
-                                                value: item.city_name,
-                                                text: item.city_name,
-                                            })
-                                        );
-                                    });
+                        //             $.each(city, function (index, item) {
+                        //                 $("#city").append(
+                        //                     $("<option>", {
+                        //                         value: item.city_name,
+                        //                         text: item.city_name,
+                        //                     })
+                        //                 );
+                        //             });
 
-                                    $("#city").select2();
-                                })
-                                .catch(function (error) {
-                                    console.error("Error:", error);
-                                });
-                        });
+                        //             $("#city").select2();
+                        //         })
+                        //         .catch(function (error) {
+                        //             console.error("Error:", error);
+                        //         });
+                        // });
                     })
                     .catch(function (error) {
                         console.error("Error:", error);
