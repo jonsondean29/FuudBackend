@@ -18,7 +18,7 @@ input:disabled {
         <div class="page-title">
             <div class="row">
                 <div class="col-6">
-                    <h3>Add Restaurants</h3>
+                    <h3>Add Open Hours</h3>
                 </div>
                         <div class="col-6">
                                 <ol class="breadcrumb">
@@ -28,7 +28,7 @@ input:disabled {
                                                href="assets/svg/icon-sprite.svg#stroke-home">
                                       </use>
                                        </svg></a></li>
-                                     <li class="breadcrumb-item active">Add Restaurants</li>
+                                     <li class="breadcrumb-item active">Add Open Hours</li>
                                 </ol>
                              </div>
                             </div>
@@ -294,13 +294,21 @@ input:disabled {
     //! call the notification method
     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
     NotifyMsg(sessionMsg) ;
-    console.log("msg " ,sessionMsg ) ;
 
   //! append the restaurants added by customer
    const fetchRestaurant = () =>{
 
         let getSelectedRestId =  @json($restId) ;
         getSelectedRestId = parseInt(getSelectedRestId) ;
+
+
+
+        if(sessionMsg != 0 || sessionMsg != '0'){
+         setTimeout(() => {
+            window.location.href= "{{route('time.view_aval_time')}}" ;
+            return false ;
+         }, 2000 );
+        }
 
         $.ajax({
             type : "GET" ,
@@ -329,6 +337,7 @@ input:disabled {
                         if(checkRestaurantExists.includes(getSelectedRestId)){
                             // console.log("id jhr " , getSelectedRestId) ;
                             $('#restaurant_id').val(getSelectedRestId) ;
+                            changeRestaurant(getSelectedRestId) ;
                         }else{
                             NotifyMsg(`<p style='font-size:0.7rem;'> Restaurant Hours Existed. Please Check in Available Time List </p> ` , 4500) ;
 
@@ -374,7 +383,7 @@ input:disabled {
 
            restId = restId != '' || restId != 0 ?  parseInt(restId) : 0 ;
           
-            console.log(restId);
+            // console.log(restId);
            changeRestaurant(restId) ;
         });
 

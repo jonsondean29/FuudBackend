@@ -373,6 +373,8 @@
                 $('#updateTags').hide();
                 tagName.val('') ;
 
+                $('#add-another-tag').show() ;
+
         })
         let updateBurttonClickable = false ;
         
@@ -385,6 +387,7 @@
 
                                 let tagName =  $('#tag_name') ;
                                 let parentId =  $('#parentid') ;
+                                
 
                                     const paramsData = {
                                         id:TagId ,
@@ -478,11 +481,13 @@
                             tagName.val(tagResdata.tag_name) ;
                            
 
-                            console.log(response.data)
+                            // console.log(response.data)
                             // parentid
 
                             $('#parentid').val(response.data.data[0].parentid) ;
                             $('#parentid').select2() ;
+
+                            $('#add-another-tag').hide() ;
 
                             updateTheTagData(tagResdata , TagId) ;
                             

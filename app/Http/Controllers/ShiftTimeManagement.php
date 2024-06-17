@@ -448,28 +448,31 @@ class ShiftTimeManagement extends Controller
                             }
                     }
             }
-// dd($sSlotTimes);
+
 
             $sAddBussinessData = '' ;
-            foreach($sSlotTimes as $key => $val){
-            //dd($req->all()) ;
-            $sAddBussinessData = DB::table("{$this->sBusinnessHours}") 
-                                ->insert([
-                                    "restaurant_id" => $req->restId ,
-                                    "shift_name"  => $req->shift_name ,
-                                    "day_of_week" => strtolower($req->day) ,
-                                    "slot_time" => $val ,
-                                    'added_by'  => session('customer_id') ,
-                                    'created_at' => now(),
-                                    'updated_at' => now()
-                                ]);
-                }
+            if(count($sSlotTimes) > 0){
+                    foreach($sSlotTimes as $key => $val){
 
+                        $sAddBussinessData = DB::table("{$this->sBusinnessHours}") 
+                                            ->insert([
+                                                "restaurant_id" => $req->restId ,
+                                                "shift_name"  => $req->shift_name ,
+                                                "day_of_week" => strtolower($req->day) ,
+                                                "slot_time" => $val ,
+                                                'added_by'  => session('customer_id') ,
+                                                'created_at' => now(),
+                                                'updated_at' => now()
+                                            ]);
+                        }
                             if($sAddBussinessData){
                                 return response()->json(['status' => true]) ;
                             }else{
                                 return response()->json(['status' => false ,'error' => config('workflow.E1') ]) ;
                             }
+            }else{
+                return response()->json(['status' => false ,'error' => "No Slots Left of ". ucfirst($req->day)  ." for the  Interval." ]) ;
+            }
                                 
         }catch(Exception $e){
             // session(['msg' => config('workflow.E2')]) ;

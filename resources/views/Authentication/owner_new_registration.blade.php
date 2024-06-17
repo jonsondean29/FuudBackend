@@ -65,7 +65,8 @@
                         <option value='0'>Choose Country</option>
                         </select>
                     </div>
-                  </div></div>
+                  </div>
+                </div>
 
  <div class="col-4"> 
                 <div class="form-group mb-3">

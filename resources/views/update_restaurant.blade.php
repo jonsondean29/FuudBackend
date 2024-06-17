@@ -392,7 +392,7 @@
                                                       <!-- Current Image -->
 
                                                       <div class="restaurant_image-container p-2" style="margin-top: 32px;">
-                                                          <img src="{{ asset('restaurantImages/' . $formData['mainimg']) }}" style="width:16rem;height:14.5rem; "
+                                                          <img src="{{ config('workflow.url')  . $formData['mainimg'] }}" style="width:16rem;height:14.5rem; "
                                                               alt="Current Image" class="img-fluid" id="currentImage">
                                                       </div>
                                                   </div>
@@ -772,8 +772,9 @@
 
                     data.imgfile.forEach((item)=>{
                       console.log(item.imgfile)
+						let otherImgUrl = "{{ config('workflow.url') }}";
                      let image = `<div class="col mb-2" id='otherImagesContainer'>
-                     <img src="{{ asset('restaurantImages/${item.imgfile}') }}" class="img-fluid w-100" alt="Current Image" style=' height:6.5rem;' 
+                     <img src="${otherImgUrl}${item.imgfile}" class="img-fluid w-100" alt="Current Image" style=' height:6.5rem;' 
                         id="currentOtherImage">
                         <div class="overlay">
                           <i class="fas fa-trash delete-icon removeRestOtherImageSelected" data-img="${item.imgfile}"  data-rest-id="${restid.id}"></i>
@@ -793,7 +794,7 @@
                         
 
                         $.ajax({
-                          type:"DELETE" ,
+                          type:"POST" ,
                           url :"{{route('rest.remove_restaurant_other_image')}}" ,
                           data:{rest_id: restId ,  img : imageId ,  _token:"{{csrf_token()}}"},
                           success:(response)=>{

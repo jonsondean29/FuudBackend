@@ -138,11 +138,13 @@ class CategoryManagement extends Controller
             $sCatId = $req->id ;
             $sCatName = $req->name ;
             $sCatDesc = $req->desc  ? $req->desc : NULL ;
+            $sCountry = $req->countryId ;
             // $sParentId = $req->parentid  ?  $req->parentid : session('customer_id') ;
 
             $sCat  = DB::table($this->sCatTable)->where('id',$sCatId)
             ->update([
                         'name' => $sCatName ,
+                        'country'  => $sCountry ,
                         'description' => $sCatDesc ,
                         'createdon' => now() ,
                         'updatedon' => now() ,

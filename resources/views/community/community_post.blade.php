@@ -55,6 +55,7 @@
                               <th>Post Title</th>
                               <th>Post Description</th>
                               <th>Join Conversation</th>
+                              <th>Action</th>
                             </tr>
                            </thead>
                           <tbody>
@@ -144,7 +145,19 @@
                                       </li>
                                     </ul>` ;
                                 } 
+                            },
+                            { 
+                                data: 'id',
+                                render: function (data, type, row) {
+                                    return `<ul class="action justify-content-center"> 
+                                         <li class="delete"><button class='btn btn-dark removeCommPost'  data-id=${data}><i class="fa fa-trash" style="cursor:pointer;"  
+                                          data-id=${data}></i></button>
+                                      </li>
+                                    </ul>` ;
+                                } 
                             }
+
+
                         ],
                         "paging": true,
                         "info": true,
@@ -172,6 +185,34 @@
                     }
             })
     }
+
+    
+          $('.viewCommunityTableList').on('click' ,'.removeCommPost',(e)=>{
+                                    const getId = e.target.dataset.id; 
+
+                                    $.ajax({
+                                        type:"POST" ,
+                                        url : "{{route('comm.remove_community_post')}}" ,
+                                        data:{comId:getId , _token:"{{csrf_token()}}"} ,
+                                        success:(data)=>{
+
+                                          if(data.status){
+
+                                            NotifyMsg('Post Deleted...') ;
+
+                                            setTimeout(() => {
+                                              fetchAllCommunityPost() ;
+                                            }, 3000);
+
+                                            return ;
+
+                                          }else{
+                                              NotifyMsg(data.msg) ;
+                                              return false ;
+                                          }
+                                        }
+                                    })
+          })
 
 
     //! function  call here

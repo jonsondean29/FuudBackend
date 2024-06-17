@@ -141,21 +141,31 @@
                 @endforeach --}}
 
                 @foreach ($finalPostModel as $key => $replies)
-                @foreach ($replies['replies'] as $key => $reply)
-                    <li>
-                        <div class="d-flex align-self-center">
-                            <!-- Use a unique class for profile images to differentiate -->
-                            <span class="align-self-center profileImage m-2"></span>
-                            <div class="flex-grow-1">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <h6 class="mt-0 repliedUserName">{{ $reply['is_admin_reply'] == 1 ? 'Super Admin' : $reply['username'] }} <span>{{ $reply['is_admin_reply'] != 1 ? "( User )" : "" }}</span></h6>
-                                    </div>
+                  @foreach ($replies['replies'] as $key => $reply)
+                  {{-- {{dd( $reply)}} --}}
+                  <li>
+                    <div class="d-flex align-items-center">
+                        <!-- Profile Image Section -->
+                        <span class="align-self-center profileImage m-2"></span>
+                        
+                        <!-- User Details Section -->
+                        <div class="flex-grow-1">
+                          <p>Delete</p>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6 class="mt-0 repliedUserName">{{ $reply['is_admin_reply'] == 1 ? 'Super Admin' : $reply['username'] }} <span>{{ $reply['is_admin_reply'] != 1 ? "( User )" : "" }}</span></h6>
                                 </div>
-                                <p>{{ ucwords($reply['description']) }}</p>
                             </div>
+                            <p>{{ ucwords($reply['description']) }}</p>
                         </div>
-                    </li>
+                
+                        <!-- Delete Button -->
+                        <div class="ml-auto p-4">
+                            <p class="mb-0"><button class="btn btn-danger btn-xs removeCommunityReply" data-id="{{$reply['id'] }}"><i class='fa fa-trash' data-id="{{$reply['id'] }}"></i></button></p>
+                        </div>
+                    </div>
+                </li>
+                
                 @endforeach
             @endforeach
 
@@ -248,6 +258,38 @@
           }
           return color;
       }
+
+
+      //! remove communtiy reply
+
+      $('.removeCommunityReply').click((e)=>{
+        e.preventDefault() ;
+        const getId = $(e.target).data('id') ;
+
+            $.ajax({
+                type:"POST" ,
+                url : "{{route('comm.remove_community_reply')}}" ,
+                data:{replyId:getId , _token:"{{csrf_token()}}"} ,
+                success:(data)=>{
+
+                  if(data.status){
+
+                    NotifyMsg('Reply Deleted...') ;
+
+                    setTimeout(() => {
+                      location.reload() ;
+                    }, 2800);
+
+                    return ;
+
+                  }else{
+                      NotifyMsg(data.msg) ;
+                      return false ;
+                  }
+                }
+            })
+
+      })
 
   });
 

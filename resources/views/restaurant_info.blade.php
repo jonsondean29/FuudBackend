@@ -75,7 +75,7 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-xxl-4 col-lg-4 col-md-4 box-col-4 col-ed-4">
-                            <img class="banner-img img-fluid" style="height: 21.5rem;" src="{{ asset('restaurantImages/' . $sRestData->mainimg ) }}" alt="restaurant main image">
+                            <img class="banner-img img-fluid" style="height: 21.5rem;" src="{{ config('workflow.url') . $sRestData->mainimg  }}" alt="restaurant main image">
                         
                             <div class="social-details text-center">
                                     <div class="d-flex align-items-center justify-content-between">
@@ -165,7 +165,7 @@
                               {{-- <div class="card-body"> --}}
                                   {{-- <div class="social-content"> --}}
                                       <div class="d-flex align-items-center justify-content-between">
-                                          <img src="{{ asset('restaurantImages/' . $val->imgfile) }}" class="img-fluid w-100" alt="Current Image" style='height:6.5rem;' id="currentOtherImage">
+                                          <img src="{{ config('workflow.url')  . $val->imgfile }}"  class="img-fluid w-100" alt="Current Image" style='height:6.5rem;' id="currentOtherImage">
                                       </div>
                                   {{-- </div> --}}
                               {{-- </div> --}}

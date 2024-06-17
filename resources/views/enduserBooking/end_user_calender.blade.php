@@ -766,10 +766,11 @@
                               
                                // console.log(restData)
                                 const slugRestaurantDataContainer = $('#slugRestaurantDataContainer') ;
-                                slugRestaurantDataContainer.empty() ;
+                               
 
                                 $.each(restData , (index , item) =>{
                                     // console.log(item)
+									 slugRestaurantDataContainer.empty() ;
 
                                     let template = `<div class="card papernote-wrap">
                                         <div class="card-header card-no-border">
@@ -779,7 +780,7 @@
                                         </div>
                                         <div class="card-body pt-0"> <img
                                                 class="banner-img img-fluid"
-                                                src="{{asset('restaurantImages/${item.mainimg}')}}"
+                                                src="${item.mainimg}"
                                                 alt="multicolor background" style="widht:10rem;height:17.5rem;">
                                             <div
                                                 class="note-content mt-sm-4 mt-2">

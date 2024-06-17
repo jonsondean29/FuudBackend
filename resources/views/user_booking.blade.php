@@ -248,7 +248,7 @@
 
                                     
                                     <div class="form-group mt-3">
-                                    <label for="guests" class="col-form-label">No Of Guests</label>
+                                    <label for="guests" class="col-form-label">No Of Guests <span class="required-indicator">*</span></label>
 									<div class="touchspin-wrapper">
                                         <button class="decrement-touchspin btn-touchspin btn-dark touchspin-secondary" id="counter_minus_guests"><i class="fa fa-minus"> </i></button>
                                         <input class="input-touchspin spin-outline-dark" type="number" value="1" name="no_of_guests" id="no_of_guests" readonly>
@@ -257,6 +257,36 @@
 
                                     
                                     </div>
+
+
+                                    
+                                  <div class="col-md-12 mt-3">
+                                    <div class="mb-3">
+                                        <label for="docuntry">Country <span
+                                                class="required-indicator">*</span></label>
+                                        <select id='docuntry' name='docuntry' required>
+                                            <option value='0'>Choose Country</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mt-2">
+                                    <div class="mb-3">
+                                        <label for="state">State <span
+                                                class="required-indicator">*</span></label>
+                                        <select id='state' name='state' required>
+                                            <option value='0'>Choose State</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mt-2">
+                                    <div class="mb-3">
+                                        <label for="city">City  <span
+                                                class="required-indicator">*</span></label>
+                                       <input type='text' id="city" name="city" class="form-control" required />
+                                    </div>
+                                </div>
 
                                 </form>
 
@@ -437,12 +467,63 @@
 @endsection
 
 @push('main_panel_scripts')
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
+<script src="{{asset('assets/custom-js/owner_util.js')}}"></script>
    <!-- flatpicker -->
     {{-- <script src="{{asset('assets/js/flat-pickr/flatpickr.js')}}"></script>
     <script src="{{asset('assets/js/flat-pickr/custom-flatpickr.js')}}"></script> --}}
 
     <script>
+
+            $('#docuntry').select2() ;
+            $('#state').select2() ;
+
+            
+        //! fetch all the restaurant list for the customer
+        const fetchRestaurant = (getCountryId = '') =>{
+
+                    // console.log("country " , getCountryId)
+                        $.ajax({
+                            type : "GET" ,
+                            url  : "{{ route('rest.fetch_restaurant_list')}}" ,
+                            data : {coutryId:getCountryId , _token:"{{csrf_token()}}"} ,
+                            success:(data)=>{
+
+                                $('#rest_id').empty();
+                                $('#rest_id').append($('<option>', {
+                                    value: 0 ,
+                                    text: 'Choose Any'
+                                    }));
+
+                                //! Iterate over the received data and append options to select box
+                                $.each(data, function(index, item) {
+                                    $('#rest_id').append($('<option>', {
+                                    value: item.id,
+                                    text: item.name
+                                    }));
+                                });
+                                    //! check the select refresh now 
+                                    $('#rest_id').select2();
+                                },
+                                error: function(xhr, status, error) {
+                                    console.error('Error fetching data:', error);
+                                }
+                        })
+                    }
+
+                    $('#docuntry').on('change',(e)=>{
+                    let country = $(e.target).val();
+                    // console.log(country)
+                    if(country != '')
+                        fetchRestaurant(country) ;
+                    });
+                    // $('#state').select2() ;
+
+
+
+
+
             // Load time slots when restaurant is selected
             $('#availableTimeSlotMsg').text('No Timeslot Available') ;
 
@@ -545,6 +626,10 @@
                 
                 submitGuestFormData() ;
 
+                searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+                "{{ route('country.fetch_country_list') }}"
+            ) ;
+
             }else if(getType === 2){
                 if(@json($userdata)){
                      let userdata = @json($userdata) ;
@@ -571,6 +656,20 @@
 
                     guestEmail.attr('readonly' , 'readonly') ;
                     $('#emailRegUserStrict').show() ;
+
+                    let addedDate = @json($userdata) ;
+              
+
+                    addedDate["docuntry"] = addedDate.country ;
+                    addedDate["state"] = addedDate.state;
+
+                    searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+                    addedDate  , "{{ route('country.fetch_country_list') }}")  ;
+
+
+                    fetchRestaurant(addedDate.country) ;
+                    // console.log("Val " , $('#docuntry').val())
+                 
                 }
                     let isRegister = '1' ;
                     submitGuestFormData(isRegister) ;
@@ -1188,29 +1287,6 @@
         $('#inline-calender').attr('disabled', true) ;
          flatpickrInstance.destroy();
 
-        //! fetch all the restaurant list for the customer
-        const fetchRestaurant = () =>{
-                $.ajax({
-                    type : "GET" ,
-                    url  : "{{ route('rest.fetch_restaurant_list')}}" ,
-                    success:(data)=>{
-                        //! Iterate over the received data and append options to select box
-                        $.each(data, function(index, item) {
-                            $('#rest_id').append($('<option>', {
-                            value: item.id,
-                            text: item.name
-                            }));
-                        });
-                            //! check the select refresh now 
-                            $('#rest_id').select2();
-                        },
-                        error: function(xhr, status, error) {
-                            console.error('Error fetching data:', error);
-                        }
-                })
-        }
-
-        fetchRestaurant() ;
 
 
 

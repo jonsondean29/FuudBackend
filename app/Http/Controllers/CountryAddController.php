@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class CountryAddController extends Controller
 {
@@ -34,11 +36,28 @@ class CountryAddController extends Controller
             try{
 
                 $sCountryName = $req->countryName ;
+                $sConstructImgPath = '' ;
+
+                if($req->file('flagimg')){
+                    $sImgName =  time()."_".$req->file('flagimg')->getClientOriginalName() ;
+                    
+							    //! store the image to other locations
+								$disk = 'flag';
+								$directory = '';
+								$uploadedFile = $req->file('flagimg');
+
+							$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $sImgName);								
+							$sConstructImgPath = 'resources/flag/' . $sImgName ;
+                }
 
                 $sCountry = DB::table('countries')
                             ->insert([
                                 'country_name' =>  $sCountryName ,
+                                'short_name'  => $req->shortName ,
+                                'flagimg'  => $sConstructImgPath ,
                                 'added_by'  => session('customer_id') ,
+                                'created_at' => Carbon::now() ,
+                                'updated_at' => Carbon::now() ,
                             ]) ;
 
                 if($sCountry){
@@ -160,16 +179,40 @@ class CountryAddController extends Controller
     public function modifyCountryData(Request $req){
         try{
             $sCatId = $req->id ;
-            $sCatName = $req->name ;
+            $sCatName = $req->countryName ;
+            $sConstructImgPath = '' ;
+
+            if($req->file('flagimg')){
+                $sImgName =  time()."_".$req->file('flagimg')->getClientOriginalName() ;
+                
+                            //! store the image to other locations
+                            $disk = 'flag';
+                            $directory = '';
+                            $uploadedFile = $req->file('flagimg');
+
+                        $sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $sImgName);								
+                        $sConstructImgPath = 'resources/flag/' . $sImgName ;
+            }
+
+                    // Build the update array
+                        $updateData = [
+                            'country_name' => $sCatName ,
+                            'short_name' => $req->shortName,
+                            'added_by'  => session('customer_id') ,
+                            'created_at' => Carbon::now() ,
+                            'updated_at' => Carbon::now() ,
+                            'added_by' => session('customer_id') ,
+                        ];
+
+                        // Conditionally add 'flagimg' to update data if $sConstructImgPath is not empty
+                        if (!empty($sConstructImgPath) && $sConstructImgPath != '') {
+                            $updateData['flagimg'] = $sConstructImgPath;
+                        }
 
 
             $sCat  = DB::table('countries')->where('id',$sCatId)
-                    ->update([
-                        'country_name' => $sCatName ,
-                        'added_by' => session('customer_id') ,
-                        
-                    ]) ;
-            
+                    ->update($updateData) ;
+
 
             if($sCat){
                 return response()->json(['status' => true  ]) ;
@@ -178,6 +221,7 @@ class CountryAddController extends Controller
             }
 
         }catch(Exception $e){
+            echo $e->getMessage();die;
             ErrorLogger::logError($e->getMessage());
             return response()->json(['status' => false ,'msg' => config('workflow.E2') ]) ;
            }

@@ -121,6 +121,12 @@ class BookingManagemnet extends Controller
             $sRegUser->is_end_user = $sIsEndUser ;
             $sRegUser->added_by = session('customer_id') !== null ?  session('customer_id') : 0 ;
 
+            //! add country country_id
+            $sRegUser->country_id =  0 ;
+            $sRegUser->country =  $req->docuntry ;
+            $sRegUser->state =  $req->state ;
+            $sRegUser->city =  $req->city ;
+
             $sUserId = $sRegUser->save() ;
 
             //! fetch the customer owner details

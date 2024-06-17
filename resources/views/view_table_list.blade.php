@@ -56,7 +56,7 @@
                             <th>Min Cover</th>
                             <th>Max Cover</th>
                             <th>Restaurant</th>
-                            <th>Online Status</th>
+                            {{-- <th>Online Status</th> --}}
                             {{-- <th>Occupied</th> --}}
 							              <th>Actions</th>
 
@@ -184,7 +184,7 @@
                             { data: 'min_cover' },
                             { data: 'max_cover' },
                             { data: 'restauratn_name' },
-                            { data: 'online_status' },
+                            // { data: 'online_status' },
                             // { data: 'occupied' },
                             { 
                                 data: 'id',

@@ -34,7 +34,7 @@
     /* add padding and positioning to half star labels */
     .rating__label--half {
       padding-right: 0;
-      margin-right: -0.6em;
+      margin-right: -1.2em;
       z-index: 2;
     }
     
