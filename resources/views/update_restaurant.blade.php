@@ -218,7 +218,7 @@
                                       
                                       <div class="col-md-4">
                                           <div class="form-group mb-3">
-                                              <label for="state">State <span
+                                              <label for="state">Region <span
                                                       class="required-indicator">*</span></label>
                                               <select id='state' name='state' required>
                                               </select>

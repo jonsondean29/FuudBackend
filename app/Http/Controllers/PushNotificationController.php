@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ErrorLogger;
 use App\Mail\Notificationmail;
 use App\Models\AuthenticationCustModel;
+use App\Models\CountriesModel;
 use App\Models\PushNotificationModel;
 use App\Models\RegistrationUserModel;
 use Exception;
@@ -91,6 +92,7 @@ class PushNotificationController extends Controller implements ShouldQueue
 
             $sGetSelected = $req->user_id ?  $req->user_id : [] ;
             $sGetuserIDs = '' ;
+            $sCountrId = isset($req->country) ? (int)$req->country : 0 ;
 
             if(count($sGetSelected) > 0){
                 $sGetuserIDs = implode(',' , $sGetSelected) ;
@@ -102,14 +104,25 @@ class PushNotificationController extends Controller implements ShouldQueue
             // Fetch the FCM token (assuming it's the same for all users)
             $token = AuthenticationCustModel::where('cust_id', session('customer_id'))->whereNotNull('device_token')->pluck('device_token')->all();
 
+            
             if(count($sGetSelected) > 0 && $sGetuserIDs != '' && !isset($req->markAllRegisterUserCheck)){
                 $sGetAllRegisterMails = RegistrationUserModel::whereIn('reg_user_id' , [$sGetuserIDs])->pluck('reg_user_email')->all();
                 Mail::bcc($sGetAllRegisterMails)->send(new Notificationmail($req->msg_body  , $req->msg_title));
             }else{
 
-                $sGetAllRegisterMails = RegistrationUserModel::select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
 
-                Mail::bcc($sGetAllRegisterMails)->send(new Notificationmail($req->msg_body  , $req->msg_title));
+
+                if($sCountrId > 0){
+                      $sGetCountry = CountriesModel::where('id' , $sCountrId)->select('country_name')->first() ;
+                      $sGetAllRegisterMails = RegistrationUserModel::whereRaw('LOWER(country) = ? ',[strtolower($sGetCountry->country_name)])
+                                             ->select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
+                    // dd($sGetAllRegisterMails) ;
+
+                      Mail::bcc($sGetAllRegisterMails)->send(new Notificationmail($req->msg_body  , $req->msg_title));
+             
+                }
+
+                
             }
 
            
@@ -153,6 +166,13 @@ class PushNotificationController extends Controller implements ShouldQueue
                 $sStorePush  = new PushNotificationModel() ;
                 $sStorePush->msg_title = $req->msg_title ;
                 $sStorePush->msg_body = $req->msg_body ;
+
+
+                $sGetCountry = CountriesModel::where('id' , $sCountrId)->select('country_name')->first() ;
+                $sStorePush->country = $sGetCountry->country_name  ;
+
+                // dd($sGetCountry);
+                
                
                 // $sStorePush->users_id = session('customer_id') ;
                 if($sGetuserIDs != ''){
@@ -191,14 +211,27 @@ class PushNotificationController extends Controller implements ShouldQueue
         }
         
 
-        public function fetchAddedNotificationList(){
+        public function fetchAddedNotificationList(Request $req){
 
             try{
+                $sCountryName =  isset($req->countryName)  ? $req->countryName :  0 ;
 
-                $sGetAllNotifi = PushNotificationModel::all() ;
+                $sGetCountry = CountriesModel::whereRaw('LOWER(short_name) = ?' , [strtolower($sCountryName)])->select('country_name')->first() ;
+
+                $sGetAllNotifi = PushNotificationModel::query() ;
+
+
+
+                if($sCountryName ){
+
+                    $sGetAllNotifi->whereRaw("LOWER(country) = ?" , [strtolower($sGetCountry->country_name)]) ;
+                }
+
+
+                $sResult = $sGetAllNotifi->get() ;
 
                 if($sGetAllNotifi){
-                    return response()->json(['status' => true , 'data' => $sGetAllNotifi ]) ;
+                    return response()->json(['status' => true , 'data' => $sResult ]) ;
                 }else{
 
                     return response()->json(['status' => false , 'msg' => config('workflow.E1') ]) ;
@@ -261,7 +294,8 @@ class PushNotificationController extends Controller implements ShouldQueue
 
                 }else{
                     
-                    $sGetAllRegisterMails = RegistrationUserModel::select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
+                    $sCountry = $sGetAllNotifi->country ;
+                    $sGetAllRegisterMails = RegistrationUserModel::whereRaw("LOWER(country)=? " , [strtolower($sCountry)])->select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
                     Mail::bcc($sGetAllRegisterMails)->send(new Notificationmail($sMsgBody , $sMsgTitle));
 
                 }
@@ -288,24 +322,39 @@ class PushNotificationController extends Controller implements ShouldQueue
 
 
               //! fetch alll user 
-              public function fetchEndUSeruniqueEmails(){
+              public function fetchEndUSeruniqueEmails(Request $req){
                 try{
 
-                    $sEmails  =  RegistrationUserModel::select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
-
-                    // dd($sEmails);
-
-                    $sGetUnique =  RegistrationUserModel::whereIn('reg_user_email' , $sEmails)->get() ;
+                    $sCountrId = isset($req->country) ? (int)$req->country : 0 ;
+                    $sGetCountryName = '' ;
 
 
-                    if($sGetUnique){
-                        return response()->json(['status' => true , 'data' => $sGetUnique ]) ;
-                    }else{
-    
-                        return response()->json(['status' => false , 'msg' => config('workflow.E1') ]) ;
+                    if($sCountrId > 0){
+                          $sGetCountryName = CountriesModel::where('id' , $sCountrId)->select('country_name')->first() ;
+                 
                     }
-    
-                  
+
+                    if($sGetCountryName != ''){
+                                        
+                        $sEmails  =  RegistrationUserModel::whereRaw("LOWER(country) = ?" ,[strtolower($sGetCountryName->country_name)])
+                                    ->select('reg_user_email')->distinct()->pluck('reg_user_email')->all();
+
+                        // dd($sEmails);
+
+                        $sGetUnique =  RegistrationUserModel::whereIn('reg_user_email' , $sEmails)->get() ;
+
+
+                        if($sGetUnique){
+                            return response()->json(['status' => true , 'data' => $sGetUnique ]) ;
+                        }else{
+
+                            return response()->json(['status' => false , 'msg' => config('workflow.E1') ]) ;
+                        }
+
+                    
+
+                    }
+
 
 
                 }catch(Exception $e){

@@ -279,10 +279,10 @@
                                   </div> --}}
                                   <div class="col-md-4">
                                       <div class="mb-3">
-                                          <label for="state">State <span
+                                          <label for="state">Region <span
                                                   class="required-indicator">*</span></label>
                                           <select id='state' name='state' required>
-                                              <option value='0'>Choose State</option>
+                                              <option value='0'>Choose Region</option>
                                           </select>
                                       </div>
                                   </div>

@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\ErrorLogger ;
+use App\Models\CountriesModel;
 use App\Models\GetOtpModel;
 use App\Models\RestaurantUserModel;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +50,12 @@ class AuthenticationController extends Controller
               $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
               $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
               $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
+              $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
 
               //! get country id 
               $sCountrId = DB::table('countries')->where('country_name' , trim($req->cust_country))->first() ;
               $sCust->cust_country_id  = isset($sCountrId->id) ?  $sCountrId->id :  0 ;
-
+            //   cust_city
 
               $sCust->deleted =    $sDeleted ;
               $sCust->type =    2 ;
@@ -151,13 +153,22 @@ class AuthenticationController extends Controller
    }
 
    //! fetch all the owners details by super admin
-   public function fetchRestOwnerList(){
+   public function fetchRestOwnerList(Request $req){
         try{
 
-            $sGetOwner = AuthenticationCustModel::where('type',2)->get() ;
+            $sCountryName =  isset($req->countryName) ? $req->countryName :  0 ;
+            $sGetCountry = CountriesModel::whereRaw('LOWER(short_name) = ?' , [strtolower($sCountryName)])->select('country_name')->first() ;
+
+            $sGetOwner = AuthenticationCustModel::where('type',2) ;
+            // dd($sCountryName) ;
+            if($sCountryName ){
+                $sGetOwner->whereRaw("LOWER(cust_country) = ?" , [strtolower($sGetCountry->country_name)])  ;
+            }
+            // dd($sGetOwner) ;
+            $sResult =  $sGetOwner->get() ;
 
             if($sGetOwner){
-                return response()->json(['status' => true , 'data' =>  $sGetOwner ]) ;
+                return response()->json(['status' => true , 'data' =>  $sResult ]) ;
             }else{
                 return response()->json(['status' => false ,'msg' => config('workflow.E1') ]) ;
 
@@ -237,6 +248,7 @@ class AuthenticationController extends Controller
             $sCust->cust_state  = isset($req->cust_state) ? $req->cust_state : "N/A" ;
             $sCust->cust_postal  = isset($req->cust_postal) ? $req->cust_postal : "N/A" ;
             $sCust->cust_country  = isset($req->cust_country) ? $req->cust_country : "N/A" ;
+            $sCust->cust_city  = isset($req->cust_city) ? $req->cust_city : "N/A" ;
 
             //! get country id 
             $sCountrId = DB::table('countries')->where('country_name' , trim($req->cust_country))->first() ;

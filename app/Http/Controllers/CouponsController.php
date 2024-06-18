@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Models\CountriesModel;
 use App\Models\CouponsModel;
 use App\Models\RestaurantManagementModel;
 use Carbon\Carbon;
@@ -136,8 +137,12 @@ class CouponsController extends Controller
     }
 
     //! fetch coupons
-    public function fetchAllCouponsList(){
+    public function fetchAllCouponsList(Request $req){
         try{
+
+            $sCountryName =  isset($req->countryName) ? $req->countryName :  0 ;
+            $sGetCountry = CountriesModel::whereRaw('LOWER(short_name) = ?' , [strtolower($sCountryName)])->select('id')->first() ;
+            // dd($sCountryName);
 
                 $sFetchCoupons = DB::table('coupons')
                             ->leftJoin('couponsuses', 'coupons.id', '=', 'couponsuses.couponid')
@@ -147,12 +152,16 @@ class CouponsController extends Controller
                             'coupons.all_restro_selected' , 'coupons.minorderamt' , 'coupons.maxdiscountamt' ,'coupons.discount' ,'coupons.discounttype'  ,
                             'coupons.createdon' ,  'coupons.isactive'  ,'coupons.noofusage' , 'coupons.created_by'  , 'coupons.updatedon' , 'coupons.created_at' ,'coupons.updated_at'
                             ) 
-                            ->orderBy('coupons.id', 'desc')
-                            ->get();
+                            ->orderBy('coupons.id', 'desc') ;
 
+                        if($sCountryName != 0 ){
+                            $sFetchCoupons->where('coupons.country' ,  (int)$sGetCountry->id);
+                        }
+                        
+                    $sResult =    $sFetchCoupons->get();
                         
 
-                        foreach ($sFetchCoupons as $coupon) {
+                        foreach ($sResult as $coupon) {
                             
                             $sCouponId = (int)$coupon->id;
                             $sCouponsRest = DB::table('couponforrestaurant as coupon')
@@ -168,8 +177,8 @@ class CouponsController extends Controller
 
             // dd($sFetchCoupons) ;
 
-            if($sFetchCoupons){
-                return response()->json(['status' => true , 'data'=> $sFetchCoupons ]) ;
+            if($sResult){
+                return response()->json(['status' => true , 'data'=> $sResult ]) ;
             }else{
                 return response()->json(['status' => false , 'msg'=> config('workflow.E1') ]) ;
             }

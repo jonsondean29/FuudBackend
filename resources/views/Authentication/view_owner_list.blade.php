@@ -20,6 +20,36 @@
               </div>
             </div>
           </div>
+
+                                
+          <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Select boxes and search button -->
+                        <div class="col-md-8">
+                            <form class="form-inline w-100 gap-4">
+                              
+                              <div class="form-group mb-2 mr-2 w-25">
+                                <label for="countryFilter" class="sr-only">Select country</label>
+                                <select id="countryFilter" class="form-control select2">
+                                    <option selected value='0'>Filter By Country</option>
+                                </select>
+                              </div>
+
+                                <div>
+                                  <button type="button" id='searchByFields' class="btn btn-info mb-4">Search</button>
+                                </div>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
@@ -36,7 +66,8 @@
                             <th>Email</th>
                             <th>Bio</th>
                             <th>Country</th>
-                            <th>State</th>
+                            <th>Region</th>
+                            <th>City</th>
                             <th>Postal</th>
                             <th>Created On</th>
                             <th>Profile Pic</th>
@@ -67,29 +98,34 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
+<script src="{{asset('assets/custom-js/country_custom_list.js')}}"></script>
 
 <script>
 
   $(document).ready(() => {
 
-    const fetchOwnerTableList = () => {
+        //! calll to coutnry 
+        $('#countryFilter').select2() ;
 
-        
+        fetchCustomCountryList('#countryFilter') ;
+
+    //! fetch restaurant list
+    const fetchOwnerTableList = (countryName=null) => {
 
         const ownerTable = $('.viewOwnerListTable') ;
 
-        if ($.fn.DataTable.isDataTable(ownerTable)) {
-            ownerTable.DataTable().destroy();
-                          }
+
              $.ajax({
                     url: "{{ route('customer.fetch_restaurant_owner_list')}}",
                     type: 'GET',
+                    data:{countryName : countryName , _token:"{{csrf_token()}}"},
                     dataType: 'json',
                     success: function(response) {
-                       // console.log("Res " , data)
-                        
-                        console.log("Test " , response.data)
-                      
+
+
+                      if ($.fn.DataTable.isDataTable(ownerTable)) {
+                            ownerTable.DataTable().destroy();
+                          }
                         
                         ownerTable.DataTable({
                           "scrollX": true,
@@ -121,6 +157,14 @@
                                  },
                                 { 
                                     data: 'cust_state' ,
+                                    render: function(data, type, row) {
+                                            return data  ?  data : "N/A" ;
+                                    }
+
+                                 },
+
+                                 { 
+                                    data: 'cust_city' ,
                                     render: function(data, type, row) {
                                             return data  ?  data : "N/A" ;
                                     }
@@ -209,8 +253,18 @@
     }
 
 
-//! function  call here
+    //! function  call here
     fetchOwnerTableList() ;
+
+    $("#searchByFields").click((e)=>{
+      e.preventDefault();
+      let countryName = $('#countryFilter').val() ;
+      console.log("sdffds " ,countryName)
+
+      fetchOwnerTableList(countryName) ;
+
+      
+    })
 
   })
 

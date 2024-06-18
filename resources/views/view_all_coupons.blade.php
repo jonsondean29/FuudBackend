@@ -20,6 +20,34 @@
               </div>
             </div>
           </div>
+
+          <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Select boxes and search button -->
+                        <div class="col-md-8">
+                            <form class="form-inline w-100 gap-4">
+                              
+                              <div class="form-group mb-2 mr-2 w-25">
+                                <label for="countryFilter" class="sr-only">Select country</label>
+                                <select id="countryFilter" class="form-control select2">
+                                    <option selected value='0'>Filter By Country</option>
+                                </select>
+                              </div>
+
+                                <div>
+                                  <button type="button" id='searchByFields' class="btn btn-info mb-4">Search</button>
+                                </div>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
@@ -91,12 +119,19 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
+<script src="{{asset('assets/custom-js/country_custom_list.js')}}"></script>
 
 <script>
 
   $(document).ready(() => {
+      //! calll to coutnry 
+      $('#countryFilter').select2() ;
 
-    const fetchAllCouponList = () => {
+    fetchCustomCountryList('#countryFilter') ;
+
+
+
+    const fetchAllCouponList = (countryName = null) => {
 
         const couponTable = $('.viewCouponList') ;
 
@@ -104,6 +139,7 @@
              $.ajax({
                     url: "{{ route('coupon.fetch_coupons_list')}}",
                     type: 'GET',
+                    data:{countryName : countryName , _token:"{{csrf_token()}}"},
                     dataType: 'json',
                     success: function(response) {
                       if ($.fn.DataTable.isDataTable(couponTable)) {
@@ -269,6 +305,16 @@
 
 //! function  call here
     fetchAllCouponList() ;
+
+    $("#searchByFields").click((e)=>{
+      e.preventDefault();
+      let countryName = $('#countryFilter').val() ;
+      // console.log("sdffds " ,countryName)
+
+      fetchAllCouponList(countryName) ;
+
+      
+    })
 
   })
 
