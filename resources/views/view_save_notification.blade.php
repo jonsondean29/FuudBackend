@@ -6,7 +6,7 @@
             <div class="page-title">
               <div class="row">
                 <div class="col-6">
-                  <h4>Table List</h4>
+                  <h4>Saved Notification</h4>
                 </div>
                 <div class="col-6">
                   <ol class="breadcrumb">
@@ -14,12 +14,42 @@
                         <svg class="stroke-icon">
                           <use href="assets/svg/icon-sprite.svg#stroke-home"></use>
                         </svg></a></li>
-                    <li class="breadcrumb-item">Table List</li>
+                    <li class="breadcrumb-item">Saved Notification</li>
                   </ol>
                 </div>
               </div>
             </div>
           </div>
+
+          
+                      
+          <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Select boxes and search button -->
+                        <div class="col-md-8">
+                            <form class="form-inline w-100 gap-4">
+                              
+                              <div class="form-group mb-2 mr-2 w-25">
+                                <label for="countryFilter" class="sr-only">Select country</label>
+                                <select id="countryFilter" class="form-control select2">
+                                    <option selected value='0'>Filter By Country</option>
+                                </select>
+                              </div>
+
+                                <div>
+                                  <button type="button" id='searchByFields' class="btn btn-info mb-4">Search</button>
+                                </div>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
           <!-- Container-fluid starts-->
           <div class="container-fluid basic_table">
             <div class="row">
@@ -31,15 +61,16 @@
                         <thead>
                           <tr>
                             <th>Sr No</th>
+                            <th>Country</th>
                             <th>Message Title</th>
                             <th>Message Body</th>
 							              <th>Actions</th>
 
                           </tr>
                         </thead>
-                        <tbody>
+                          <tbody>
 
-						</tbody>
+						              </tbody>
                       </table>
                     </div>
                   </div>
@@ -59,22 +90,29 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
-
+<script src="{{asset('assets/custom-js/country_custom_list.js')}}"></script>
 
 
 <script>
 
   $(document).ready(() => {
 
-    const fetchAllTableList = () => {
+    //! calll to coutnry 
+    $('#countryFilter').select2() ;
+
+   fetchCustomCountryList('#countryFilter') ;
+
+    const fetchAllTableList = (countryName=null) => {
 
         const pushNotifyTable = $('.viewPushNotificationList') ;
 
-         
-         
+        // console.log("SD " , countryName)
+        if(countryName == "")countryName = null ;
+
              $.ajax({
                     url: "{{ route('push.fetch_added_notification_list')}}",
                     type: 'GET',
+                    data:{countryName : countryName , _token:"{{csrf_token()}}"},
                     dataType: 'json',
                     success: function(response) {
                       
@@ -94,6 +132,7 @@
                           
                         columns: [
                             { data: null }, 
+                            { data: 'country' },
                             { data: 'msg_title'}, 
                             { data: 'msg_body' },
                             { 
@@ -169,35 +208,46 @@
 
 
     
-    $('.viewPushNotificationList').on('click' ,'.sendMailAgain',(e)=>{
-                                  const getId = $(e.target).data('id');
+          $('.viewPushNotificationList').on('click' ,'.sendMailAgain',(e)=>{
+                                        const getId = $(e.target).data('id');
 
-                                  $('#spinner-container').show() ;
-                                    $.ajax({
-                                        type:"GET" ,
-                                        url:"{{route('push.trigger_saved_notfication_again')}}" ,
-                                        data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                        success:(data)=>{
+                                        $('#spinner-container').show() ;
+                                          $.ajax({
+                                              type:"GET" ,
+                                              url:"{{route('push.trigger_saved_notfication_again')}}" ,
+                                              data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                              success:(data)=>{
 
-                                          $('#spinner-container').hide() ;
+                                                $('#spinner-container').hide() ;
 
-                                          if(data.send_again){
-                                            NotifyMsg('Sent successful'  ,3500) ;
-                                          }
+                                                if(data.send_again){
+                                                  NotifyMsg('Sent successful'  ,3500) ;
+                                                }
 
-                                          if(!data.status){
+                                                if(!data.status){
 
-                                            NotifyMsg(data.msg) ;
-                                            return false ;
-                                          }
-                                        }
-                                    })
+                                                  NotifyMsg(data.msg) ;
+                                                  return false ;
+                                                }
+                                              }
+                                          })
 
                             })
 
 
 //! function  call here
-    fetchAllTableList() ;
+    fetchAllTableList(null) ;
+
+
+    $('#searchByFields').click((e)=>{
+
+      e.preventDefault() ;
+      let country = $('#countryFilter').val() ;
+
+        fetchAllTableList(country) ;
+
+
+    })
 
   })
 

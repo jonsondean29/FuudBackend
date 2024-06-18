@@ -57,26 +57,35 @@
                 </div></div>
 
 
- <div class="col-4"> 
-                <div class="form-group mb-3">
-                    <label class='col-form-label' for="cust_country">Country  <span class="required-indicator">*</span></label>
-                    <div class="form-input position-relative">
-                        <select id='docuntry' class='cust_country' name='cust_country' required>
-                        <option value='0'>Choose Country</option>
-                        </select>
+                <div class="col-4"> 
+                    <div class="form-group mb-3">
+                        <label class='col-form-label' for="cust_country">Country  <span class="required-indicator">*</span></label>
+                        <div class="form-input position-relative">
+                            <select id='docuntry' class='cust_country' name='cust_country' required>
+                            <option value='0'>Choose Country</option>
+                            </select>
+                        </div>
                     </div>
-                  </div>
                 </div>
 
  <div class="col-4"> 
                 <div class="form-group mb-3">
-                        <label for="cust_state">State  <span class="required-indicator">*</span></label>
+                        <label for="cust_state">Region  <span class="required-indicator">*</span></label>
                         <div class="form-input position-relative">
                             <select  id='state'  name='cust_state' required>
-                                <option value='0'>Choose State</option>
+                                <option value='0'>Choose Region</option>
                             </select>
                        </div>
                   </div></div>
+
+                  
+            <div class="col-4"> 
+                <div class="form-group mb-3">
+                        <label for="cust_state">City  <span class="required-indicator">*</span></label>
+                        <div class="form-input position-relative">
+                           <input type='text'  class="form-control" name='cust_city'  id='cust_city'  />
+                    </div>
+                </div></div>
 
                   <div class="col-4">          
                     <div class="form-group">

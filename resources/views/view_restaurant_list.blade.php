@@ -31,8 +31,17 @@
                           <!-- Select boxes and search button -->
                           <div class="col-md-8">
                               <form class="form-inline w-100 gap-4">
+                                
+                                <div class="form-group mb-2 mr-2 w-25">
+                                  <label for="countryFilter" class="sr-only">Select country</label>
+                                  <select id="countryFilter" class="form-control select2">
+                                      <option selected value='0'>Filter By Country</option>
+                                  </select>
+                                </div>
+
+
                                   <div class="form-group mb-2 mr-2 w-25">
-                                      <label for="ownerFilter" class="sr-only">Select Option 1</label>
+                                      <label for="ownerFilter" class="sr-only">Select owner</label>
                                       <select id="ownerFilter" class="form-control select2">
                                           <option selected value='0'>Filter By Owner</option>
                                       </select>
@@ -119,22 +128,26 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
-
+<script src="{{asset('assets/custom-js/country_custom_list.js')}}"></script>
+{{-- public\assets\custom-js --}}
 <script>
 
   $(document).ready(() => {
 
     $('#ownerFilter').select2() ;
     $('#categoryFilter').select2() ;
+    $('#countryFilter').select2() ;
 
-    const fetchAllRestuarantList = (ownerid=null , categoryid = null) => {
+    fetchCustomCountryList('#countryFilter') ;
+    
+    const fetchAllRestuarantList = (ownerid=null , categoryid = null  , country = null) => {
           const restaurantTable = $('.restaurantTable') ;
 
          
              $.ajax({
                     url: "{{ route('rest.fetch_restaurant_list')}}",
                     type: 'GET',
-                    data:{ownerId:ownerid,  catId:categoryid} ,
+                    data:{ownerId:ownerid,  catId:categoryid  , countryName:country} ,
                     dataType: 'json',
                       success: function(data) {
 
@@ -412,8 +425,9 @@
           e.preventDefault() ;
           let ownerId = $('#ownerFilter').val() ;
           let caId = $('#categoryFilter').val() ;
+          const country = $('#countryFilter').val() ;
 
-          fetchAllRestuarantList(ownerId , caId)
+          fetchAllRestuarantList(ownerId , caId , country) ;
 
       })
 

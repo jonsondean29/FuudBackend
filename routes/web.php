@@ -339,7 +339,7 @@ Route::controller(CouponsController::class)->group(function(){
 Route::controller(PushNotificationController::class)->group(function(){
     
     Route::get('new-push-notification', 'openNewNotification' )->name('push.open_new_push_notification') ;
-    Route::get('get-fcm-notification-token', 'getFCMNotificationToken' )->name('push.get_fcm_notification_token') ;
+    Route::post('get-fcm-notification-token', 'getFCMNotificationToken' )->name('push.get_fcm_notification_token') ;
     Route::post('send-push-notification-users', 'sendPushNotificationToSelected' )->name('push.send_push_notification_to_users') ;
 
     Route::get('view-added-notification-list', 'viewAddedNotificationList' )->name('push.view_added_notification_list') ;

@@ -35,6 +35,7 @@ class RestaurantManagement extends Controller
 
 
     try{
+        // dd($req->all());
   
         $sGetParentId = session('customer_id') ;
         $sSuperAdded = 0 ;
@@ -116,10 +117,15 @@ class RestaurantManagement extends Controller
         $sRest->location = $req->location ;
         $sRest->city = $req->restcity ;
         $sRest->state = $req->state ;
-        $sRest->docuntry = $req->docuntry ;
+
         $sRest->pincode = $req->pincode ;
         $sRest->lat = $req->lat ;
         $sRest->lng = $req->lng ;
+
+        //! fetch country shortname
+   
+        $sCuntShort = DB::table('countries')->whereRaw('LOWER(country_name) = ?', [strtolower($req->docuntry)])->select('short_name')->first();
+        $sRest->docuntry = $sCuntShort->short_name ;
 
         //! addresses
         $sRest->address_1 = $req->address_1 ;
@@ -258,6 +264,11 @@ class RestaurantManagement extends Controller
 
             $sCountryId =  isset($req->coutryId) ?  $req->coutryId :  0 ;
 
+            //! from the filter view restaurant 
+            $sCountryName =  isset($req->countryName) ?  $req->countryName :  NULL ;
+
+            
+
             $sRest = RestaurantManagementModel::query();
 
 
@@ -276,7 +287,7 @@ class RestaurantManagement extends Controller
                 $sRest->whereRaw("FIND_IN_SET(?, restaurants.categoryid)", [$sCatId]);
             }
 
-            // dd($sCountryId) ;
+
             if($sCountryId > 0){
 
                     // $sCountry =  DB::table('countries')->where('id' , $sCountryId)->first() ;
@@ -284,6 +295,11 @@ class RestaurantManagement extends Controller
                     // $cName = $sCountry->country_name ;
                     // $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
                     $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($sCountryId)] ) ;
+            }
+
+            if($sCountryName != NULL){
+                $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($sCountryName)] ) ;
+
             }
     
 
@@ -390,6 +406,14 @@ class RestaurantManagement extends Controller
             $sRest->orderBy('restaurants.id', 'desc') ;
 
             $sResult = $sRest->get();
+
+            //! fetch the country name with the shortname
+            foreach ($sResult as $key => $value) {
+                $sCuntShort = DB::table('countries')->whereRaw('LOWER(short_name) = ?', [strtolower($value['docuntry'])])->select('country_name')->first();
+                if($sCuntShort){
+                    $value['docuntry'] = $sCuntShort->country_name ;
+                }
+            }
 
 
             
@@ -500,10 +524,19 @@ class RestaurantManagement extends Controller
                         )
                         ->where('users.id' ,session('customer_id'))->get();
 
+                    //! fetch the country name with the shortname
+                    foreach ($sUsersMappedRest as $key => $value) {
+                        $sCuntShort = DB::table('countries')->whereRaw('LOWER(short_name) = ?', [strtolower($value['docuntry'])])->select('country_name')->first();
+                        if($sCuntShort){
+                            $value['docuntry'] = $sCuntShort->country_name ;
+                        }
+                    }
+
 
                 return  $sUsersMappedRest ;
             }       
            
+            // dd($sResult);
 
             return  $sResult ;
         }catch(Exception $e){
@@ -658,6 +691,15 @@ class RestaurantManagement extends Controller
         $sGetCountryId = AuthenticationCustModel::where('cust_id' , (int)$sRest[0]['added_by'] )->select('cust_country_id')->first() ;
 
 
+        
+            //! fetch the country name with the shortname
+            foreach ($sRest as $key => $value) {
+                $sCuntShort = DB::table('countries')->whereRaw('LOWER(short_name) = ?', [strtolower($value['docuntry'])])->select('country_name')->first();
+                if($sCuntShort){
+                    $value['docuntry'] = $sCuntShort->country_name ;
+                }
+            }
+
         return view('update_restaurant',['formData' => $sRest   ,'rest_id' => $sRestId , 'ownerCountry' => $sGetCountryId ]) ;
 
     }
@@ -781,10 +823,14 @@ class RestaurantManagement extends Controller
             $sRest->location = $req->location ;
             $sRest->city = $req->restcity ;
             $sRest->state = $req->state ;
-            $sRest->docuntry = $req->docuntry ;
+            // $sRest->docuntry = $req->docuntry ;
             $sRest->pincode = $req->pincode ;
             $sRest->lat = $req->lat ;
             $sRest->lng = $req->lng ;
+
+            $sCuntShort = DB::table('countries')->whereRaw('LOWER(country_name) = ?', [strtolower($req->docuntry)])->select('short_name')->first();
+            $sRest->docuntry = $sCuntShort->short_name ;
+    
 
             //! addresses
             $sRest->address_1 = $req->address_1 ;
@@ -1107,7 +1153,7 @@ class RestaurantManagement extends Controller
 
 
 
-            $cName = $sCountry->country_name ;
+            $cName = $sCountry->short_name ;
 
 
             $sRest = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)]) ;
@@ -1126,6 +1172,7 @@ class RestaurantManagement extends Controller
 
             return  $sResult ;
         }catch(Exception $e){
+            // echo $e->getMessage();die;
 
             ErrorLogger::logError($e->getMessage());
             return false  ;
