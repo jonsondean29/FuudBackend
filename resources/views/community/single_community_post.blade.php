@@ -266,28 +266,35 @@
         e.preventDefault() ;
         const getId = $(e.target).data('id') ;
 
-            $.ajax({
-                type:"POST" ,
-                url : "{{route('comm.remove_community_reply')}}" ,
-                data:{replyId:getId , _token:"{{csrf_token()}}"} ,
-                success:(data)=>{
+        const confirmDelete = confirm('Are you sure you want to delete ?');
+               if (!confirmDelete) {
+                   event.preventDefault(); 
+               }else{
+             
 
-                  if(data.status){
+                    $.ajax({
+                        type:"POST" ,
+                        url : "{{route('comm.remove_community_reply')}}" ,
+                        data:{replyId:getId , _token:"{{csrf_token()}}"} ,
+                        success:(data)=>{
 
-                    NotifyMsg('Reply Deleted...') ;
+                          if(data.status){
 
-                    setTimeout(() => {
-                      location.reload() ;
-                    }, 2800);
+                            NotifyMsg('Reply Deleted...') ;
 
-                    return ;
+                            setTimeout(() => {
+                              location.reload() ;
+                            }, 2800);
 
-                  }else{
-                      NotifyMsg(data.msg) ;
-                      return false ;
-                  }
-                }
-            })
+                            return ;
+
+                          }else{
+                              NotifyMsg(data.msg) ;
+                              return false ;
+                          }
+                        }
+                    })
+              }
 
       })
 

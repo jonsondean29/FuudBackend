@@ -223,6 +223,8 @@
          addedDate["docuntry"] = addedDate.cust_country ;
          addedDate["state"] = addedDate.cust_state;
 
+        //  console.log("sdds " , addedDate)
+
         searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
         addedDate  , "{{ route('country.fetch_country_list') }}")  ;
                  

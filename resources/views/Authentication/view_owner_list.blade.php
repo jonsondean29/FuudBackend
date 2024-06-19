@@ -33,7 +33,7 @@
                               <div class="form-group mb-2 mr-2 w-25">
                                 <label for="countryFilter" class="sr-only">Select country</label>
                                 <select id="countryFilter" class="form-control select2">
-                                    <option selected value='0'>Filter By Country</option>
+                                    <option selected value='0'>Filter All Country</option>
                                 </select>
                               </div>
 
@@ -179,17 +179,16 @@
                                  },
                                 { data: 'added_on' },
                                 {
-                                    data: 'cust_profile_pic' ,
+                                    data: 'cust_profile_pic',
                                     render: function(data, type, row) {
-                                      if(data != null){
-                                            return `<img src="{{ asset('profileImages/${data}')}}" class="img-thumbnail">`;
-                                      }else{
-                                            return `<img class="img-thumbnail rounded-circle"
-                                                src="{{asset('assets/images/dashboard-4/user.png') }}"
-                                                alt="">`;
-                                      }
+                                        if (data != null) {
+                                            return `<img src="{{ config('workflow.url') }}/` + data + `" class="img-thumbnail">`;
+                                        } else {
+                                            return `<img class="img-thumbnail rounded-circle" src="{{ asset('assets/images/dashboard-4/user.png') }}" alt="">`;
+                                        }
                                     }
                                 },
+
                                 { 
                                     data: 'cust_id',
                                     render: function (data, type, row) {
@@ -216,26 +215,31 @@
 
                               ownerTable.on('click' ,'.removeOwnerData',(e)=>{
                                const getId = e.target.dataset.id ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('customer.remove_restaurant_owner_data')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                   if(data.is_deleted){
+                               const confirmDelete = confirm('Are you sure you want to delete ?');
+                                          if (!confirmDelete) {
+                                              event.preventDefault(); 
+                                          }else{
+                                            $('#spinner-container').show() ;
+                                          $.ajax({
+                                            type:"POST" ,
+                                            url:"{{route('customer.remove_restaurant_owner_data')}}" ,
+                                            data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                            success:(data)=>{
+                                              if(data.is_deleted){
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
+                                                  //! call the notification method
+                                                const sessionMsg = "{{config('workflow.S4')}}" ;
+                                                NotifyMsg(sessionMsg) ;
 
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                       fetchOwnerTableList() ;
-                                     }, 3000 )
-                                     
-                                   }
-                                 }
-                               })
+                                                //! fetch the data 
+                                                setTimeout(()=>{
+                                                  fetchOwnerTableList() ;
+                                                }, 3000 )
+                                                
+                                              }
+                                            }
+                                          })
+                                        }
                             })
 
                             // //!  update owner  restuarnt from list

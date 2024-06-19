@@ -38,16 +38,22 @@
                           @csrf
 
                           <div class="form-group">
+                            <label for="code">Mark All Country </label>
+                            <input type="checkbox"  data-toggle="toggle" data-onstyle="info" name='markAllCountry' id='markAllCountry'>
+                          </div>
+                   
+
+                          <div class="form-group mt-3 mb-3" id='countryIdContainer'>
                             <div class="mb-3">
                                 <label for="country">Country <span
                                         class="required-indicator">*</span></label>
-                                <select id='country' name='country' required>
-                                    <option value='0'>Choose Country</option>
+                                <select id='country' name='country[]' required multiple>
+                                    {{-- <option value='0'>Choose Country</option> --}}
                                 </select>
                             </div>
                         </div>
 
-                          <div class="form-group">
+                          <div class="form-group mt-3">
                             <label for="code">Choose All Restaurants </label>
                             <input type="checkbox"  data-toggle="toggle" data-onstyle="info" name='markAllRestaurants' id='markAllRestaurants'>
                           </div>
@@ -200,16 +206,18 @@
 
   //! append the restaurants added by customer
 
-   const fetchRestaurant = (getCountryId=0) =>{
+   const fetchRestaurant = (getCountryId=0 , allCountry=false) =>{
 
 
         $.ajax({
             type : "GET" ,
             url  : "{{ route('rest.fetch_restaurant_for_coupons')}}" ,
-            data : {country:getCountryId , _token:"{{{csrf_token()}}}"} ,
+            data : {country:getCountryId , allCountry:allCountry ,  _token:"{{{csrf_token()}}}"} ,
             success:(data)=>{
-              $('#restroid').empty();
 
+                $('#restroid').empty();
+
+              
                    $.each(data, function(index, item) {
                      $('#restroid').append($('<option>', {
                        value: item.id,
@@ -226,9 +234,10 @@
         })
    }
   
+            //! switch for the restaurant 
             $('#markAllRestaurants').change(function() {
 
-              let getCountryId  = $('#country').val() ;
+                let getCountryId  = $('#country').val() ;
                 let isChecked =   $(this).prop('checked') ;
 
                 if(isChecked){
@@ -248,12 +257,46 @@
             })
 
 
-    //! functions call group
-    $('#country').on('change',(e)=>{
-      let getCountryId  = $(e.target).val() ;
+            //! switch for the country
+            $('#markAllCountry').change(function(){
+                let getCountryId  = $('#country').val() ;
+                let isChecked =   $(this).prop('checked') ;
 
-      if(getCountryId > 0)
-        fetchRestaurant(getCountryId) ;
+                if (isChecked) {
+                // $('#restroid').prop('disabled', true).trigger('change');
+                // $('#restroIdContainer').hide();
+                // $('#restroid').empty();
+
+                $('#country').prop('disabled', true).trigger('change');
+                $('#countryIdContainer').hide();
+                $('#country').empty();
+                fetchRestaurant(0 ,true) ;
+                // $('#markAllRestaurants').bootstrapToggle('on');
+                // $('#markAllRestaurants').prop('disabled', true);
+            } else {
+                $('#country').prop('disabled', false).trigger('change');
+                $('#countryIdContainer').show();
+                fetchCountryListHere();
+
+                fetchRestaurant(0) ;
+
+                // $('#restroid').prop('disabled', false).trigger('change');
+                // $('#restroIdContainer').show();
+
+                // $('#markAllRestaurants').bootstrapToggle('off');
+                // $('#markAllRestaurants').prop('disabled', true);
+            }
+              
+            })
+
+
+    //! functions call group
+    $('#country').on('change', function(e) {
+      let selectedCountryIds = $(e.target).val();
+      // console.log(selectedCountryIds)
+
+      if(selectedCountryIds)
+        fetchRestaurant(selectedCountryIds) ;
 
         
     })

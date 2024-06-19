@@ -34,6 +34,14 @@
                       <div class='col-md-8'>
 
                           <div id="datePickers" class="d-flex align-items-center input-group-wrapper">
+
+                            <div class="input-group flatpicker-calender me-3">
+                              <label for="countryFilter" class="sr-only">Select Option 1</label>
+                              <select id="countryFilter" class="form-control select2">
+                                  <option selected value='0'>Filter All Country</option>
+                              </select>
+                            </div>
+
                             <div class="input-group flatpicker-calender me-3">
                               <label for="restidFilter" class="sr-only">Select Option 1</label>
                               <select id="restidFilter" class="form-control select2">
@@ -83,11 +91,14 @@
                         <thead>
                           <tr>
                             <th>Sr No</th>
-                            <th>Full Name</th>
-                            <th>Phone No</th>
+                            <th>Customer Name</th>
+                            <th>Restaurant</th>
+                            <th>Not Of Guests</th>
+                            <th>Booked Date</th>
+                            {{-- <th>Phone No</th>
                             <th>Email</th>
 
-                            <th>Created On</th>
+                            <th>Created On</th> --}}
   							            <th>Actions</th>
                           </tr>
                         </thead>
@@ -113,12 +124,18 @@
     
 <script src="assets/js/datatable/datatables/jquery.dataTables.min.js"></script>
 <script src="assets/js/datatable/datatables/datatable.custom.js"></script>
+<script src="{{asset('assets/custom-js/country_custom_list.js')}}"></script>
 
 <script>
   $(document).ready(() => {
 
     $('#restidFilter').select2() ;
     $('#categoryFilter').select2() ;
+    $('#countryFilter').select2() ;
+
+    fetchCustomCountryList('#countryFilter') ;
+    
+
 
     //! set datepicker and to picker
     const SetTheDatePicker = () =>{
@@ -152,7 +169,7 @@
 
 
 
-    const fetchAllBookingList = (restid=null,catId=null) => {
+    const fetchAllBookingList = (restid=null,catId=null, countryId=null) => {
 
         const restaurantTable = $('.viewBookingListTable') ;
          
@@ -164,9 +181,9 @@
                     url: "{{ route('book.fetch_booking_list_details')}}",
                     type: 'GET',
                     dataType: 'json',
-                    data:{fromdate: fromDate , todate:toDate , $response:false  ,filterRestId :restid , filterCatId:catId  },
+                    data:{fromdate: fromDate , todate:toDate ,countryId:countryId , $response:false  ,filterRestId :restid , filterCatId:catId  },
                     success: function(data) {
-                      //  console.log("Res " , data)
+                       console.log("Res " , data)
                                           
                       if ($.fn.DataTable.isDataTable(restaurantTable)) {
                               restaurantTable.DataTable().destroy();
@@ -186,28 +203,37 @@
                                             return data.reg_user_fname + ' ' + data.reg_user_lname;
                                         }
                                     },
-                                { data: 'reg_user_phone' },
-                                { data: 'reg_user_email' },
+                                { data: 'restName' },
+                                { data: 'no_of_guests' },
+                                // { 
+                                //             data: 'updated_at' ,
+                                //             render : function(data,type,row){
+                                //                 let parts = data.split(' ');
+                                //                 let dateParts = parts[0].split('-');
+                                //                 let formattedDateTime = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]} ${parts[1]}`;
+
+
+                                //                 return formattedDateTime ;
+                                //             }
+                                //     } ,
+                                  {data:'booked_date' ,
+                                    render: function(data, type, row) {
+                                          if (data) {
+                                              // Use Moment.js to format the date
+                                              return moment(data).format('DD-MM-YY');
+                                          } else {
+                                              return '';
+                                          }
+                                      }
+                                  },
+
                                 { 
-                                            data: 'updated_at' ,
-                                            render : function(data,type,row){
-                                                let parts = data.split(' ');
-                                                let dateParts = parts[0].split('-');
-                                                let formattedDateTime = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]} ${parts[1]}`;
-
-
-                                                return formattedDateTime ;
-                                            }
-                                    } ,
-                                        
-
-                                { 
-                                    data: 'reg_user_id',
+                                    data: 'booking_unique_id',
                                     render: function (data, type, row) {
                                         return `<ul class="action justify-content-center gap-2"> 
-                                          <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data} ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
+                                          <li class="btn btn-info btn-xs  restaurantInfoBtn"  data-id=${data}  ><i class="fa fa-info" style="cursor:pointer;"  data-id=${data}></i>
                                             </li>
-                                                <li class="btn btn-danger btn-xs"  ><i class="icon-trash removeTabList" style="cursor:pointer;"  data-id=${data}></i>
+                                                <li class="btn btn-danger btn-xs removeTabList"  data-id=${data}  data-userid=${row.reg_user_id}  ><i class="icon-trash " style="cursor:pointer;"  data-userid=${row.reg_user_id}  data-id=${data}></i>
                                           </li>
                                         </ul>` ;
                                     } 
@@ -228,7 +254,7 @@
             //!  updateRestList  restuarnt from list
             restaurantTable.on('click' ,'.restaurantInfoBtn',(e)=>{
                                     const getId = e.target.dataset.id; // Assuming you're getting the ID from an event
-                                    var url = "{{ route('book.end_user_explore_info', ['userId' => '']) }}" + getId;
+                                    var url = "{{ route('book.user_booking_details', ['bookingId' => '']) }}" + getId;
                                     window.location.href = url;
 
                                 })
@@ -246,43 +272,49 @@
     
                             //! delete or remove restuarnt from list
                             $('.viewBookingListTable').on('click','.removeTabList' , (e)=>{
-                               const getId = e.target.dataset.id ;
-                               $('#spinner-container').show() ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('book.remove_booked_table_data')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                  
-                                   if(data.is_deleted){
+                               const getId = $(e.target).data('userid') ;
+                        
+                    
+                               const confirmDelete = confirm('Are you sure you want to delete ?');
+                                          if (!confirmDelete) {
+                                              event.preventDefault(); 
+                                          }else{
+                                            $('#spinner-container').show() ;
+                                            $.ajax({
+                                              type:"POST" ,
+                                              url:"{{route('book.remove_booked_table_data')}}" ,
+                                              data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                              success:(data)=>{
+                                                $('#spinner-container').hide() ;
+                                                if(data.is_deleted){
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
+                                                    //! call the notification method
+                                                  const sessionMsg = "{{config('workflow.S4')}}" ;
+                                                  NotifyMsg(sessionMsg) ;
 
-                                    //! fetch the data 
-                                    let  restid = $('#restidFilter').val() ;
-                                    let  catid = $('#categoryFilter').val() ;
+                                                  //! fetch the data 
+                                                  let  restid = $('#restidFilter').val() ;
+                                                  let  catid = $('#categoryFilter').val() ;
 
-                                    fetchAllBookingList(restid,catid ) ;
+                                                  fetchAllBookingList(restid,catid ) ;
 
-                                     setTimeout(()=>{
-                                        fetchAllBookingList() ;
-                                     }, 3000 )
+                                                  setTimeout(()=>{
+                                                      fetchAllBookingList() ;
+                                                  }, 3000 )
 
-                                     $('#spinner-container').hide() ;
-                                     
-                                   }
+                                             
+                                                  
+                                                }
 
-                                   if(!data.status){
-                                    NotifyMsg(data.msg) ;
-                                    return false ;
-                                   }
+                                                if(!data.status){
+                                                  NotifyMsg(data.msg) ;
+                                                  return false ;
+                                                }
 
 
-                                 }
-                               })
+                                              }
+                                            })
+                                      }
                             })
 
 
@@ -290,8 +322,9 @@
     $('#searchBtnBookList').click(()=>{
       let  restid = $('#restidFilter').val() ;
       let  catid = $('#categoryFilter').val() ;
+      let country = $('#countryFilter').val() ;
 
-      fetchAllBookingList(restid,catid ) ;
+      fetchAllBookingList(restid,catid ,country ) ;
 
     })
 

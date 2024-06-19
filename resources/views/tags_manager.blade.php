@@ -340,21 +340,7 @@
                         },
                     });
 
-                    //! remove the cat
-                    $('.viewtaglist').on('click', '.removetaglist', (e)=> {
-                        let TagId = e.target.dataset.id ;
-                            const params = {
-                                TagId: TagId ,
-                                };
 
-                        axios.get("{{route('tags.remove_tags_name')}}", { params })
-                                .then(response => {
-
-                                    if(response.data){
-                                        fetchTagsNameList() ;
-                                    }
-                        })
-                    })
 
 
                 }
@@ -363,6 +349,30 @@
 
         // ! call on load the document
         fetchTagsNameList() ;
+
+
+                     //! remove the cat
+                    $('.viewtaglist').on('click', '.removetaglist', (e)=> {
+                        let TagId = e.target.dataset.id ;
+
+
+                        const confirmDelete = confirm('Are you sure you want to delete this item?');
+                        if (!confirmDelete) {
+                            event.preventDefault(); 
+                        }else{
+                                const params = {
+                                    TagId: TagId ,
+                                    };
+
+                            axios.get("{{route('tags.remove_tags_name')}}", { params })
+                                    .then(response => {
+
+                                        if(response.data){
+                                            fetchTagsNameList() ;
+                                        }
+                            })
+                        }
+                    })
 
 
         //! clear input 

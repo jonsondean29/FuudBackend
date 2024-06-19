@@ -222,30 +222,36 @@
                             $('.viewTimeListTable').on('click' , '.removeTabList' ,(e)=>{
                                const getId = e.target.dataset.id ;
 
-                               $('#spinner-container').show() ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('time.remove_restaurant_time_mapping')}}" ,
-                                data:{scheduleId: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
-                                  $('#spinner-container').hide() ;
-                                  console.log(data) 
+                               const confirmDelete = confirm('Are you sure you want to delete ?');
+                                     if (!confirmDelete) {
+                                        event.preventDefault(); 
+                                    }else{
 
-                                   if(data.is_deleted){
+                                      $('#spinner-container').show() ;
+                                      
+                                      $.ajax({
+                                        type:"POST" ,
+                                        url:"{{route('time.remove_restaurant_time_mapping')}}" ,
+                                        data:{scheduleId: getId ,_token : "{{ csrf_token()}}" } ,
+                                        success:(data)=>{
+                                          $('#spinner-container').hide() ;
+                                          console.log(data) 
 
-                                      //! call the notification method
-                                     let sessionMsg = "Timing Deleted Successfully" ;
-                                     NotifyMsg(sessionMsg) ;
+                                          if(data.is_deleted){
 
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllTimeList() ;
-                                     }, 3000 )
-                                     
-                                   }
-                                 }
-                               })
+                                              //! call the notification method
+                                            let sessionMsg = "Timing Deleted Successfully" ;
+                                            NotifyMsg(sessionMsg) ;
+
+                                            //! fetch the data 
+                                            setTimeout(()=>{
+                                                fetchAllTimeList() ;
+                                            }, 3000 )
+                                            
+                                          }
+                                        }
+                                      })
+                                  }
                             })
 
 

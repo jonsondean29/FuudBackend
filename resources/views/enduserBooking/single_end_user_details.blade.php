@@ -128,12 +128,39 @@ table.dataTable.no-border thead th {
                   
                   <div class="social-details">
                     <h5 class="mb-1"><a href="social-app.html">{{$sUser->reg_user_fname}}  {{$sUser->reg_user_lname}}</a></h5>
+
+                    <div class="d-flex align-items-center gap-3 mt-4">
+                             
+                      {{--! add the country ,state and city here  --}}
+                      <div class="d-flex  mt-3"><i class="fa fa-city me-1" style="font-size:0.7rem;">
+                     </i><span class="f-light"  style="font-size:0.6rem;">{{$sUser->city}}</span>
+                    </div>
+   
+   
+                      
+                      {{--! add the country ,state and city here  --}}
+                      <div class="d-flex  mt-3"><i class="fa fa-globe me-1" style="font-size:0.7rem;">
+                     </i><span class="f-light"  style="font-size:0.6rem;">{{$sUser->state}}</span>  
+                    </div>
+   
+                    
+                      {{--! add the country ,state and city here  --}}
+                      <div class="d-flex  mt-3"><i class="fa fa-flag me-1" style="font-size:0.7rem;">
+                     </i><span class="f-light"  style="font-size:0.6rem;">{{$sUser->country}}</span>
+                    </div>
+                   </div>
+
                     <hr/>
                     <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <p class="mb-1" style="font-size:0.6rem;"><i class="fa fa-envelope-o"></i> {{$sUser->reg_user_email}}</p></div>
-                    <div class="d-flex"><i class="fa fa-phone me-1" style="font-size:0.7rem;"></i><span class="f-light"  style="font-size:0.6rem;">{{$sUser->reg_user_phone}}</span></div> 
+                    <div class="d-flex"><i class="fa fa-phone me-1" style="font-size:0.7rem;"></i><span class="f-light"  style="font-size:0.6rem;">{{$sUser->reg_user_phone}}</span>
+                    </div> 
                    </div>
+
+
+
+       
                    <div class="mt-3 d-flex text-start">
                    <h5 class="mb-1"> </div>
                    <hr/>

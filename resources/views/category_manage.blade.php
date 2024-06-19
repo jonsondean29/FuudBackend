@@ -31,27 +31,27 @@
 
                         <form>
                             <div class="row">
-                                    <div class="form-group mb-3">
+                                    {{-- <div class="form-group mb-3">
                                         <p class="alert alert-warning">Note :- Please Choose Country To View all its Mapped Category</p>
                                             <label for="parentid">Country List<span class="required-indicator">*</span></label>
-                                            <div class="form-input position-relative">
+                                            <div class="form-input position-relative w-50">
                                                 <select  id='countryId'  name='countryId' required>
                                                     <option value='0'>Choose Country</option>
                                                 </select>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                
 
-                                <div class="col-sm-6">
+                                <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="category_input" class="form-label">Category Name <span
                                                 class="required-indicator">*</span></label>
-                                        <input class="form-control" type="text" placeholder="Enter category"
+                                        <input type="text" class="form-control" type="text" placeholder="Enter category"
                                             name="category_input" id='category_input'>
                                     </div>
                                 </div>
 
-                                <div class="mb-3  mt-3">
+                                <div class="mb-3  mt-3 col-md-8">
                                     <label for="cat_desciption" class="form-label">Category Description
                                         (Optional)</label>
                                     <textarea class="form-control" rows="4" placeholder="Enter category Description" name="cat_desciption"
@@ -92,7 +92,7 @@
                                         <thead>
                                             <tr>
                                                 <th>Sr No</th>
-                                                <th>Country Name </th>
+                                                {{-- <th>Country Name </th> --}}
                                                 <th>Category Name </th>
                                                 <th>Category Description</th>
                                                 <th>Actions</th>
@@ -177,12 +177,12 @@
                 e.preventDefault() ;
                 let categoryName =  $('#category_input').val() ;
                 let categoryDescrp =  $('#cat_desciption').val() ;
-                let country = $('#countryId').val() ;
+                // let country = $('#countryId').val() ;
 
-                if(country <= 0 ){
-                    NotifyMsg('Please Choose an Country' , 3500) ;
-                    return false ;
-                }
+                // if(country <= 0 ){
+                //     NotifyMsg('Please Choose an Country' , 3500) ;
+                //     return false ;
+                // }
 
                 
                     if(categoryName == ''){
@@ -191,7 +191,7 @@
                     }
 
                    const params = {
-                        country: country ,
+                        // country: country ,
                         catName: categoryName ,
                     };
 
@@ -211,7 +211,7 @@
                             $.ajax({
                                 type: "POST" ,
                                 url: "{{route('catg.add_category_list')}}" ,
-                                data: {categoryName: categoryName , cat_desciption:categoryDescrp , country: country ,  _token:"{{csrf_token()}}"} ,
+                                data: {categoryName: categoryName , cat_desciption:categoryDescrp ,  _token:"{{csrf_token()}}"} ,
                                 success:(data) => {
                                     if(data.status){
                                             $('#category_input').val('')  ;
@@ -258,7 +258,7 @@
                         data: catlist,
                         columns: [
                             { data: null }, 
-                            { data: 'country_name' }, 
+  
                             { data: 'name' }, 
                             {
                                 data: 'description',
@@ -295,17 +295,25 @@
                     //! remove the cat
                     $('#viewCatList').on('click', '.removeCatList', (e)=> {
                         let Catgid = e.target.dataset.id ;
-                            const params = {
-                                Catgid: Catgid ,
-                                };
 
-                        axios.get("{{route('catg.remove_category_name')}}", { params })
-                                .then(response => {
+                        const confirmDelete = confirm('Are you sure you want to delete this item?');
+                        if (!confirmDelete) {
+                            event.preventDefault(); 
+                        }else{
 
-                                    if(response.data){
-                                        fetchCategoryNameList() ;
-                                    }
-                        })
+                                const params = {
+                                    Catgid: Catgid ,
+                                    };
+
+                            axios.get("{{route('catg.remove_category_name')}}", { params })
+                                    .then(response => {
+
+                                        if(response.data){
+                                            fetchCategoryNameList() ;
+                                        }
+                            })
+
+                        }
                     })
 
 

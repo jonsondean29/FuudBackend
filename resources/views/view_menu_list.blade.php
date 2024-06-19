@@ -242,29 +242,34 @@
                               //! delete table
                              $('.viewMenuListTable').on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
-                               $('#spinner-container').show() ;
-                              
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('menu.remove_menu_data')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
+                 
+                               const confirmDelete = confirm('Are you sure you want to delete ?');
+                                 if (!confirmDelete) {
+                                     event.preventDefault(); 
+                                 }else{  
+                                  $('#spinner-container').show() ;
+                                    $.ajax({
+                                      type:"POST" ,
+                                      url:"{{route('menu.remove_menu_data')}}" ,
+                                      data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                      success:(data)=>{
 
-                                  $('#spinner-container').hide() ;
-                                   if(data.is_deleted){
+                                        $('#spinner-container').hide() ;
+                                        if(data.is_deleted){
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
+                                            //! call the notification method
+                                          const sessionMsg = "{{config('workflow.S4')}}" ;
+                                          NotifyMsg(sessionMsg) ;
 
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchMenuList() ;
-                                     }, 3000 )
-                                     
-                                   }
+                                          //! fetch the data 
+                                          setTimeout(()=>{
+                                              fetchMenuList() ;
+                                          }, 3000 )
+                                          
+                                        }
+                                      }
+                                    })
                                  }
-                               })
                             })
 
 

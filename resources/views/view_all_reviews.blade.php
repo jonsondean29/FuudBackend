@@ -179,46 +179,52 @@
 
 
     //! enable disbaled 
-    $('.viewReviewListTable').on('click' ,'.freezeUnfreezeBtn',(e)=>{
+                          $('.viewReviewListTable').on('click' ,'.freezeUnfreezeBtn',(e)=>{
                                const getId = e.target.dataset.id ;
                                const freezeType = $(e.target).data('freeze-type') ;
 
-                               $('#spinner-container').show() ;
-                              
-                                $.ajax({
-                                    type:"POST" ,
-                                    url:"{{route('review.freeze_unfreeze_functioanlity')}}" ,
-                                    data:{id: getId , freezeType:freezeType , _token : "{{ csrf_token()}}" } ,
-                                    success:(data)=>{
+                               const confirmDelete = confirm('Do You Want to Continue ?');
+                                 if (!confirmDelete) {
+                                     event.preventDefault(); 
+                                 }else{
 
-                                      
+                                    $('#spinner-container').show() ;
+                                    
+                                      $.ajax({
+                                          type:"POST" ,
+                                          url:"{{route('review.freeze_unfreeze_functioanlity')}}" ,
+                                          data:{id: getId , freezeType:freezeType , _token : "{{ csrf_token()}}" } ,
+                                          success:(data)=>{
 
-                                    if(data.status){
-                                        const sessionMsg = 'Review Updated' ;
-                                        NotifyMsg(sessionMsg) ;
+                                            
 
-                                        //! fetch the data 
-                                        // setTimeout(()=>{
-                                          let  restid = $('#restidFilter').val() ;
-                                          let  catid = $('#categoryFilter').val() ;
+                                          if(data.status){
+                                              const sessionMsg = 'Review Updated' ;
+                                              NotifyMsg(sessionMsg) ;
 
-                                          fetchAllReviewList(restid,catid ) ;
-                                        // }, 3500 );
+                                              //! fetch the data 
+                                              // setTimeout(()=>{
+                                                let  restid = $('#restidFilter').val() ;
+                                                let  catid = $('#categoryFilter').val() ;
 
-                                        $('#spinner-container').hide() ;
-                                        
-                                    }
+                                                fetchAllReviewList(restid,catid ) ;
+                                              // }, 3500 );
+
+                                              $('#spinner-container').hide() ;
+                                              
+                                          }
 
 
-                                    if(!data.status){
-                                        const sessionMsg = data.msg ;
-                                        NotifyMsg(sessionMsg) ;
-                                        return false ;
+                                          if(!data.status){
+                                              const sessionMsg = data.msg ;
+                                              NotifyMsg(sessionMsg) ;
+                                              return false ;
 
-                                        
-                                    }
-                                    }
-                               })
+                                              
+                                          }
+                                          }
+                                    })
+                                }
                           })
 
 

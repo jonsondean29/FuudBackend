@@ -34,6 +34,8 @@
     <!-- Responsive css-->
     <link rel="stylesheet" type="text/css" href="{{asset('assets/css/responsive.css')}}">
 
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/select2.min.css') }}"> 
+
     {{--  customer styles --}}
      <style>
 	  .card .card-header {
@@ -646,6 +648,46 @@
                                                         
                                                         </div>
 
+                                                        <div class="col-md-12 mt-3">
+                                                            <div class="mb-3">
+                                                                <label for="docuntry">Country <span
+                                                                        class="required-indicator">*</span></label>
+                                                                <select id='docuntry' name='docuntry' required>
+                                                                    <option value='0'>Choose Country</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                        
+                                                        <div class="col-md-12 mt-2">
+                                                            <div class="mb-3">
+                                                                <label for="state">Region <span
+                                                                        class="required-indicator">*</span></label>
+                                                                <select id='state' name='state' required>
+                                                                    <option value='0'>Choose Region</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-12 mt-2" style="display: none;">
+                                                            <div class="mb-3">
+                                                                <label for="city">City <span
+                                                                        class="required-indicator">*</span></label>
+                                                                <select id='city' name='cityName' required>
+                                                                    <option value='0'>Choose Region</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class="col-md-12 mt-2">
+                                                            <div class="mb-3">
+                                                                <label for="city">City  <span
+                                                                        class="required-indicator">*</span></label>
+                                                               <input type='text' id="cityCust" name="city" class="form-control" required />
+                                                            </div>
+                                                        </div>
+                        
+
                                                         <div class="accordion mt-3" id="couponsAccordiansCollapse" style="display:none;">
                                                             <div class="accordion-item">
                                                                 <h2 class="accordion-header" id="flush-headingThree">
@@ -739,7 +781,7 @@
             <!-- Plugins JS Ends-->
             <!-- Theme js-->
             <script src="{{asset('assets/js/script.js')}}"></script>
-            <script src="{{ asset('assets/js/notify/index.js') }}"></script>
+            {{-- <script src="{{ asset('assets/js/notify/index.js') }}"></script> --}}
             <script src="{{ asset('assets/js/notify/bootstrap-notify.min.js') }}"></script>
             <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
@@ -749,10 +791,20 @@
             <script src="https://cdn.jsdelivr.net/npm/axios@1.7.2/dist/axios.min.js"></script>
             
             <script src="https://unpkg.com/axios@1.7.2/dist/axios.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/js/select2.min.js"></script> 
+
+            
+            <script src="{{asset('assets/custom-js/owner_util.js')}}"></script>
 
     <script>
 
             $(document).ready(() =>{
+
+                //! init
+                $('#docuntry').select2() ;
+                $('#state').select2() ;
+
+
                 //! fetch the restaurant details based on the slug
                 const fetchRestbasedonSlug = () =>{
                     const getReservSlug = $.trim(@json($reservSlug)) ;
@@ -764,40 +816,42 @@
                         success:(response)=>{
                                 const restData = response.data ;
                               
-                               // console.log(restData)
+                                //    console.log("RSTRODATA ",restData)
                                 const slugRestaurantDataContainer = $('#slugRestaurantDataContainer') ;
+
+                                
+                                searchCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , "{{config('customApis.showAllCountry')}}" ,
+                                                "{{ route('country.fetch_country_list') }}") ;
                                
 
                                 $.each(restData , (index , item) =>{
                                     // console.log(item)
 									 slugRestaurantDataContainer.empty() ;
+										let otherImgUrl = "{{ config('workflow.url') }}";
+								
 
-                                    let template = `<div class="card papernote-wrap">
-                                        <div class="card-header card-no-border">
-                                            <div class="header-top">
-                                                <h4>${item.name} <span style='font-size:0.7rem;'>( ${item.city} )</span></h4>
-                                            </div>
-                                        </div>
-                                        <div class="card-body pt-0"> <img
-                                                class="banner-img img-fluid"
-                                                src="${item.mainimg}"
-                                                alt="multicolor background" style="widht:10rem;height:17.5rem;">
-                                            <div
-                                                class="note-content mt-sm-4 mt-2">
-                                                <p>${item.description}</p>
-                                                <div class="note-labels">
-                                                    <ul>
-                                                        <li> <span
-                                                                class="badge badge-light-light">${item.address_1} , ${item.location}</span>
-                                                        </li>
-                                                        
-                                                    </ul>
+                                        let template = `<div class="card papernote-wrap">
+                                                    <div class="card-header card-no-border">
+                                                        <div class="header-top">
+                                                            <h4>${item.name} <span style='font-size:0.7rem;'>( ${item.city} )</span></h4>
+                                                        </div>
+                                                    </div>
+                                                    <div class="card-body pt-0">
+                                                        <img class="banner-img img-fluid" src="${otherImgUrl}${item.mainimg}" alt="multicolor background" style="width:10rem;height:17.5rem;">
+                                                        <div class="note-content mt-sm-4 mt-2">
+                                                            <p class="text-wrap">${item.description}</p>
+                                                            <div class="note-labels">
+                                                                <ul class="list-unstyled">
+                                                                    <li>
+                                                                        <p class="badge badge-light-light text-wrap">${item.address_1} , ${item.location}</p>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>`;
 
-                                                </div>
 
-                                            </div>
-                                        </div>
-                                    </div` ;
 
                                 slugRestaurantDataContainer.append(template) ;
                                 })
@@ -1034,7 +1088,11 @@
                                                                 formDataGuest.append('url_maps' , url)
                                                                 formDataGuest.append('_token' , "{{csrf_token()}}")
                                                                 formDataGuest.append('availFlag' , true )
-                                                                formDataGuest.append('end_user' , true )
+                                                                formDataGuest.append('docuntry' , $("#docuntry").val() )
+                                                                formDataGuest.append('state' , $("#state").val())
+                                                                formDataGuest.append('city' , $("#cityCust").val())
+
+                                                                
 
                                                                 let selectedCoupon = document.querySelector('input[name="restCoupon"]:checked');
 
@@ -1192,7 +1250,24 @@
                                                                             $('#guestLasttName').val(data.data.reg_user_lname) ;
                                                                             $('#guestEmail').val(data.data.reg_user_email) ;
                                                                             $('#guestPhone').val(data.data.reg_user_phone) ;
+                                                                            $('#cityCust').val(data.data.city) ;
 
+                                                                            // console.log("Registerdata  " , data);
+                                                                            let addedDate = { ...data };
+
+                                                                        // Add or overwrite 'docuntry' and 'state' properties in 'addedDate'
+                                                                        let country = data.data.country;
+                                                                        let capitalizedCountry = country.charAt(0).toUpperCase() + country.slice(1);
+
+                                                                        // Assign the capitalized country to 'addedDate.data.docuntry'
+                                                                        addedDate.data['docuntry'] = capitalizedCountry;
+                                                                            // addedDate['state'] = data.state;
+                                                                            // console.log("countrlsit "   , addedDate.data)
+
+                                                                        searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
+                                                                        "{{config('customApis.showAllCountry')}}" ,
+                                                                        addedDate.data  , "{{ route('country.fetch_country_list') }}")  ;
+                                                                                                                                    
                                                                                 const getGuestSlugContiainerForm = $('#reservAvalSlugGuestDetailsForm') ;
                                                                                 console.log("here " , getGuestSlugContiainerForm) ;
                                                                                 guestContainerButton.hide() ;
@@ -1300,7 +1375,7 @@
                                     reserverSlugTimeSlotsShow.hide() ;
                                     $('#predictionArrayContainer').hide() ;
 
-                                    NotifyMsgPop(" No Booking Slots Available for the selected Restaurant !! " , 3500) ;
+                                    NotifyMsgPop("Time Slots Not Found for the Restaurant !! " , 3500) ;
                                     return ;
                                                         
                                 }
@@ -1521,6 +1596,11 @@
                     $('#reservAvalSlugGuestContainer').show() ;
                     
                  //   renderReservationActions() ;
+
+                 $('#docuntry').empty().trigger('change.select2');
+                 $('#state').empty().trigger('change.select2');
+
+                    console.log("EmpTY")
 
                     $('#regEmailId').val('');
 

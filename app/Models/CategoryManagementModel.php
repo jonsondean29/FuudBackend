@@ -10,6 +10,6 @@ class CategoryManagementModel extends Model
 
     protected $table = 'category' ;
     protected $primaryKey = 'id' ;
-    protected $fillable = ['name' ,'country' ,'createdon' ,'updatedon'] ;
+    protected $fillable = ['name'  ,'createdon' ,'updatedon'] ;
     use HasFactory;
 }

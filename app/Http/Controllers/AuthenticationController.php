@@ -13,6 +13,7 @@ use App\Models\GetOtpModel;
 use App\Models\RestaurantUserModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class AuthenticationController extends Controller
 {
@@ -72,10 +73,19 @@ class AuthenticationController extends Controller
                 if ($req->file('cust_profile_pic')) {
                     $imageName = time()."_". $req->file('cust_profile_pic')->getClientOriginalName() ;
                     
-                    $sUploaded = $req->cust_profile_pic->move(base_path('profileImages'), $imageName);
+							//! store the image to other locations
+							$disk = 'profileImg';
+							$directory = '';
+							$uploadedFile = $req->file('cust_profile_pic');
+
+							$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imageName);	
+							
+							$sConstructImgPath = 'resources/profileImage/' . $imageName ;
+			
+
                     
                     if( $sUploaded){
-                        $sCust->cust_profile_pic = $imageName;
+                        $sCust->cust_profile_pic = $sConstructImgPath;
                     }
                     
                 }

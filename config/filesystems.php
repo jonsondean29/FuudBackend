@@ -50,6 +50,32 @@ return [
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'public',
         ],
+		 'restaurant' => [
+				'driver' => 'local',
+				'root' => 'C:/inetpub/vhosts/galileosoft.com/fuddapi.galileosoft.com/resources/restaurant',
+				'url' => 'https://fuddapi.galileosoft.com/resources/restaurant',
+				'visibility' => 'public',
+		],
+		
+        'flag' => [
+             'driver' => 'local',
+             'root' => 'C:/inetpub/vhosts/galileosoft.com/fuddapi.galileosoft.com/resources/flags',
+             'url' => 'https://fuddapi.galileosoft.com/resources/flags',
+             'visibility' => 'public',
+        ],
+		    'profileImg' => [
+             'driver' => 'local',
+             'root' => 'C:/inetpub/vhosts/galileosoft.com/fuddapi.galileosoft.com/resources/profileImage',
+             'url' => 'https://fuddapi.galileosoft.com/resources/profileImage',
+             'visibility' => 'public',
+        ],
+		
+			 'excelpath' => [
+				'driver' => 'local',
+				'root' => 'C:/inetpub/vhosts/galileosoft.com/fuddapi.galileosoft.com/fuud/excelData',
+				'url' => 'https://fuddapi.galileosoft.com/fuud/excelData',
+				'visibility' => 'public',
+		],
 
         's3' => [
             'driver' => 's3',

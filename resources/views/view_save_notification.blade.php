@@ -34,7 +34,7 @@
                               <div class="form-group mb-2 mr-2 w-25">
                                 <label for="countryFilter" class="sr-only">Select country</label>
                                 <select id="countryFilter" class="form-control select2">
-                                    <option selected value='0'>Filter By Country</option>
+                                    <option selected value='0'>Filter All Country</option>
                                 </select>
                               </div>
 
@@ -179,32 +179,38 @@
 
 
 
-    $('.viewPushNotificationList').on('click' ,'.removePushNotifyData',(e)=>{
-                               const getId = e.target.dataset.id ;
-                               $('#spinner-container').show() ;
-                              
-                               $.ajax({
-                                  type:"POST" ,
-                                  url:"{{route('push.remove_saved_push_notification')}}" ,
-                                  data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                  success:(data)=>{
-                                    $('#spinner-container').hide() ;
+              $('.viewPushNotificationList').on('click' ,'.removePushNotifyData',(e)=>{
+                                    const getId = e.target.dataset.id ;
 
-                                    if(data.is_deleted){
+                                    const confirmDelete = confirm('Are you sure you want to delete ?');
+                                 if (!confirmDelete) {
+                                     event.preventDefault(); 
+                                 }else{
+                                        $('#spinner-container').show() ;
+                                        
+                                        $.ajax({
+                                            type:"POST" ,
+                                            url:"{{route('push.remove_saved_push_notification')}}" ,
+                                            data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                            success:(data)=>{
+                                              $('#spinner-container').hide() ;
 
-                                      //! call the notification method
-                                      const sessionMsg = "{{config('workflow.S4')}}" ;
-                                      NotifyMsg(sessionMsg) ;
+                                              if(data.is_deleted){
 
-                                      //! fetch the data 
-                                      setTimeout(()=>{
-                                          fetchAllTableList() ;
-                                      }, 3000 )
-                                      
+                                                //! call the notification method
+                                                const sessionMsg = "{{config('workflow.S4')}}" ;
+                                                NotifyMsg(sessionMsg) ;
+
+                                                //! fetch the data 
+                                                setTimeout(()=>{
+                                                    fetchAllTableList() ;
+                                                }, 3000 )
+                                                
+                                              }
+                                            }
+                                        })
                                     }
-                                  }
-                               })
-                          })
+                                })
 
 
     

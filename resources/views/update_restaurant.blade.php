@@ -76,34 +76,37 @@
 
                           {{-- {{dd($formData[0]->id)}} --}}
                           @foreach ($formData as $key => $formData)
-                              <form method="post" id='updateRestaurant'
-                                  action="{{ route('rest.modify_restaurant') }}" enctype="multipart/form-data">
+                              <form method="post"  id='restaurantMainForm'
+                                  action="{{ route('rest.modify_restaurant') }}" enctype="multipart/form-data" >
                                   @csrf
 
+                                  <div class="row">
+                        
+                                        @if (session('customer_type') === 1)
+                                        <p class="alert alert-warning">Note :- Please Choose Owner To View all its
+                                            Mapped Category</p>
+                                            <div class="col-md-4">
+                                       
+                                                <label for="parentid">Owner List<span
+                                                        class="required-indicator">*</span></label>
+                                                <div class="form-input position-relative">
+                                                    <select id='parentid' name='parentid' required>
+                                                        <option value='0'>Choose Owner</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        @endif
 
-                                  @if (session('customer_type') === 1)
-                                      <div class="form-group">
-                                          <p class="alert alert-warning">Note :- Please Choose Owner To View all its
-                                              Mapped Category</p>
-                                          <label for="parentid">Owner List<span
-                                                  class="required-indicator">*</span></label>
-                                          <div class="form-input position-relative">
-                                              <select id='parentid' name='parentid' required>
-                                                  <option value='0'>Choose Owner</option>
-                                              </select>
-                                          </div>
-                                      </div>
-                                  @endif
-
-                                  <div class="col-md-12">
-                                    <div class="mb-3">
-                                        <label for="docuntry">Country <span
-                                                class="required-indicator">*</span></label>
-                                        <select id='docuntry' name='docuntry' required>
-                                            <option value='0'>Choose Country</option>
-                                        </select>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="docuntry">Country <span
+                                                        class="required-indicator">*</span></label>
+                                                <select id='docuntry' name='docuntry' required>
+                                                    <option value='0'>Choose Country</option>
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
 
 
 
@@ -387,6 +390,7 @@
                                       </div>
 
                                        <div class='row'>   
+                                        <p class="alert alert-warning" style='font-size:0.7rem;'>Please ensure your image dimensions are 1200 pixels wide by 800 pixels height (1200 x 800)</p>
                                               <div class="col-md-4">
                                                   <div class="form-group mb-3 col">
                                                       <!-- Current Image -->
@@ -522,7 +526,7 @@
                                   <div class="row mt-2">
                                       <div class="col">
                                           <div class="text-end"><button type="submit"
-                                                  class="btn btn-primary me-3">Update</button>
+                                                  class="btn btn-primary me-3" id='saveRestaurantBtn'>Update</button>
                                               <a class="btn btn-danger"
                                                   href="{{ route('rest.view_restaurant_list') }}">Discard</a>
                                           </div>
@@ -554,6 +558,20 @@
 
 <script>
       $(document).ready(()=>{
+
+
+        //!check and on submit functionality
+        const form = document.getElementById('restaurantMainForm');
+        const submitButton = document.getElementById('saveRestaurantBtn');
+
+            form.addEventListener('submit', function (event) {
+                if (form.checkValidity()) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Updating Data....';
+                }
+            });
+        
+
 
         $('#spinner-container').show() ;
 
@@ -617,7 +635,7 @@
         // searchSelectedCountryStateCity("{{config('customApis.universal-api')}}",  "{{config('customApis.universal-email-id')}}" , 
         // "{{config('customApis.showAllCountry')}}" , @json($formData)  , "{{ route('country.fetch_owners_country') }}" , false  ) ;
         
-        functionToAppendCategory(countryId);
+        // functionToAppendCategory(countryId);
         
     });
 
@@ -648,7 +666,7 @@
             $.ajax({
                 url:"{{ route('catg.fetch_category_list')}}",
                 type: 'GET',
-                data : {country:country} ,
+                // data : {country:country} ,
                 dataType: 'json',
                 success: function(response) {
 
@@ -933,7 +951,7 @@
 
     //! call the notification method
     const sessionMsg = "{{ session('msg') ? session('msg')  :  0 }}";
-    NotifyMsg(sessionMsg) ;
+    NotifyMsg(sessionMsg , 3500) ;
 
    //! add the select functionality
       $('#is_active').select2();
