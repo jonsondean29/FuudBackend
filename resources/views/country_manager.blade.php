@@ -286,19 +286,25 @@
                     //! remove the cat
                     $('#viewCatList').on('click', '.removeCountList', (e)=> {
                         let cId = e.target.dataset.id ;
+                        const confirmDelete = confirm('Are you sure you want to delete ?');
+                        if (!confirmDelete) {
+                            event.preventDefault(); 
+                        }else{
+
                             const params = {
                                 cId: cId ,
                                 };
 
-                        axios.get("{{route('country.remove_country_name')}}", { params })
-                                .then(response => {
+                                axios.get("{{route('country.remove_country_name')}}", { params })
+                                        .then(response => {
 
-                                    if(response.data.status){
-                                        NotifyMsg(`Country Deleted` , 3500) ;
-                               
-                                        fetchCountryNameList() ;
-                                    }
-                        })
+                                            if(response.data.status){
+                                                NotifyMsg(`Country Deleted` , 3500) ;
+                                    
+                                                fetchCountryNameList() ;
+                                            }
+                                })
+                            }
                     })
 
 

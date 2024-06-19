@@ -32,7 +32,7 @@
                               <div class="form-group mb-2 mr-2 w-25">
                                 <label for="countryFilter" class="sr-only">Select country</label>
                                 <select id="countryFilter" class="form-control select2">
-                                    <option selected value='0'>Filter By Country</option>
+                                    <option selected value='0'>Filter All Country</option>
                                 </select>
                               </div>
 

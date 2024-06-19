@@ -18,4 +18,7 @@ return [
 
     // timer
     'timer' =>  300 ,
+	'url'  => 'https://fuddapi.galileosoft.com/' ,
+	'booking_url' => 'https://fudd.galileosoft.com/' ,
+    'flgaurl' => 'https://fuddapi.galileosoft.com/'  ,
 ];

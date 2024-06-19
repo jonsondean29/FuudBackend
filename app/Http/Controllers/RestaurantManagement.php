@@ -202,34 +202,38 @@ class RestaurantManagement extends Controller
     
         //! add the multiple images here
         if($sRest->id){
-				if ($req->hasFile('imagefile')) {
-					foreach ($req->file('imagefile') as $image) {
-						$imagefileName =  time()."_".$image->getClientOriginalName() ;
-				
-
-									$disk = 'restaurant';
-									$directory = '';
-									$uploadedFile = $image ;
-
-
-						$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);	
+	if ($req->hasFile('imagefile')) {
+						// dd($req->file('imagefile'));
+						foreach ($req->file('imagefile') as $image) {
 							
-							
+							// Generate a unique filename for each image
+							$imagefileName = time() . "_" . $image->getClientOriginalName();
+
+    							    //! store the image to other locations
+								$disk = 'restaurant';
+								$directory = '';
+								$uploadedFile = $image;
+
+								// $imageName = $uploadedFile->getClientOriginalName();
+								$sUploaded = Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);
+
 							$sConstructImgPath = 'resources/restaurant/' . $imagefileName ;
+                
 
-					//	$sUploaded  = $image->move(public_path('restaurantImages'), $imagefileName);
-
-						if($sUploaded){
-						   $sImageTable =  DB::table("{$this->RestImage}")
-											->insert([
-												'restroid' => $sRest->id ,
-												'imgfile' => $sConstructImgPath ,
-												'createdon' => now() ,
-									]) ;
+							// Check if the file was uploaded successfully
+							if ($sUploaded) {
+								// Insert the image details into the database
+								DB::table($this->RestImage)->insert([
+									'restroid' => $sRest->id,
+									'imgfile' => $sConstructImgPath,
+									'createdon' => now(),
+								]);
+							}
 						}
-
 					}
-            }
+
+
+
         }
 
 
@@ -265,7 +269,7 @@ class RestaurantManagement extends Controller
             $sCountryId =  isset($req->coutryId) ?  $req->coutryId :  0 ;
 
             //! from the filter view restaurant 
-            $sCountryName =  isset($req->countryName) ?  $req->countryName :  NULL ;
+            $sCountryName =  isset($req->countryName) ?  $req->countryName :  0 ;
 
             
 
@@ -288,16 +292,18 @@ class RestaurantManagement extends Controller
             }
 
 
-            if($sCountryId > 0){
+            if($sCountryId ){
 
-                    // $sCountry =  DB::table('countries')->where('id' , $sCountryId)->first() ;
+                    $sCountry =  DB::table('countries')->whereRaw("LOWER(country_name) =  ?" , [strtolower($sCountryId)])->select('short_name')->first() ;
 
-                    // $cName = $sCountry->country_name ;
-                    // $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
-                    $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($sCountryId)] ) ;
+                    $cName = $sCountry->short_name ;
+                    // $sGetAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->get() ;
+
+                    // dd($sGetAllRest);
+                    $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($cName)] ) ;
             }
 
-            if($sCountryName != NULL){
+            if($sCountryName){
                 $sRest->whereRaw('LOWER(docuntry) = ?', [strtolower($sCountryName)] ) ;
 
             }
@@ -927,39 +933,36 @@ class RestaurantManagement extends Controller
             
             if ($sResult) {
                 if ($sRest->id) {
-                    if ($req->hasFile('imagefile')) {
-                   
-                    // DB::table($this->RestImage)
-                    //     ->where('restroid', $sRestId)
-                    //     ->delete();
-            
-                    // Insert new images
-                        foreach ($req->file('imagefile') as $image) {
-                            $imagefileName = time() . "_" . $image->getClientOriginalName();
-       
+					if ($req->hasFile('imagefile')) {
+						// dd($req->file('imagefile'));
+						foreach ($req->file('imagefile') as $image) {
+							
+							// Generate a unique filename for each image
+							$imagefileName = time() . "_" . $image->getClientOriginalName();
+
+    							    //! store the image to other locations
 								$disk = 'restaurant';
 								$directory = '';
 								$uploadedFile = $image;
 
 								// $imageName = $uploadedFile->getClientOriginalName();
-							$sUploaded = 	Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);	
-							
-							
+								$sUploaded = Storage::disk($disk)->putFileAs($directory, $uploadedFile, $imagefileName);
+
 							$sConstructImgPath = 'resources/restaurant/' . $imagefileName ;
+                
 
-							
-						//	 $sUploaded = $image->move(public_path('restaurantImages'), $imagefileName);
+							// Check if the file was uploaded successfully
+							if ($sUploaded) {
+								// Insert the image details into the database
+								DB::table($this->RestImage)->insert([
+									'restroid' => $sRest->id,
+									'imgfile' => $sConstructImgPath,
+									'createdon' => now(),
+								]);
+							}
+						}
+					}
 
-                            if ($sUploaded) {
-                                DB::table($this->RestImage)->insert([
-                                    'restroid' => $sRestId,
-                                    'imgfile' => $sConstructImgPath ,
-                                    'createdon' => now() 
-                                    
-                                ]);
-                            }
-                        }
-                    }
                     session(['msg' => config('workflow.S2')]);
                     return redirect()->back() ;
                     
@@ -973,6 +976,7 @@ class RestaurantManagement extends Controller
             }
          }
         }catch(Exception $e){
+		//	echo  $e->getMessage();die;
                 session(['msg' => config('workflow.E2')]);
                 ErrorLogger::logError($e->getMessage());
                 return  redirect()->back();
@@ -1145,32 +1149,45 @@ class RestaurantManagement extends Controller
        public function fetchRestaurantForCoupon(Request $req){
 
         try{
+
+            // Ensure that $cID is an array to handle multiple country IDs
+            $cID = isset($req->country) ? (array)$req->country : [];
             
-            //! owner and category id by filter 
-            $cID = isset($req->country)  ?  (int)$req->country :  0;
-
-            $sCountry =  DB::table('countries')->where('id' , $cID)->first() ;
-
-
-
-            $cName = $sCountry->short_name ;
-
-
-            $sRest = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)]) ;
+            // Explicitly cast $sAllCount to a boolean
+            $sAllCount = filter_var($req->allCountry, FILTER_VALIDATE_BOOLEAN);
             
-            $sRest->select(
-                'id',
-                'name',
-            );
+            $sCountry = DB::table('countries');
+            
+            if ($sAllCount) {
+                // Fetch all countries
+                $sResult = $sCountry->get();
+                
+                // Fetch all restaurants
+                $sRest = RestaurantManagementModel::all();
+            } else {
+                // Fetch specific countries by IDs
+                $sResult = $sCountry->whereIn('id', $cID)->get();
+            
+                if ($sResult->isNotEmpty()) {
+                    $cNames = $sResult->pluck('short_name')->map(function ($name) {
+                        return strtolower($name);
+                    })->toArray();
+            
+                    // Fetch restaurants for the specific countries
+                    $sRest = RestaurantManagementModel::whereIn(DB::raw('LOWER(docuntry)'), $cNames)
+                        ->select('id', 'name')
+                        ->orderBy('id', 'desc')
+                        ->get();
+                } else {
+                    // If no countries are found, return an empty collection or handle the error appropriately
+                    $sRest = collect();
+                }
+            }
+            
+            return $sRest;
 
 
-            $sRest->orderBy('id', 'desc') ;
 
-            $sResult = $sRest->get();
-
-  
-
-            return  $sResult ;
         }catch(Exception $e){
             // echo $e->getMessage();die;
 

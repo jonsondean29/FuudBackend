@@ -272,10 +272,10 @@
 
                                 <div class="col-md-12 mt-2">
                                     <div class="mb-3">
-                                        <label for="state">State <span
+                                        <label for="state">Region <span
                                                 class="required-indicator">*</span></label>
                                         <select id='state' name='state' required>
-                                            <option value='0'>Choose State</option>
+                                            <option value='0'>Choose Region</option>
                                         </select>
                                     </div>
                                 </div>
@@ -514,9 +514,13 @@
 
                     $('#docuntry').on('change',(e)=>{
                     let country = $(e.target).val();
-                    // console.log(country)
-                    if(country != '')
-                        fetchRestaurant(country) ;
+
+                        if(country != ''){
+                            fetchRestaurant(country) ;
+                            $('#rest_id').val('0').trigger('change.select2');
+                        }else{
+                            $('#rest_id').val('0').trigger('change.select2');
+                        }
                     });
                     // $('#state').select2() ;
 

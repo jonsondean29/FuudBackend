@@ -39,7 +39,8 @@ class CouponsController extends Controller
                 'discounttype'  => 'required|string' ,
                 'markAllRestaurants' => 'nullable' ,
                 'type'  => 'nullable' ,
-                'country'  => 'required|integer'
+                'country'  => 'nullable' ,
+                'markAllCountry' => 'nullable' ,
 
             ]);
   
@@ -49,11 +50,18 @@ class CouponsController extends Controller
             }
             
             $sGetallRestroid = [] ;
+            $sGetallCountryId = [] ;
 
 
             if(isset($sValidatedData['restroid'])){
                 $sGetallRestroid =  $sValidatedData['restroid'] ;
             }
+
+            
+            if(isset($sValidatedData['country'])){
+                $sGetallCountryId =  $sValidatedData['country'] ;
+            }
+
 
             if($sValidatedData['noofusage'] == 0){
                 $sValidatedData['type'] =  'unlimited' ;
@@ -66,6 +74,7 @@ class CouponsController extends Controller
 
 
             $sValidatedData['restroid'] =  0 ;
+            $sValidatedData['country'] =  0 ;
 
             $sValidatedData['created_by'] = session('customer_id') ;
             $sValidatedData['createdon'] = date('Y-m-d' , strtotime($sValidatedData['startdate'])) ;
@@ -75,37 +84,78 @@ class CouponsController extends Controller
             $sResult = CouponsModel::create($sValidatedData)   ;
 
             if($sResult){
+
+
+                //! sotre and handlie for restro and country here
+                if (isset($sValidatedData['markAllCountry']) && $sValidatedData['markAllCountry'] === 'on') {
+                    // Handle marking all countries
+                    $countries = CountriesModel::all();
                 
-                if(isset($sValidatedData['markAllRestaurants']) && $sValidatedData['markAllRestaurants'] === 'on' ){
-
-                    //! get restaurant on country
-                    $cID = (int)$sValidatedData['country'] ;
-                    $sCountry =  DB::table('countries')->where('id' , $cID)->first() ;
-                    $cName = $sCountry->country_name ;
-
-                    $sGeAllRest  = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($cName)])->pluck('id')->toArray();
-
-                    foreach ($sGeAllRest as $key => $value) {
-                            $sAdd = DB::table("{$this->sCouponMapping}")
-                                    ->insert([
-                                        'restaurantid' => (int)$value ,
-                                        'couponId'  =>  $sResult->id ,
-                                    ]);
+                    foreach ($countries as $country) {
+                        DB::table('coupons_country')->insert([
+                            'countryId' => $country->id,
+                            'couponId' => $sResult->id,
+                        ]);
                     }
-                    
-
-                }else{
-                    foreach ($sGetallRestroid as $key => $value) {
-                        $sAdd = DB::table("{$this->sCouponMapping}")
-                                ->insert([
-                                    'restaurantid' => (int)$value ,
-                                    'couponId'  =>  $sResult->id ,
+                
+                    if (!isset($sValidatedData['markAllRestaurants']) || $sValidatedData['markAllRestaurants'] !== 'on') {
+                        // Handle specific restaurants if 'markAllRestaurants' is not on
+                        foreach ($sGetallRestroid as $restId) {
+                            DB::table($this->sCouponMapping)->insert([
+                                'restaurantid' => (int)$restId,
+                                'couponId' => $sResult->id,
+                            ]);
+                        }
+                    } else {
+                        // Handle all restaurants for all countries
+                        $countries = DB::table('coupons_country')->select('countryId')->get();
+                
+                        foreach ($countries as $country) {
+                            $countryData = CountriesModel::find($country->countryId);
+                            $restaurants = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($countryData->short_name)])->pluck('id')->toArray();
+                
+                            foreach ($restaurants as $restId) {
+                                DB::table($this->sCouponMapping)->insert([
+                                    'restaurantid' => (int)$restId,
+                                    'couponId' => $sResult->id,
                                 ]);
+                            }
+                        }
                     }
+                } else {
+                    // Handle specific countries
+                    foreach ($sGetallCountryId as $countryId) {
+                        DB::table('coupons_country')->insert([
+                            'countryId' => (int)$countryId,
+                            'couponId' => $sResult->id,
+                        ]);
+                    }
+                
+                    if (isset($sValidatedData['markAllRestaurants']) && $sValidatedData['markAllRestaurants'] === 'on') {
+                        // Handle all restaurants for a specific country
+                        $countryId = (int)$sValidatedData['country'];
+                        $countryData = DB::table('countries')->where('id', $countryId)->first();
+                        $restaurants = RestaurantManagementModel::whereRaw('LOWER(docuntry) = ?', [strtolower($countryData->short_name)])->pluck('id')->toArray();
+                
+                        foreach ($restaurants as $restId) {
+                            DB::table($this->sCouponMapping)->insert([
+                                'restaurantid' => (int)$restId,
+                                'couponId' => $sResult->id,
+                            ]);
+                        }
+                    } else {
+                        // Handle specific restaurants for a specific country
+                        foreach ($sGetallRestroid as $restId) {
+                            DB::table($this->sCouponMapping)->insert([
+                                'restaurantid' => (int)$restId,
+                                'couponId' => $sResult->id,
+                            ]);
+                        }
+                    }
+                }
                 
 
 
-                }
 
                 session(['msg' => config('workflow.S1')]) ;
                 return redirect()->back() ;

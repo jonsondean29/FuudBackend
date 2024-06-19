@@ -102,7 +102,7 @@ function searchCountryStateCity(api, email, showAllCountry , routeName='') {
                         $("#state").append(
                             $("<option>", {
                                 value: 0,
-                                text: "Choose State",
+                                text: "Choose Region",
                             })
                         );
 
@@ -251,7 +251,7 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData  , 
             let sCountry = formData.docuntry;
             let sState = formData.state;
             let scity = formData.city;
-            console.log(sCountry);
+            console.log("country name " , sCountry);
 
             $.each(selectedCoutryList, function (index, item) {
                 $("#docuntry").append(
@@ -340,7 +340,7 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData  , 
                         $("#state").append(
                             $("<option>", {
                                 value: 0,
-                                text: "Choose State",
+                                text: "Choose Region",
                             })
                         );
                         $.each(states, function (index, item) {
@@ -387,7 +387,7 @@ function searchSelectedCountryStateCity(api, email, showAllCountry, formData  , 
                 $("#state").append(
                     $("<option>", {
                         value: 0,
-                        text: "Choose State",
+                        text: "Choose Region",
                     })
                 );
                 $.each(states, function (index, item) {

@@ -117,7 +117,7 @@
                     ======================================================================= --}}
 
                           <form method="post" action="{{ route('rest.register_restaurant_data') }}"
-                              enctype="multipart/form-data">
+                              enctype="multipart/form-data" id='restaurantMainForm'>
                               @csrf
 
                               @if (session()->has('error'))
@@ -132,39 +132,33 @@
                                   </div>
                               @endif
 
-                              @if (session('customer_type') === 1)
-                                  <div class="form-group mb-3">
-                                      <label for="parentid">Owner List<span
-                                              class="required-indicator">*</span></label>
-                                      <div class="form-input position-relative">
-                                          <select id='parentid' name='parentid' required>
-                                              <option value='0'>Choose Owner</option>
-                                          </select>
-                                      </div>
-                                  </div>
-                              @endif
-
-                              
-                                  {{--         <div class="col-md-4">
-                                      <div class="mb-3">
-                                          <label for="docuntry">Country <span
+                              <div class="row">
+                                  @if (session('customer_type') === 1)
+                                  <p class="alert alert-warning">Note :- Please Choose Owner To View all its
+                                    Mapped Category</p>
+                                      <div class="col-md-4 mb-3">
+                                          <label for="parentid">Owner List<span
                                                   class="required-indicator">*</span></label>
-                                          <select id='docuntry' name='docuntry' required>
-                                              <option value='0'>Choose Country</option>
-                                          </select>
+                                          <div class="form-input position-relative">
+                                              <select id='parentid' name='parentid' required>
+                                                  <option value='0'>Choose Owner</option>
+                                              </select>
+                                          </div>
                                       </div>
-                                  </div> --}}
+                                  @endif
 
-                                  <div class="col-md-12">
-                                    <div class="mb-3">
-                                        <label for="docuntry">Country <span
-                                                class="required-indicator">*</span></label>
-                                        <select id='docuntry' name='docuntry' required>
-                                            <option value='0'>Choose Country</option>
-                                        </select>
+                                  
+
+                                      <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="docuntry">Country <span
+                                                    class="required-indicator">*</span></label>
+                                            <select id='docuntry' name='docuntry' required>
+                                                <option value='0'>Choose Country</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                </div>
-
+                              </div>
 
                               <div class="row">
                                   <div class="col-md-4">
@@ -445,22 +439,28 @@
                                           </select>
                                       </div>
                                   </div>
-                                  <div class="col-md-4">
+                                  <div class="row">
+                                    <p class="alert alert-warning" style='font-size:0.7rem;'>Please ensure your image dimensions are 1200 pixels wide by 800 pixels height (1200 x 800)</p>
+                                  <div class="col-md-6">
                                       <div class="mb-3">
+                                        
                                           <label for="mainimg">Upload Restaurant MainImage <span
                                                   class="required-indicator">*</span></label>
                                           <input type="file" class="form-control" id="mainimg" name="mainimg"
                                               required>
                                       </div>
                                   </div>
-                                  <div class="col-md-4">
-                                      <div class="mb-3">
-                                          <label for="mainimg"> Restaurant Other Images (Optional)</label>
-                                          <input type="file" class="form-control" id="imagefile"
-                                              name="imagefile[]" multiple>
+                             
+                                      <div class="col-md-4">
+                                          <div class="mb-3">
+                                              <label for="mainimg"> Restaurant Other Images (Optional)</label>
+                                              <input type="file" class="form-control" id="imagefile"
+                                                  name="imagefile[]" multiple>
+                                          </div>
                                       </div>
-                                  </div>
-                                </div>
+                                    </div>
+                              </div>
+
 
                                   <div class="col-md-10 mt-3">
                                       <div class="mb-3">
@@ -524,6 +524,18 @@
     $('#is_exclusive').select2() ;
     $('#category_name').select2();
     $('#tag_name').select2();
+
+
+    //!check and on submit functionality
+        const form = document.getElementById('restaurantMainForm');
+        const submitButton = document.getElementById('saveRestaurantBtn');
+
+        form.addEventListener('submit', function (event) {
+            if (form.checkValidity()) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Saving Data....';
+            }
+        });
     
 
     //! enter and check the google rating here
@@ -692,7 +704,7 @@
       $.ajax({
         url: "{{ route('catg.fetch_category_list')}}",
         type: 'GET',
-        data : {country:country} ,
+        // data : {country:country} ,
         dataType: 'json',
         success: function(response) {
     
@@ -754,6 +766,7 @@
         // if (customerType == 2) {
             // functionToAppendCategory(null) ;
             functionToAppendTags(null) ;
+            functionToAppendCategory(null) ;
         // }
         
 
@@ -768,7 +781,7 @@
         let selectedOption = $(this).find('option:selected');
         let countryId = selectedOption.data('id');
         // console.log(countryId);
-        functionToAppendCategory(countryId);
+        // functionToAppendCategory(countryId);
     });
 
       let getSessionType =  "{{ session('customer_type') }}" ;

@@ -40,9 +40,8 @@ class PDFController extends Controller
             'restaurant' =>  $sGetUser['name'] ,
             'email' => $sGetUser['reg_user_email'] ,
             'booking_date' => $sCompleteDate ,
-            // 'invoice_no' => '#VL25000365',
             'guests' => $sGetUser['no_of_guests'] ,
-            // 'invoice_total' => '$7860.00',
+
         ];
 
 

@@ -237,29 +237,35 @@
                               //! delete table
                              $('.viewTableListTable').on('click' ,'.removeTabList',(e)=>{
                                const getId = e.target.dataset.id ;
-                               $('#spinner-container').show() ;
                               
-                               $.ajax({
-                                type:"POST" ,
-                                url:"{{route('tab.remove_table_data')}}" ,
-                                data:{id: getId ,_token : "{{ csrf_token()}}" } ,
-                                 success:(data)=>{
 
-                                  $('#spinner-container').hide() ;
-                                   if(data.is_deleted){
+                               const confirmDelete = confirm('Are you sure you want to delete ?');
+                                          if (!confirmDelete) {
+                                              event.preventDefault(); 
+                                          }else{
+                                            $('#spinner-container').show() ;
+                                            $.ajax({
+                                              type:"POST" ,
+                                              url:"{{route('tab.remove_table_data')}}" ,
+                                              data:{id: getId ,_token : "{{ csrf_token()}}" } ,
+                                              success:(data)=>{
 
-                                      //! call the notification method
-                                     const sessionMsg = "{{config('workflow.S4')}}" ;
-                                     NotifyMsg(sessionMsg) ;
+                                                $('#spinner-container').hide() ;
+                                                if(data.is_deleted){
 
-                                    //! fetch the data 
-                                     setTimeout(()=>{
-                                        fetchAllTableList() ;
-                                     }, 3000 )
-                                     
-                                   }
-                                 }
-                               })
+                                                    //! call the notification method
+                                                  const sessionMsg = "{{config('workflow.S4')}}" ;
+                                                  NotifyMsg(sessionMsg) ;
+
+                                                  //! fetch the data 
+                                                  setTimeout(()=>{
+                                                      fetchAllTableList() ;
+                                                  }, 3000 )
+                                                  
+                                                }
+                                              }
+                                            })
+                                        }
                             })
 
 

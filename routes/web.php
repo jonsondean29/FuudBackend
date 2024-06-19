@@ -211,7 +211,10 @@ Route::controller(BookingManagemnet::class)->group(function(){
 
     Route::get('restaurant-marked-users-list', 'fetchRestaurantAllMarkedList')->name('book.restaurant_marked_details_by_user') ;
 
+    Route::get('view-users-booking-detail', 'viewUserBookingDetail')->name('book.user_booking_details') ;
     
+    
+    Route::post('send-users-invoice-email', 'sendInvoiceEmailUser')->name('book.send_invoice_email_user') ;
 
 })->middleware(SanitizeInput::class);
 

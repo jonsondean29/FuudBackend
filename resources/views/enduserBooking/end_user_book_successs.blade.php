@@ -175,7 +175,7 @@
                     e.preventDefault() ;
                     let bookId = e.target.dataset.id ;
 
-                  console.log("df " ,bookId)
+                  // console.log("df " ,bookId)
 
                   window.location.href = "{{route('pdf.invoice_pdf' ,['bookId' => '' ]) }}" + bookId ;
               })

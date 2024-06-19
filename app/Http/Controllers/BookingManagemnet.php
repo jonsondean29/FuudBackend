@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
 use App\Mail\BookingSuccessMail;
+use App\Mail\InvoiceMailTempalte;
 use App\Models\BookingLogsModel;
 use App\Models\BookingManagemnetModel;
 use App\Models\RegistrationUserModel;
@@ -293,7 +294,9 @@ class BookingManagemnet extends Controller
             $sFilerRestId = isset($req->filterRestId)  ?  (int)$req->filterRestId : 0 ;
             $sFilercatId = isset($req->filterCatId)  ? (int) $req->filterCatId : 0 ;
 
+            $sFilercountryId = isset($req->countryId)  ?  $req->countryId : 0 ;
 
+            
 
 
             //! apply condition for the rest users admin
@@ -360,7 +363,7 @@ class BookingManagemnet extends Controller
                 
             }else{
 
-
+                //! query for super admin and admin
                 
                 $sSql = DB::table("{$this->sBookingTable} as bok")
                         ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
@@ -374,9 +377,19 @@ class BookingManagemnet extends Controller
                             $sResults = $sSql->where('res.added_by',session('customer_id')) ;
                         }
 
+                        // dd($sFilercountryId) ;
+
+                        if($sFilercountryId){
+                            $sCntry = DB::table('countries')
+                                        ->whereRaw('LOWER(short_name)= ?' , [strtolower($sFilercountryId)])->select('country_name')->first() ;
+
+                            // $sCntry
+                            $sSql->whereRaw("LOWER(country)= ? " ,  [strtolower($sCntry->country_name)] ) ;
+                        }
+
 
                         if($sRestId){
-                            $sSql->where('res.id' , (int)$sRestId ) ;
+                            $sSql->where('user.id' , (int)$sRestId ) ;
                         }
 
                         //! filter applied from bookign page 
@@ -437,7 +450,7 @@ class BookingManagemnet extends Controller
 
                $sBookId = (int)$req->id ;
 
-
+                // dd(   $sBookId) ;
                
                $sBook =  BookingManagemnetModel::where('user_id' ,$sBookId)->delete() ;
 
@@ -615,9 +628,10 @@ class BookingManagemnet extends Controller
                             }
 
                             if($sPanelBook == false){
-                            
-                                 $sSql->where('user.is_end_user' , '1')
-                                ->where('bok.deleted', '0') ;
+                                if($sIsReg == 'true'){
+                                    $sSql->where('user.is_end_user' , '1')
+                                    ->where('bok.deleted', '0') ;
+                                }
                             }
                               
                            
@@ -669,7 +683,7 @@ class BookingManagemnet extends Controller
                             }
 
 
-                    
+                            // dd($TypeReg);
                             
                             if($TypeReg === false){
                                 // dd($sIsReg) ;
@@ -694,9 +708,12 @@ class BookingManagemnet extends Controller
                             //! add rhe end user condition
 
                             if($sPanelBook == false){
+                                if($sIsReg == 'true'){
+                                    // $sSql->where('user.is_end_user' , '1')
+                                    $sSql ->where('bok.deleted', '0') ;
+                                }
                             
-                                $sSql->where('user.is_end_user' , '1')
-                               ->where('bok.deleted', '0') ;
+                            
                            }
                              
                           
@@ -1038,6 +1055,108 @@ class BookingManagemnet extends Controller
                     return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
                         
             }
+        }
+
+        //! view user booking details
+        public function viewUserBookingDetail(Request $req){
+
+                try{
+
+                    $sUserId = $req->query('bookingId') ?  $req->query('bookingId') : 0;
+                    // dd( $sUserId);
+                    if(!$sUserId){
+                        return redirect()->route('book.view_bookings_list') ;
+                    }
+
+                     $sBookDetail = DB::table("{$this->sBookingTable} as bok")
+                                    ->leftJoin("{$this->sRegistereduser} as user" ,'user.reg_user_id' ,'=' ,'bok.user_id')
+                                    ->leftJoin('restaurants as res' ,'res.id' ,'=' ,'user.rest_id') 
+                                    ->select('bok.*' , 'user.reg_user_fname' , 'user.reg_user_lname' ,'user.reg_user_email' ,'user.reg_user_phone' ,
+                                    'user.country' ,'user.state' ,'user.city' , 'user.no_of_guests' ,
+                                    'res.name as restName' , 'res.shortdescription' ,'res.mainimg')
+                                    ->where('bok.booking_unique_id' , $sUserId )->first() ;
+
+                    
+                    
+                    return view('enduserBooking.single_booking_details' ,['alldata' => $sBookDetail]);
+
+                }catch(Exception $e){
+                    // echo $e->getMessage();die;
+                    ErrorLogger::logError($e->getMessage());
+                    return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+                        
+            }
+
+        }
+
+        //! send invoice
+        public function sendInvoiceEmailUser(Request $req){
+            try{
+
+                $sBookignID = isset($req->bokID ) ? $req->bokID : false ;
+   
+                if($sBookignID){
+
+                    // dd($sBookignID) ;
+
+                    // $sBookignID = $req->query('bookId') ;
+
+                    $sGetUser = RegistrationUserModel::leftJoin('fuud_booking_management as book' , 'book.user_id' , "=" ,'fuud_registered_users.reg_user_id')
+                                ->leftJoin('restaurants as rest' , 'rest.id' , '=' , 'fuud_registered_users.rest_id')
+                                ->where('book.booking_unique_id' , $sBookignID )->first()->toArray() ;
+            
+            
+            
+                    $date = new DateTime($sGetUser['booked_date']);
+            
+                        // Get the day
+                        $day = $date->format('d');
+            
+                        // Get the month
+                        $month = $date->format('M');
+            
+                        // Get the year
+                        $year = $date->format('Y');
+            
+                        $sCompleteDate = $day ." ". $month ." ,". $year ;
+            
+            
+                    $data = [
+                        'name' => $sGetUser['reg_user_fname'] ." ". $sGetUser['reg_user_lname']  ,
+                        'booking_id' => $sBookignID ,
+                        'phone' =>   $sGetUser['reg_user_phone'],
+                        'restaurant' =>  $sGetUser['name'] ,
+                        'email' => $sGetUser['reg_user_email'] ,
+                        'booking_day' => $sGetUser['bussiness_hour_day'] ,
+                        'booking_time'  =>date('H:i' , strtotime( $sGetUser['bussiness_hour_time'] )),
+                        'booking_date' => $sCompleteDate ,
+                        'guests' => $sGetUser['no_of_guests'] ,
+                        'country' => $sGetUser['country'] ,
+                        'state' => $sGetUser['state'] ,
+                        'city' => $sGetUser['city'] ,
+            
+                    ];
+            
+                    // dd($data) ;
+                   
+                    Mail::to($sGetUser['reg_user_email'])->send(new InvoiceMailTempalte( $data )) ;
+
+                    if( $data){
+                        return response()->json(['status' => true]);
+                    }else{
+                        return response()->json(['status' => false]);
+                    }
+        
+                }
+
+            }catch(Exception $e){
+                // echo $e->getMessage();die;
+                ErrorLogger::logError($e->getMessage());
+                return response()->json(['status' => false , 'msg' => config('workflow.E2')]) ;
+                    
+        }
+
+
         }
     
 }

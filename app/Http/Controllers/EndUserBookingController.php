@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ErrorLogger;
+use App\Models\CountriesModel;
 use App\Models\RegistrationUserModel;
 use DateTime;
 use Exception;
@@ -16,7 +17,7 @@ class EndUserBookingController extends Controller
     protected $sTime = 'restaurant_shift_timing' ;
     protected $sBuss = 'restaurant_business_hours' ;
     
-    public function endUserOpenBookingPage(Request $req , $dynamicSegment = null){
+    public function endUserOpenBookingPage(Request $req , $dynamicSegment = null){  
         if($dynamicSegment == null){
             return response('Not Found!!', 404);
         }
@@ -29,12 +30,13 @@ class EndUserBookingController extends Controller
         try{
 
             // dd($req->all()) ;
+            
             $getReservSlug = $req->getReservSlug ;
             $getSelectedDate = $req->getSelectedDate ;
             $getWeekofDay = $req->getWeekofDay ;
-            $getSelectedTime = $req->getSelectedTime ;
-            $noOfGuests = $req->noOfGuests ;
-            $GetCurrTime = $req->getCurrTime ;
+            // $getSelectedTime = $req->getSelectedTime ;
+            // $noOfGuests = $req->noOfGuests ;
+            // $GetCurrTime = $req->getCurrTime ;
             // dd($getSelectedDate ,  $getWeekofDay )   ;
 
 
@@ -130,6 +132,12 @@ class EndUserBookingController extends Controller
             $sRestDetails =  DB::table('restaurants as rest') 
                         ->where('rest.slug' ,'=' , $sGetReservSlug)
                         ->get() ;
+
+                // dd($sRestDetails[0]->docuntry);
+                foreach ($sRestDetails as $key => $value) {
+                    $sGetCountry =   CountriesModel::whereRaw('LOWER(short_name) = ?', [strtolower($value->docuntry)])->select('country_name')->first();
+                    $value->docuntry = $sGetCountry->country_name ;
+                }
 
                 if($sRestDetails){
                     return response()->json(['status' => true , 'data' => $sRestDetails ]) ;

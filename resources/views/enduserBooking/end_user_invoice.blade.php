@@ -1,6 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+
+
+
     <meta charset="UTF-8">
     <title>Invoice</title>
     <style>
@@ -84,15 +84,15 @@
             margin-bottom: 8px;
         }
     </style>
-</head>
-<body>
+
+
     <div class="invoice-box">
       <span style="font-size:0.6rem;">Invoice Generated Date :- @php echo  date('d-m-Y') ; @endphp</span>
         <table>
-            <tr class="top">
+            <tbody><tr class="top">
                 <td colspan="2">
                     <table>
-                        <tr>
+                        <tbody><tr>
                             <td class="title">
                                 INVOICE
                                 <br>
@@ -102,13 +102,13 @@
                                 <img src="{{ public_path('assets/images/logo.png') }}" class="logo" alt="logo">
                             </td>
                         </tr>
-                    </table>
+                    </tbody></table>
                 </td>
             </tr>
             <tr class="information">
                 <td colspan="2">
                     <table>
-                        <tr>
+                        <tbody><tr>
                           <td style="background: #F5F6F9;padding: 15px 25px;">
                             <span style="font-weight:600;font-size: 18px; color: #000248; display: block; margin-bottom: 8px;">{{ $name }}</span>
                             <span style="display:block; line-height: 1.9; color: #52526C; font-size: 18px; font-weight: 400;opacity: 0.8;">Booking ID : {{ $booking_id }}</span>
@@ -117,7 +117,7 @@
                             <span style="line-height:1.7; color: #52526C; font-size: 18px; font-weight: 400;opacity: 0.8; display:block;">Email : {{ $email }}</span>
                         </td>
                         </tr>
-                    </table>
+                    </tbody></table>
                 </td>
             </tr>
             <tr> 
@@ -131,10 +131,10 @@
               </td>
           </tr>
           
-        </table>
+        </tbody></table>
         <hr style="border: none; border-top: 3px solid #7366FF; margin: 30px 0;">
         <table>
-            <tr>
+            <tbody><tr>
                 <td style="text-align: left;">
                     {{-- <span style="color: #000248; font-size: 18px; font-weight: 600;">{{ $name }}</span><br>
                     <span style="color: #52526C; font-size: 14px;">( Director )</span> --}}
@@ -143,7 +143,7 @@
                     {{-- <a href="#" onclick="window.print();" style="background: #7366FF; color: #fff; border-radius: 10px; padding: 18px 27px; font-size: 16px; font-weight: 600; text-decoration: none;">Print Invoice</a> --}}
                 </td>
             </tr>
-        </table>
+        </tbody></table>
     </div>
-</body>
-</html>
+
+

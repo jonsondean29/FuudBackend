@@ -190,6 +190,13 @@
           $('.viewCommunityTableList').on('click' ,'.removeCommPost',(e)=>{
                                     const getId = e.target.dataset.id; 
 
+                                    const confirmDelete = confirm('Are you sure you want to delete ?');
+                                 if (!confirmDelete) {
+                                     event.preventDefault(); 
+                                 }else{
+                                        $('#spinner-container').show() ;
+                       
+
                                     $.ajax({
                                         type:"POST" ,
                                         url : "{{route('comm.remove_community_post')}}" ,
@@ -212,6 +219,7 @@
                                           }
                                         }
                                     })
+                                }
           })
 
 
